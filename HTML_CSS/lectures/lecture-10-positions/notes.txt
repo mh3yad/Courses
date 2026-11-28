@@ -3,3 +3,4 @@ fixed with shawkat (aibedaya)
 explain absolute with relative in card discount example  (https://www.ahmedelsallab.com/)
 
 use linkedin homepage to explain sticky vs fixed
+z-index, 3 divs with position absolute

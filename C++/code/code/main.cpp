@@ -3,27 +3,12 @@ using namespace std;
 
 int main()
 {
-    //input
-/*
-    int N;
-    cin >> N;
-    int nuts[N];
-
-    for(int i=0;i < N;i++)
+    int prices[4] = {20,35,50,70};
+    int i = 0;
+    while(i < 5)
     {
-        cin >> nuts[i];
+        cout << prices[i] << endl;
+        i++;
     }
-
-    for(int i=0; i < N ; i++)
-    {
-        cout << nuts[i] << endl;
-    }
-*/
-
-    int arr[3] = {50,45,30};
-    cout << arr[1];
-    //get max
-
-    //output
     return 0;
 }

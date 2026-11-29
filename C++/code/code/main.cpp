@@ -3,12 +3,34 @@ using namespace std;
 
 int main()
 {
-    int prices[4] = {20,35,50,70};
-    int i = 0;
-    while(i < 5)
+    int X;
+    while(true)
     {
-        cout << prices[i] << endl;
-        i++;
+        cin >> X;
+        if(X == 1999)
+        {
+            cout << "Correct" << endl;
+            break;
+        }
+        else
+        {
+            cout << "Wrong" << endl;
+        }
+
     }
+
+
+
+
+    /*
+        if(X == 1999)
+        {
+            cout << "Correct";
+        }
+        else
+        {
+            cout << "Wrong" << endl;
+        }
+        */
     return 0;
 }

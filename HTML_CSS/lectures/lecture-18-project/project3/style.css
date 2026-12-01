@@ -86,3 +86,61 @@ grid-template-columns:repeat(1,1fr);
     div margin:auto; width:80%
     element inside div display:flex; justify-content:center; align-items:center;
 */
+
+.main{
+    background:rgb(187, 187, 187);
+    min-height:900px;
+    padding:15px;
+}
+
+.categories-header{
+    padding-top:25px;
+}
+
+.categories-header p{
+    color:rgb(99, 99, 99);
+}
+
+.categories{
+    display:grid;
+    grid-template-columns:repeat(1,1fr);
+    gap:15px;
+}
+
+.category-image
+{
+    width:50px;
+    height:50px;
+    border-radius:20px;
+}
+
+.category{
+    background:rgb(175, 243, 243);
+    padding:15px;
+    border-radius:20px;
+    text-align:center;
+}
+
+
+@media (min-width: 576px) {
+
+    .products,
+    .categories,
+    .why-elements,
+    .footer-items {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+/* computer */
+@media (min-width: 991px) {
+
+    .products,
+    .categories,
+    .why-elements,
+    .footer-items {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+}

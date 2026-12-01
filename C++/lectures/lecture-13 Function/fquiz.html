@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>كويز الدوال (Functions) في C++ 🎮</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap">
+<style>
+:root{--bg:#f3efe6;--card:#fbf9f4;--tx:#2e3440;--mut:#6b7280;--ac:#3f7f8c;--gold:#c99a3f;--code:#2b313c;--codetx:#d8dee9;--r:#c4605b;--b:#4f7fb0;--y:#c99a3f;--g:#5f9a67;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c2128;--card:#252b34;--tx:#dde2ea;--mut:#98a2b3;--ac:#7fb8c4;--gold:#d9b36c;--code:#161b22;--codetx:#cdd6e0}}
+:root[data-theme="dark"]{--bg:#1c2128;--card:#252b34;--tx:#dde2ea;--mut:#98a2b3;--ac:#7fb8c4;--gold:#d9b36c;--code:#161b22;--codetx:#cdd6e0}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--tx);font-family:'Cairo',system-ui,sans-serif}
+#app{max-width:900px;margin:0 auto;padding:14px 4vw 30px}
+.box{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 4px 20px #0002;border:1px solid #8883;text-align:center;margin-top:5vh}
+.a{animation:up .5s both}@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+h1{margin:6px 0;font-size:clamp(26px,6vw,44px);font-weight:900;color:var(--ac)}
+h2{margin:6px 0;font-size:clamp(18px,3.5vw,28px);font-weight:900}
+p{margin:6px 0;line-height:1.7}.mut{color:var(--mut)}
+.logo{width:96px;height:96px;border-radius:20px;box-shadow:0 4px 16px #0004;animation:fl 3s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-8px)}}
+input{font:700 22px 'Cairo',sans-serif;width:100%;max-width:380px;padding:10px 16px;border-radius:14px;border:2px solid var(--ac);background:var(--bg);color:var(--tx);text-align:center;margin:12px 0}
+button{font:900 18px 'Cairo',sans-serif;border:0;border-radius:14px;padding:10px 26px;background:var(--ac);color:#fff;cursor:pointer;box-shadow:0 4px 0 #0003}
+button:active{transform:translateY(3px);box-shadow:none}
+.nm{font-weight:900;font-size:clamp(38px,11vw,92px);line-height:1.3;background:linear-gradient(90deg,var(--ac),var(--gold),#b48ead,var(--ac));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 4s linear infinite,pop .8s both;word-break:break-word}
+@keyframes sh{to{background-position:-300% 0}}@keyframes pop{from{transform:scale(.3);opacity:0}60%{transform:scale(1.12)}to{transform:none;opacity:1}}
+.cd{font-size:90px;font-weight:900;color:var(--gold);animation:pop .6s both}
+.wave{font-size:50px;display:inline-block;animation:wv 1s infinite}@keyframes wv{50%{transform:rotate(20deg)}}
+.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.chip{background:var(--card);border:1px solid #8883;border-radius:99px;padding:3px 14px;font-weight:700}
+.tbar{height:12px;border-radius:9px;background:#8883;margin:10px 0;overflow:hidden}
+.tbar i{display:block;height:100%;width:100%;background:var(--g);transition:width .1s linear,background .5s}
+.qc{background:var(--card);border-radius:18px;padding:16px;text-align:center;border:1px solid #8883;position:relative}
+.tn{position:absolute;top:-4px;inset-inline-start:10px;width:48px;height:48px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:900;font-size:22px}
+.tag{display:inline-block;font-size:13px;font-weight:700;background:var(--gold);color:#fff;border-radius:99px;padding:1px 12px}
+pre{direction:ltr;text-align:left;background:var(--code);color:var(--codetx);padding:10px 16px;border-radius:12px;margin:8px 0 0;font:600 clamp(13px,2.2vw,18px)/1.7 ui-monospace,Consolas,monospace;overflow-x:auto;display:none}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:520px){.opts{grid-template-columns:1fr}}
+.opt{display:flex;gap:10px;align-items:center;min-height:70px;text-align:start;font-size:clamp(15px,2.4vw,21px);border-radius:14px;color:#fff;text-shadow:0 1px 2px #0004;direction:ltr;justify-content:flex-start}
+.opt.ar{direction:rtl}
+.opt s{text-decoration:none;font-size:26px;flex:none}
+.o0{background:var(--r)}.o1{background:var(--b)}.o2{background:var(--y)}.o3{background:var(--g)}
+.opt.dim{opacity:.35}.opt.right{outline:5px solid var(--g);animation:pop .5s}.opt.wrong{outline:5px solid var(--r);animation:sk .4s}
+@keyframes sk{25%{transform:translateX(8px)}75%{transform:translateX(-8px)}}
+.fb{margin-top:12px;padding:12px;border-radius:14px;text-align:center;font-weight:700;animation:up .4s both}
+.fb.ok{background:#5f9a6733}.fb.no{background:#c4605b33}
+.pts{font-size:30px;font-weight:900;color:var(--gold)}
+.cert{border:3px solid var(--gold)}
+.pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.rank{font-size:clamp(22px,5vw,34px);font-weight:900;color:var(--gold)}
+.sc{font-size:54px;font-weight:900}
+.cf{position:fixed;top:-40px;font-size:26px;animation:fall linear forwards;pointer-events:none;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+</head>
+<body><div id="app"></div>
+<script>
+var LOGO='data:image/jpeg;base64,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';
+var T={m:20,f:15,c:30},TN={m:'اختيار من متعدد',f:'صح أو غلط',c:'أكمل الكود'},SH=['▲','▼','◆','■'];
+function M(q,o,e,c){return{t:'m',q:q,o:o,e:e,code:c}}
+function F(q,a,e){return{t:'f',q:q,a:a,e:e}}
+function C(q,code,o,e){return{t:'c',q:q,code:code,o:o,e:e}}
+var Q=[
+M('إيه يعني function في C++؟',['بلوك كود ليه اسم وبيتنفذ لما تناديه','نوع بيانات','مكتبة جاهزة','ملف'],'الدالة = بلوك كود ليه اسم، بتكتبه مرة وتناديه كل مرة.'),
+M('إيه نوع القيمة اللي بترجعها دالة نوعها int؟',['رقم صحيح','كلمة','true/false','مفيش حاجة'],'int = رقم صحيح.'),
+M('void في الدالة معناها إيه؟',['الدالة مش بترجع قيمة','الدالة بترجع رقم','الدالة بتطبع بس','الدالة غلط'],'void = الدالة بتعمل شغل وخلاص، مفيش قيمة راجعة.'),
+M('إيه وظيفة return؟',['بترجع قيمة للي نادى الدالة','بتطبع على الشاشة','بتوقف البرنامج','بتعرّف متغير'],'return بترجع القيمة للي نادى الدالة.','int add(int a, int b) {\n    return a + b;\n}'),
+M('المدخلات (parameters) بتتكتب فين؟',['بين الأقواس بعد اسم الدالة','قبل اسم الدالة','بعد return','في main'],'المدخلات بتتكتب بين الأقواس: add(int a, int b).','int add(int a, int b) { ... }'),
+M('إزاي ننادي دالة اسمها add بـ 2 و 3؟',['add(2, 3)','add[2, 3]','add{2, 3}','call add(2, 3)'],'الاستدعاء: add(2, 3);'),
+M('دالة مفيش فيها return وبتطبع بس — نوعها إيه؟',['void','int','string','double'],'مفيش return يعني void.','void sayHi() {\n    cout << "Hi";\n}'),
+M('لو ناديت دالة، إيه اللي بيحصل؟',['الكود اللي جواها بيتنفذ','بتتمسح','بتتعرف من الأول','مفيش حاجة'],'النداء بيشغّل الكود اللي جوه الدالة.'),
+M('أي نوع مناسب لدالة بترجع سعر ممكن يكون كسر؟',['double','int','void','string'],'double بيشيل أرقام عشرية.'),
+M('دالة نوعها int لازم يكون فيها إيه؟',['return','void','main','cout'],'لازم ترجع قيمة بـ return.','int add(int a, int b) {\n    // ?\n}'),
+F('الدالة ممكن نستخدمها أكتر من مرة.',true,'صح، دي فايدتها الأساسية.'),
+F('void معناها الدالة بترجع قيمة.',false,'غلط، void يعني مفيش قيمة راجعة.'),
+F('ممكن نعرّف دالة من غير اسم.',false,'غلط، كل دالة لازم يكون ليها اسم.'),
+F('return بتوقف الدالة وترجع القيمة.',true,'صح، return بترجع القيمة وتخرج.'),
+F('ينفع ننادي دالة من جوه main.',true,'صح، عادي جداً ننادي دالة من جوه main.'),
+C('أكمل الكود:','____ add(int a, int b) { return a + b; }',['int','void','string','return'],'لازم نحدد نوع الإرجاع، وهنا int.'),
+C('أكمل الكود:','int add(int a, int b) { ____ a + b; }',['return','cout','void','int'],'return بترجع الناتج.'),
+C('أكمل الكود:','____ printTotal(double total) { cout << total; }',['void','int','double','return'],'الدالة بتطبع بس، نوعها void.'),
+C('أكمل الكود:','int x = add(____, 5);',['3','add','int','return'],'بنبعت رقم عادي كـ parameter.'),
+C('أكمل الكود:','int sq = square(____);',['4','return','void','square'],'بنبعت القيمة اللي عايزين مربعها.')];
+var app=document.getElementById('app'),st={};
+function $(i){return document.getElementById(i)}
+function shuf(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function nameScreen(){
+  app.innerHTML='<div class="box a"><img class="logo" alt="logo" src="'+LOGO+'"><h1>كويز الدوال (Functions) في C++ 🎮</h1><p class="mut">int · void · return · parameters · استدعاء<br>20 سؤال: 10 اختيار من متعدد · 5 صح أو غلط · 5 أكمل الكود<br>كل سؤال له وقت، وكل ما تجاوب أسرع تاخد نقاط أكتر ⚡</p><input id="in" maxlength="20" placeholder="اكتب اسمك هنا" autocomplete="off"><br><button id="go">يلا نبدأ 🚀</button><p class="mut" id="er"></p></div>';
+  var go=function(){var v=$('in').value.trim();if(!v){$('er').textContent='لازم تكتب اسمك الأول 😊';return}st={name:v,i:0,score:0,streak:0,cor:0,ok:{m:0,f:0,c:0}};hello()};
+  $('go').onclick=go;$('in').onkeydown=function(e){if(e.key==='Enter')go()};$('in').focus();
+}
+function hello(){
+  app.innerHTML='<div class="box"><p class="mut">✨ أهلاً بيك يا ✨</p><div class="nm" id="nm"></div><div class="wave">👋</div><div class="cd" id="cd">3</div><p class="mut">استعد.. الكويز هيبدأ</p></div>';
+  $('nm').textContent=st.name;var n=3,t=setInterval(function(){n--;if(n>0){var c=$('cd');c.textContent=n;c.style.animation='none';void c.offsetWidth;c.style.animation=''}else{clearInterval(t);ask()}},1000);
+}
+function ask(){
+  var q=Q[st.i],tot=T[q.t];st.q=q;st.done=0;
+  st.o=q.t==='f'?[{x:'صح ✅',ok:q.a},{x:'غلط ❌',ok:!q.a}]:shuf(q.o.map(function(x,j){return{x:x,ok:j===0}}));
+  app.innerHTML='<div class="hud"><span class="chip" id="hn"></span><span class="chip">⭐ <b id="hs">'+st.score+'</b></span><span class="chip">'+(st.streak>1?'🔥 '+st.streak+' متتالي':'🎯')+'</span><span class="chip">'+(st.i+1)+' / '+Q.length+'</span></div><div class="tbar"><i id="tb"></i></div><div class="qc a"><div class="tn" id="tn">'+tot+'</div><span class="tag">'+TN[q.t]+'</span><h2 id="qq"></h2><pre id="qcode"></pre></div><div class="opts" id="op"></div><div id="fb"></div>';
+  $('hn').textContent='👤 '+st.name;$('qq').textContent=q.q;
+  if(q.code){var p=$('qcode');p.textContent=q.code;p.style.display='block'}
+  var op=$('op');
+  st.o.forEach(function(o,k){var b=document.createElement('button');b.className='opt o'+k+(/[\u0600-\u06FF]/.test(o.x)?' ar':'');var s=document.createElement('s');s.textContent=SH[k];var x=document.createElement('span');x.textContent=o.x;b.appendChild(s);b.appendChild(x);b.onclick=function(){fin(k)};op.appendChild(b)});
+  st.t0=Date.now();clearInterval(st.tm);st.tm=setInterval(function(){var l=tot-(Date.now()-st.t0)/1000;if(l<=0){fin(-1);return}$('tb').style.width=(l/tot*100)+'%';$('tn').textContent=Math.ceil(l);if(l/tot<.3)$('tb').style.background='var(--r)';else if(l/tot<.6)$('tb').style.background='var(--y)'},100);
+}
+function fin(j){
+  if(st.done)return;st.done=1;clearInterval(st.tm);
+  var q=st.q,el=(Date.now()-st.t0)/1000,tot=T[q.t],ok=j>=0&&st.o[j].ok,p=0,bn=0;
+  if(ok){st.streak++;p=Math.round(1000*(1-Math.min(el/tot,1)/2));bn=st.streak>1?Math.min(st.streak-1,5)*100:0;p+=bn;st.score+=p;st.ok[q.t]++;st.cor++}else st.streak=0;
+  [].forEach.call($('op').children,function(b,k){b.disabled=true;b.classList.add(st.o[k].ok?'right':(k===j?'wrong':'dim'))});
+  $('hs').textContent=st.score;
+  var last=st.i===Q.length-1;
+  $('fb').innerHTML='<div class="fb '+(ok?'ok':'no')+'"><div class="pts">'+(ok?'✅ صح! +'+p:(j<0?'⏰ الوقت خلص':'❌ غلط'))+'</div>'+(bn?'<div>🔥 بونص متتابع +'+bn+'</div>':'')+'<p id="ex"></p><button id="nx">'+(last?'شوف النتيجة 🏆':'التالي ◀')+'</button></div>';
+  $('ex').textContent=q.e;$('nx').onclick=nextQ;$('nx').focus();
+}
+function nextQ(){st.i++;if(st.i<Q.length)ask();else result()}
+function confetti(){var e=['🎉','⭐','✨','🎊','💙'];for(var i=0;i<36;i++){var s=document.createElement('span');s.className='cf';s.textContent=e[i%5];s.style.left=Math.random()*100+'vw';s.style.animationDuration=(3+Math.random()*3)+'s';s.style.animationDelay=Math.random()*1.5+'s';document.body.appendChild(s);setTimeout(function(x){x.remove()},8000,s)}}
+function result(){
+  var pc=st.cor/Q.length,rk=pc>=.85?'🏆 أسطورة C++':pc>=.7?'🥮 محترف':pc>=.5?'🥈 كويس جداً':'🥉 كمّل وهتوصل';
+  app.innerHTML='<div class="box cert a"><img class="logo" alt="logo" src="'+LOGO+'"><p class="mut">🎓 شهادة إنجاز · كويز الدوال في C++</p><div class="nm" id="nm"></div><div class="rank">'+rk+'</div><div class="sc">'+st.score+'</div><p class="mut">نقطة · '+st.cor+' من '+Q.length+' إجابات صح</p><div class="pills"><span class="chip">'+TN.m+': '+st.ok.m+'/10</span><span class="chip">'+TN.f+': '+st.ok.f+'/5</span><span class="chip">'+TN.c+': '+st.ok.c+'/5</span></div><button id="rs">العِب تاني 🔁</button></div>';
+  $('nm').textContent=st.name;$('rs').onclick=nameScreen;if(pc>=.5)confetti();
+}
+document.addEventListener('keydown',function(e){if(!st.q||st.done||!$('op'))return;var k=parseInt(e.key,10)-1;if(k>=0&&k<st.o.length)fin(k)});
+nameScreen();
+</script></body></html>

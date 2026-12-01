@@ -1,36 +1,27 @@
 #include<iostream>
 using namespace std;
 
+void sumNumber(int X,int Y)//argument
+{
+    cout <<X+Y;
+}
+
+
 int main()
 {
-    int X;
-    while(true)
-    {
-        cin >> X;
-        if(X == 1999)
-        {
-            cout << "Correct" << endl;
-            break;
-        }
-        else
-        {
-            cout << "Wrong" << endl;
-        }
+    int X,Y;
+    cin >> X >> Y; // 5 2
 
-    }
+   sumNumber(X,Y);
 
 
 
 
-    /*
-        if(X == 1999)
-        {
-            cout << "Correct";
-        }
-        else
-        {
-            cout << "Wrong" << endl;
-        }
-        */
+
+
+
+
+
+
     return 0;
 }

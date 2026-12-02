@@ -1,10 +1,7 @@
 .parent{
     width:300px;
-    height:300px;
-    background-color:gray;
-    display:flex;
-    flex-direction:column-reverse;
-    
+    height:600px;
+    background-color:gray; 
 }
 
 .a{
@@ -23,4 +20,25 @@
     background:rgb(231, 205, 32);
     width: 100px;
     height: 100px;
+}
+
+.headers{
+    display:flex;
+    flex-direction:row;
+    gap:15px;
+}
+
+.links{
+    display:flex;
+    flex-direction:column;
+}
+
+.images{
+    display:flex;
+    flex-direction:column;
+}
+
+.images img{
+    width: 50px;
+    height: 50px;
 }

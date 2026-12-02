@@ -1,0 +1,42 @@
+{
+    "products": [
+        {
+            "id": "mx0q9rpg9gh9e",
+            "name": "رز بلبن",
+            "code": "P0001",
+            "price": 12,
+            "qty": 0
+        },
+        {
+            "id": "mx0qagc27sy82",
+            "name": "فطير",
+            "code": "P0002",
+            "price": 50,
+            "qty": 5
+        }
+    ],
+    "sales": [
+        {
+            "id": "mx0qb6eagztoz",
+            "no": 1,
+            "date": "2026-11-28T18:13:38.722Z",
+            "items": [
+                {
+                    "id": "mx0q9rpg9gh9e",
+                    "name": "رز بلبن",
+                    "code": "P0001",
+                    "price": 12,
+                    "qty": 3
+                }
+            ],
+            "sub": 36,
+            "discount": 0,
+            "total": 36,
+            "paid": 100,
+            "change": 64
+        }
+    ],
+    "cash": [],
+    "seq": 2,
+    "saleSeq": 1
+}

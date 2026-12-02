@@ -1,38 +1,26 @@
-
-
-.nav-logo-img{
-    width:100px;
-    height:100px;
-}
-
-.navbar{
+.parent{
+    width:300px;
+    height:300px;
+    background-color:gray;
     display:flex;
-    justify-content:space-between;
+    flex-direction:column-reverse;
+    
 }
 
-.footer{
-    display:flex;
-    justify-content:space-between;
+.a{
+    background:rgb(1, 80, 92);
+    width: 100px;
+    height: 100px;
 }
 
-.footer-1{
-    width:200px;
+.b{
+    background:rgb(112, 233, 47);
+    width: 100px;
+    height: 100px;
 }
 
-.footer-2{
-    display:flex;
-    flex-direction:column;
-}
-
-
-a{
-    text-decoration:none;
-    color:red;
-}
-
-.content{
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    height:400px;
+.c{
+    background:rgb(231, 205, 32);
+    width: 100px;
+    height: 100px;
 }

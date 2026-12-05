@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JavaScript: Math و If</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3efe6;--card:#fbf9f4;--text:#2e3440;--muted:#6b7280;--accent:#3f7f8c;--gold:#c99a3f;--code:#2b313c;--line:#2e344022;--onacc:#fbf9f4}
+@media (prefers-color-scheme:dark){:root{--bg:#1c2128;--card:#252b34;--text:#dde2ea;--muted:#98a2b3;--accent:#7fb8c4;--gold:#d9b36c;--code:#161b22;--line:#dde2ea22;--onacc:#1c2128}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Cairo,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;overflow-x:hidden}
+#bar{position:fixed;top:0;right:0;height:5px;background:var(--accent);transition:width .3s;z-index:5}
+main{max-width:760px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(100px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+.slide{display:none}.slide.on{display:block}
+.slide.on>*{animation:in .5s both;animation-delay:var(--d,0s)}
+@keyframes in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+h1{font-size:1.9rem;font-weight:800;color:var(--accent)}
+h2{font-size:1.4rem;font-weight:800;color:var(--accent);margin-bottom:6px}
+h3{font-size:1.05rem;margin-bottom:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;min-width:0}
+.center{text-align:center}
+.muted{color:var(--muted)}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button,.go{font:600 .92rem Cairo,system-ui,sans-serif;border:2px solid var(--accent);background:transparent;color:var(--text);border-radius:10px;padding:6px 12px;cursor:pointer;text-decoration:none}
+button.sel,.go{background:var(--accent);color:var(--onacc)}
+button:disabled{opacity:.4;cursor:default}
+.go{display:inline-block;font-size:1.2rem;padding:12px 28px}
+input{font:inherit;padding:8px 12px;border-radius:10px;border:2px solid var(--accent);background:var(--card);color:var(--text);text-align:center;max-width:100%}
+.icons{display:flex;justify-content:center;gap:22px;font-size:2.6rem;margin:14px 0}
+.icons span{display:inline-block;animation:float 3s ease-in-out infinite}
+.icons span:nth-child(2){animation:pulse 2s infinite}
+.icons span:nth-child(3){animation:spin 8s linear infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+@keyframes pulse{50%{transform:scale(1.2)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.c0{background:#a9c8cd}.c1{background:#e3c98f}.c2{background:#b9ceac}.c3{background:#d9b3a8}.c4{background:#c3bbd6}
+.items{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;direction:ltr;width:fit-content;max-width:100%;margin-right:auto}
+.item{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:70px;min-height:70px;padding:6px 8px;border-radius:12px;color:#2e3440;line-height:1.35;font-weight:600;font-size:.85rem;transition:.3s}
+.item b{font-size:1.5rem;line-height:1.3}
+.result{margin-top:8px;font-weight:600;color:var(--gold)}
+.codeline,pre{direction:ltr;text-align:left;background:var(--code);color:#dde2ea;border-radius:10px;padding:10px 12px;overflow-x:auto;font:.82rem/1.7 ui-monospace,Menlo,Consolas,monospace;white-space:pre;margin-top:8px}
+.tk-t{color:#7fb8c4}.tk-a{color:#d9b36c}.tk-s{color:#a8c99a}.tk-p{color:#98a2b3}
+.browser,.phone{direction:ltr;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.chrome{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--line)}
+.dot{width:10px;height:10px;border-radius:50%;background:#d9b3a8}.dot:nth-child(2){background:#e3c98f}.dot:nth-child(3){background:#b9ceac}
+.url{flex:1;background:var(--card);border-radius:8px;padding:0 10px;font-size:.75rem;color:var(--muted)}
+.page{padding:10px}.page .items{margin:0}
+.phone{width:240px;max-width:100%;border-radius:28px;border-width:6px;margin-right:auto}
+.status{display:flex;justify-content:space-between;padding:4px 16px;font-size:.75rem}
+.menu{display:flex;flex-direction:column;gap:6px;padding:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-radius:10px;padding:6px 10px;color:#2e3440;font-size:.82rem;line-height:1.35}
+.batt{height:10px;background:var(--line);margin:0 16px;border-radius:5px;overflow:hidden}
+.batt i{display:block;height:100%;transition:.4s}
+.demo{display:flex;gap:10px;align-items:flex-start;direction:ltr;width:fit-content;max-width:100%;margin:10px auto 10px 0}
+.box{display:flex;flex-direction:column;align-items:center;justify-content:center;width:82px;min-height:82px;border-radius:12px;color:#2e3440;line-height:1.35;font-weight:800;transition:.35s;padding:4px;text-align:center}
+.box small{font-weight:600;font-size:.7rem}
+.box.picked{outline:4px solid var(--gold);transform:translateY(-6px)}
+.box.off{opacity:.4}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:800;list-style:none;direction:ltr;text-align:left}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▶";display:inline-block;margin-right:8px;color:var(--accent);transition:.2s}
+details[open] summary::before{transform:rotate(90deg)}
+.tcode{direction:ltr;text-align:left;background:var(--code);color:#dde2ea;border-radius:10px;padding:8px 0;overflow-x:auto;font:.8rem/1.8 ui-monospace,Menlo,Consolas,monospace}
+.tcode div{white-space:pre;padding:0 12px;border-left:4px solid transparent;min-width:max-content}
+.tcode div.run{background:#7fb8c433;border-left-color:#d9b36c}
+.mem{display:flex;flex-wrap:wrap;gap:8px;direction:ltr;min-height:70px;align-items:flex-start}
+.var{border:2px solid var(--line);border-radius:10px;padding:4px 10px;text-align:center;font-family:ui-monospace,monospace;font-size:.82rem}
+.var.flash{animation:flash .9s}
+@keyframes flash{30%{background:#c99a3f77;transform:scale(1.08)}}
+.cells{display:flex;gap:4px}.cell{border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.cell small{display:block;color:var(--muted)}.cell.act{background:#c99a3f66;border-color:var(--gold)}
+.say{min-height:2em;font-weight:600;margin:8px 0}
+nav{position:fixed;bottom:0;left:0;right:0;direction:ltr;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border-top:1px solid var(--line);padding:10px calc(14px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+nav button{direction:rtl;min-width:100px}
+ul{list-style:none}li{padding:6px 0}li::before{content:"◆ ";color:var(--gold)}
+@media(max-width:430px){.box{width:76px;min-height:76px;font-size:.9rem}.demo{gap:8px}.item{min-width:62px;min-height:62px}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<main>
+
+<section class="slide center">
+  <div class="icons" style="--d:0s"><span>🧮</span><span>🔀</span><span>⚙️</span></div>
+  <h1 style="--d:.1s">JavaScript: ‏Math و If</h1>
+  <p class="muted" style="--d:.2s">احسب بسهولة، وخلّي الكود ياخد قرار.</p>
+  <div class="card" style="--d:.25s;text-align:right">
+    <h3>📚 هنشرح إيه النهارده؟</h3>
+    <ul>
+      <li>🧮 <code>Math object</code>: التقريب والأكبر والأصغر والعشوائي.</li>
+      <li>🔀 <code>If statements</code>: الشروط و <code>else if</code>.</li>
+      <li>🤝 مثال يجمع <code>Array</code> و <code>Math</code> و <code>If</code>.</li>
+    </ul>
+  </div>
+  <div class="card" style="--d:.3s">
+    <p>اكتب اسمك (اختياري):</p>
+    <input id="name" maxlength="20" placeholder="اسمك" autocomplete="off">
+    <h3 id="hello" style="margin-top:8px"></h3>
+  </div>
+</section>
+
+<!-- Topic 1: Math -->
+<section class="slide">
+  <h2 style="--d:0s">🧮 الموضوع الأول: Math object</h2>
+  <div class="card" style="--d:.1s">
+    <p><code>Math</code> أداة جاهزة في JavaScript للحسابات.</p>
+    <p><code>Math.round()</code> بيقرّب لأقرب رقم صحيح.</p>
+    <p><code>Math.floor()</code> بيقرّب لتحت، و <code>Math.ceil()</code> لفوق.</p>
+    <p><code>Math.max()</code> بيجيب الأكبر، و <code>Math.min()</code> الأصغر.</p>
+    <p><code>Math.random()</code> رقم عشوائي من 0 لحد أقل من 1.</p>
+    <div class="icons"><span>➕</span><span>🔢</span><span>⚙️</span></div>
+  </div>
+  <div class="card" style="--d:.2s">
+    <h3>🏠 مثال من الحياة: أسعار السوق</h3>
+    <div class="btns" id="lifeMathB"></div>
+    <div class="items" id="lifeMath"></div>
+    <p class="result" id="lifeMathR">اختار طريقة التقريب.</p>
+  </div>
+  <div class="card" style="--d:.3s">
+    <h3>💻 مثال تقني: كود تأكيد في موقع</h3>
+    <div class="btns" id="techMathB"></div>
+    <div class="browser">
+      <div class="chrome"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="url">shop.example/verify</span></div>
+      <div class="page"><p dir="rtl">كود التأكيد بتاعك:</p><div class="items" id="techMath"></div></div>
+    </div>
+    <div class="codeline" id="techMathC">// ...</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2 style="--d:0s">🧪 جرّب بنفسك بمربعات: ‏Math</h2>
+  <div class="card" style="--d:.1s">
+    <p>دوس على دالة وشوف النتيجة.</p>
+    <div class="btns" id="demoMathB" dir="ltr"></div>
+    <div class="demo" id="demoMath"></div>
+    <div class="codeline" id="demoMathC">// اختار دالة</div>
+    <details><summary>HTML</summary><pre id="demoMathH"></pre></details>
+    <details><summary>CSS</summary><pre id="demoMathS"></pre></details>
+    <details><summary>JS</summary><pre id="demoMathJ"></pre></details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2 style="--d:0s">👣 خطوة بخطوة: ‏Math</h2>
+  <div class="card" style="--d:.1s" id="tr1"></div>
+</section>
+
+<!-- Topic 2: If -->
+<section class="slide">
+  <h2 style="--d:0s">🔀 الموضوع التاني: If statements</h2>
+  <div class="card" style="--d:.1s">
+    <p><code>if</code> بتشغّل الكود لو الشرط <code>true</code>.</p>
+    <p><code>else</code> بتشتغل لو الشرط <code>false</code>.</p>
+    <p><code>else if</code> بتجرّب شرط تاني.</p>
+    <p>أول شرط صح بيكسب، والباقي بيتساب.</p>
+    <p><code>===</code> يعني "بيساوي بالظبط" (القيمة والنوع).</p>
+    <p><code>&amp;&amp;</code> يعني "و"، و <code>||</code> يعني "أو".</p>
+    <div class="icons"><span>🚦</span><span>✅</span><span>🔄</span></div>
+  </div>
+  <div class="card" style="--d:.2s">
+    <h3>🏠 مثال من الحياة: تجهيز الشنطة</h3>
+    <div class="btns" id="lifeIfB"></div>
+    <div class="items" id="lifeIf"></div>
+    <p class="result" id="lifeIfR">اختار درجة الحرارة.</p>
+  </div>
+  <div class="card" style="--d:.3s">
+    <h3>💻 مثال تقني: بطارية الموبايل</h3>
+    <div class="btns" id="techIfB"></div>
+    <div class="phone">
+      <div class="status"><span>09:00</span><span id="pct">🔋 --</span></div>
+      <div class="batt"><i id="fill" style="width:0"></i></div>
+      <div class="menu" id="techIf"></div>
+    </div>
+    <div class="codeline" id="techIfC">// ...</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2 style="--d:0s">🧪 جرّب بنفسك بمربعات: ‏If</h2>
+  <div class="card" style="--d:.1s">
+    <p>التلات مربعات درجات. اختار نوع الشرط.</p>
+    <div class="btns" id="demoIfB" dir="ltr"></div>
+    <div class="demo" id="demoIf"></div>
+    <div class="codeline" id="demoIfC">// اختار شرط</div>
+    <details><summary>HTML</summary><pre id="demoIfH"></pre></details>
+    <details><summary>CSS</summary><pre id="demoIfS"></pre></details>
+    <details><summary>JS</summary><pre id="demoIfJ"></pre></details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2 style="--d:0s">👣 خطوة بخطوة: ‏If</h2>
+  <div class="card" style="--d:.1s" id="tr2"></div>
+</section>
+
+<section class="slide">
+  <h2 style="--d:0s">🤝 مع بعض: ‏Array + Math + If</h2>
+  <p class="muted" style="--d:.05s">الـ Array قايمة قيم، وترقيمها بيبدأ من 0.</p>
+  <div class="card" style="--d:.1s" id="tr3"></div>
+</section>
+
+<section class="slide">
+  <h2 style="--d:0s">📌 الخلاصة</h2>
+  <div class="card" style="--d:.1s">
+    <ul>
+      <li><code>round</code> للأقرب، <code>floor</code> لتحت، <code>ceil</code> لفوق.</li>
+      <li><code>max</code> للأكبر، و <code>min</code> للأصغر.</li>
+      <li><code>Math.floor(Math.random() * 10) + 1</code> رقم من 1 لـ 10.</li>
+      <li><code>if</code> للشرط، و <code>else</code> للحالة التانية.</li>
+      <li>في سلسلة <code>else if</code> أول شرط صح بس بيشتغل.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide center">
+  <div class="icons" style="--d:0s"><span>🏆</span><span>⭐</span><span>⚙️</span></div>
+  <h1 style="--d:.1s">جاهز للتحدي؟</h1>
+  <p style="--d:.2s;margin:16px 0"><a class="go" id="quiz" href="quiz.html">ابدأ الكويز 🎮</a></p>
+</section>
+</main>
+
+<nav>
+  <button id="prev">السابق ←</button>
+  <span id="count"></span>
+  <button id="next">→ التالي</button>
+</nav>
+
+<script>
+const $ = id => document.getElementById(id);
+function el(tag, cls, text){ const e=document.createElement(tag); if(cls)e.className=cls; if(text!==undefined)e.textContent=text; return e; }
+function buttons(host, labels, fn){
+  labels.forEach((l,i)=>{ const b=el('button','',l); b.type='button'; b.onclick=()=>{[...host.children].forEach(c=>c.classList.toggle('sel',c===b)); fn(i);}; host.appendChild(b); });
+}
+
+/* ---------- highlighter (DOM spans only) ---------- */
+function paint(node, src, lang){
+  node.textContent='';
+  const re = {
+    html: /(<\/?[\w-]+|\/?>)|([\w-]+)(?==")|("[^"]*")|([=])/g,
+    css: /(\/\*.*?\*\/)|([.#]?[\w-]+(?=[^{};\n]*\{))|([\w-]+(?=\s*:))|(?<=:\s*)([^;{}\n]+)|([{}:;])/g,
+    js: /(\/\/.*)|("[^"]*"|'[^']*'|\b\d+(?:\.\d+)?\b|\btrue\b|\bfalse\b)|\b(let|const|if|else|Math)\b|(?<=\.)([a-zA-Z]+)|([{}()\[\];,.=<>!&|+*\-\/]+)/g
+  }[lang];
+  const cls = {html:['t','a','s','p'], css:['p','t','a','s','p'], js:['p','s','t','a','p']}[lang];
+  let last=0, m;
+  while((m=re.exec(src))){
+    node.appendChild(document.createTextNode(src.slice(last,m.index)));
+    const g = m.slice(1).findIndex(x=>x!==undefined);
+    node.appendChild(el('span','tk-'+cls[g],m[0]));
+    last = re.lastIndex;
+  }
+  node.appendChild(document.createTextNode(src.slice(last)));
+}
+
+/* ---------- Math: real life ---------- */
+const goods=[['🍞','عيش',12.3],['🧀','جبنة',47.6],['🥛','لبن',33.5],['🍎','تفاح',28.9]];
+function drawGoods(fn){
+  const h=$('lifeMath'); h.textContent=''; let sum=0;
+  goods.forEach(([ic,n,p],i)=>{ const v=fn?Math[fn](p):p; sum+=v; const d=el('div','item c'+i); d.append(el('b','',ic),el('span','',n),el('span','',String(v))); h.appendChild(d); });
+  if(fn) $('lifeMathR').textContent='المجموع بعد '+fn+': '+Math.round(sum*10)/10+' جنيه';
+}
+drawGoods();
+buttons($('lifeMathB'),['round','floor','ceil'],i=>drawGoods(['round','floor','ceil'][i]));
+
+/* ---------- Math: tech ---------- */
+function drawCode(digits){
+  const h=$('techMath'); h.textContent='';
+  digits.forEach((n,i)=>h.appendChild(el('div','item c'+i,String(n))));
+}
+drawCode(['-','-','-','-']);
+buttons($('techMathB'),['كود من 4 أرقام','كود من 5 أرقام'],i=>{
+  const len=i?5:4; drawCode(Array.from({length:len},()=>Math.floor(Math.random()*10)));
+  paint($('techMathC'),'const code = [];\nfor (let i = 0; i < '+len+'; i++) {\n  const digit = Math.floor(\n    Math.random() * 10\n  );\n  code.push(digit);\n}','js');
+});
+
+/* ---------- Squares demos ---------- */
+function demoHTML(vals){ return '<div class="demo">\n'+vals.map((v,i)=>'  <div class="box">'+(i+1)+': '+v+'</div>').join('\n')+'\n</div>'; }
+const baseCSS='.demo {\n  display: flex;\n  gap: 10px;\n  align-items: flex-start;\n}\n.box {\n  width: 82px;\n  min-height: 82px;\n  border-radius: 12px;\n}';
+function boxes(host, list){
+  host.textContent='';
+  list.forEach((o,i)=>{ const d=el('div','box c'+i+(o.cls?' '+o.cls:'')); d.append(el('small','','#'+(i+1)),el('span','',String(o.v))); if(o.note)d.appendChild(el('small','',o.note)); host.appendChild(d); });
+}
+const nums=[4.6,2.3,7.5];
+const pickCSS='\n.box.picked {\n  outline: 4px solid #c99a3f;\n  transform: translateY(-6px);\n}';
+const newCSS='\n.box {\n  transition: 0.35s;\n}';
+function demoJS(name, vals, body){
+  return 'const '+name+' = ['+vals.join(', ')+'];\n'+
+    'const boxes = document.querySelectorAll(".box");\n\n'+body;
+}
+function loop(name, lines){
+  return 'boxes.forEach((box, i) => {\n  const '+name+' = '+name+'s[i];\n'+lines.map(l=>'  '+l).join('\n')+'\n});';
+}
+const mathModes=['round','floor','ceil','max','min'];
+function mathDemo(i){
+  const f=mathModes[i]; let list, line, css=baseCSS;
+  if(f==='max'||f==='min'){
+    const r=Math[f](...nums); list=nums.map(v=>({v,cls:v===r?'picked':'off'}));
+    line='const result = Math.'+f+'(\n  4.6,\n  2.3,\n  7.5\n);\n// '+r; css+=pickCSS+'\n.box.off {\n  opacity: 0.4;\n}';
+  } else {
+    list=nums.map(v=>({v:Math[f](v),note:'كان '+v}));
+    line=nums.map(v=>'Math.'+f+'('+v+'); // '+Math[f](v)).join('\n'); css+=newCSS;
+  }
+  const body = (f==='max'||f==='min')
+    ? 'const result = Math.'+f+'(...nums);\n\n'+loop('num',['if (num === result) {','  box.classList.add("picked");','} else {','  box.classList.add("off");','}'])
+    : loop('num',['const result = Math.'+f+'(num);','box.textContent = result;']);
+  paint($('demoMathJ'),demoJS('nums',nums,body),'js');
+  boxes($('demoMath'),list); paint($('demoMathC'),line,'js'); paint($('demoMathS'),css,'css');
+}
+boxes($('demoMath'),nums.map(v=>({v})));
+buttons($('demoMathB'),mathModes,mathDemo);
+paint($('demoMathJ'),demoJS('nums',nums,'// اختار دالة'),'js');
+paint($('demoMathH'),demoHTML(nums),'html'); paint($('demoMathS'),baseCSS,'css');
+
+const marks=[40,65,90];
+const green='\n.box.pass {\n  outline: 4px solid #c99a3f;\n  transform: translateY(-6px);\n}';
+const dim='\n.box.off {\n  opacity: 0.4;\n}';
+function ifDemo(i){
+  let list,line,css=baseCSS;
+  if(i===0){ list=marks.map(v=>({v,cls:v>=50?'picked':'',note:v>=50?'ناجح':''})); line='if (mark >= 50) {\n  result = "ناجح";\n}'; css+=green.replace('pass','picked'); }
+  else if(i===1){ list=marks.map(v=>({v,cls:v>=50?'picked':'off',note:v>=50?'ناجح':'حاول تاني'})); line='if (mark >= 50) {\n  result = "ناجح";\n} else {\n  result = "حاول تاني";\n}'; css+=green.replace('pass','picked')+dim; }
+  else { list=marks.map(v=>({v,cls:v>=85?'picked':v>=50?'':'off',note:v>=85?'ممتاز':v>=50?'ناجح':'حاول تاني'})); line='if (mark >= 85) {\n  result = "ممتاز";\n} else if (mark >= 50) {\n  result = "ناجح";\n} else {\n  result = "حاول تاني";\n}'; css+=green.replace('pass','picked')+dim; }
+  const extra = i===0 ? ['  box.classList.add("picked");'] : [];
+  const code = line.split('\n');
+  if(i===0) code.splice(2,0,...extra);
+  else for(let k=code.length-1;k>=0;k--){
+    const hit = code[k].match(/result = "(.+)"/);
+    if(hit && hit[1]!=='ناجح') code.splice(k+1,0,'  box.classList.add("'+(hit[1]==='ممتاز'?'picked':'off')+'");');
+    else if(hit && i===1) code.splice(k+1,0,'  box.classList.add("picked");');
+  }
+  paint($('demoIfJ'),demoJS('marks',marks,loop('mark',['let result = "";',...code,'box.append(result);'])),'js');
+  boxes($('demoIf'),list); paint($('demoIfC'),line,'js'); paint($('demoIfS'),css,'css');
+}
+boxes($('demoIf'),marks.map(v=>({v})));
+buttons($('demoIfB'),['if','if / else','else if'],ifDemo);
+paint($('demoIfJ'),demoJS('marks',marks,'// اختار شرط'),'js');
+paint($('demoIfH'),demoHTML(marks),'html'); paint($('demoIfS'),baseCSS,'css');
+
+/* ---------- If: real life + tech ---------- */
+function drawBag(list){ const h=$('lifeIf'); h.textContent=''; list.forEach(([ic,n],i)=>{const d=el('div','item c'+i); d.append(el('b','',ic),el('span','',n)); h.appendChild(d);}); }
+drawBag([['🎒','الشنطة']]);
+const temps=[38,24,12];
+buttons($('lifeIfB'),temps.map(t=>t+'°'),i=>{
+  const t=temps[i];
+  if(t>=30){ drawBag([['🎒','الشنطة'],['💧','مية'],['🧢','كاب']]); $('lifeIfR').textContent='لو الحرارة 30 أو أكتر: خد مية وكاب.'; }
+  else if(t>=18){ drawBag([['🎒','الشنطة'],['📚','كتب'],['👕','لبس خفيف']]); $('lifeIfR').textContent='الجو معتدل: لبس خفيف.'; }
+  else { drawBag([['🎒','الشنطة'],['🧥','جاكيت'],['🧣','كوفية'],['☕','مشروب دافي']]); $('lifeIfR').textContent='غير كده الجو برد: البس تقيل.'; }
+});
+function drawPhone(b){
+  const saver=b!==null&&b<=30, low=b!==null&&b<=15;
+  $('pct').textContent='🔋 '+(b===null?'--':b+'%');
+  $('fill').style.width=(b||0)+'%'; $('fill').style.background=low?'#c98274':saver?'#c99a3f':'#7fa870';
+  const h=$('techIf'); h.textContent='';
+  [['📶 Wi-Fi','On'],['🔆 Brightness',saver?'Low':'High'],['🔋 Power saver',saver?'On':'Off'],['🔔 Warning',low?'Charge now!':'None']].forEach(([a,v],i)=>{const r=el('div','row c'+i); r.append(el('span','',a),el('b','',v)); h.appendChild(r);});
+}
+drawPhone(null);
+const levels=[80,25,10];
+buttons($('techIfB'),levels.map(v=>v+'%'),i=>{
+  const b=levels[i]; drawPhone(b);
+  paint($('techIfC'), 'let battery = '+b+';\nif (battery <= 15) {\n  warn();\n  saver = true;\n} else if (battery <= 30) {\n  saver = true;\n} else {\n  saver = false;\n}','js');
+});
+
+/* ---------- step tracer ---------- */
+const tracers=[];
+function tracer(host, code, run){
+  const steps=[{line:-1,vars:{},say:'دوس "خطوة" عشان نبدأ.'}];
+  const vars={};
+  run((line,say,change={},idx)=>{ Object.assign(vars,change); steps.push({line,say,vars:JSON.parse(JSON.stringify(vars)),idx}); });
+  const pre=el('div','tcode'); const lines=code.map(c=>{const d=el('div'); paint(d,c||' ','js'); pre.appendChild(d); return d;});
+  const mem=el('div','mem'), say=el('p','say'), bar=el('div','btns'), num=el('span','muted');
+  let at=0, timer=null;
+  const back=el('button','','⏮ رجوع'), step=el('button','','خطوة ⏭'), auto=el('button','','▶️ تشغيل'), reset=el('button','','🔄 من الأول');
+  function stop(){ clearInterval(timer); timer=null; auto.textContent='▶️ تشغيل'; }
+  function show(){
+    const s=steps[at], prev=steps[at-1]||{vars:{}};
+    lines.forEach((d,i)=>d.classList.toggle('run',i===s.line));
+    mem.textContent='';
+    Object.entries(s.vars).forEach(([k,v])=>{
+      const box=el('div','var'); box.appendChild(el('div','muted',k));
+      if(Array.isArray(v)){ const c=el('div','cells'); v.forEach((x,i)=>{const cell=el('div','cell'+((s.idx||[]).includes(i)?' act':'')); cell.append(el('small','',String(i)),el('b','',String(x))); c.appendChild(cell);}); box.appendChild(c); }
+      else box.appendChild(el('b','',JSON.stringify(v)));
+      if(JSON.stringify(prev.vars[k])!==JSON.stringify(v)) box.classList.add('flash');
+      mem.appendChild(box);
+    });
+    say.textContent=s.say; num.textContent='خطوة '+at+' / '+(steps.length-1);
+    back.disabled=at===0; step.disabled=at===steps.length-1;
+  }
+  back.onclick=()=>{stop(); if(at>0)at--; show();};
+  step.onclick=()=>{stop(); if(at<steps.length-1)at++; show();};
+  reset.onclick=()=>{stop(); at=0; show();};
+  auto.onclick=()=>{ if(timer) return stop(); if(at===steps.length-1){at=0;show();} auto.textContent='⏸ إيقاف'; timer=setInterval(()=>{ if(at<steps.length-1){at++;show();} if(at===steps.length-1)stop(); },1400); };
+  bar.append(back,step,auto,reset,num);
+  host.append(pre,el('h3','','🧠 Memory'),mem,say,bar);
+  tracers.push(stop); show();
+}
+tracer($('tr1'),[
+  'let price = 47.6;',
+  'let down = Math.floor(price);',
+  'let up = Math.ceil(price);',
+  'let near = Math.round(price);',
+  'let big = Math.max(down, up, 10);'
+],s=>{
+  const price=47.6; s(0,'حطينا السعر في price.',{price});
+  const down=Math.floor(price); s(1,'floor قرّب لتحت: '+down,{down});
+  const up=Math.ceil(price); s(2,'ceil قرّب لفوق: '+up,{up});
+  s(3,'round جاب الأقرب: '+Math.round(price),{near:Math.round(price)});
+  s(4,'max اختار الأكبر: '+Math.max(down,up,10),{big:Math.max(down,up,10)});
+});
+tracer($('tr2'),[
+  'let mark = 70;',
+  'let result = "";',
+  'if (mark >= 85) {',
+  '  result = "ممتاز";',
+  '} else if (mark >= 50) {',
+  '  result = "ناجح";',
+  '} else {',
+  '  result = "حاول تاني";',
+  '}',
+  'console.log(result);'
+],s=>{
+  const mark=70; let result='';
+  s(0,'mark قيمتها 70.',{mark}); s(1,'result لسه فاضية.',{result});
+  s(2,'70 >= 85 ؟ ❌ false');
+  s(4,'70 >= 50 ؟ ✅ true');
+  result='ناجح'; s(5,'دخلنا البلوك وغيرنا result.',{result});
+  s(9,'الـ else اتسابت. هيطبع: ناجح');
+});
+tracer($('tr3'),[
+  'let marks = [47.4, 30.2, 88.6];',
+  'let best = Math.max(marks[0], marks[1], marks[2]);',
+  'let score = Math.round(best);',
+  'let msg = "حاول تاني";',
+  'if (score >= 85 && score <= 100) {',
+  '  msg = "ممتاز";',
+  '}',
+  'console.log(msg);'
+],s=>{
+  const marks=[47.4,30.2,88.6]; s(0,'عملنا Array فيها 3 درجات.',{marks});
+  const best=Math.max(...marks); s(1,'max جاب أكبر درجة: '+best,{best},[2]);
+  const score=Math.round(best); s(2,'round قرّبها: '+score,{score});
+  s(3,'رسالة مبدئية.',{msg:'حاول تاني'});
+  s(4,'89 >= 85 && 89 <= 100 ؟ ✅ true');
+  s(5,'غيرنا الرسالة.',{msg:'ممتاز'});
+  s(7,'هيطبع: ممتاز');
+});
+
+/* ---------- navigation ---------- */
+const slides=[...document.querySelectorAll('.slide')]; let cur=0;
+function go(n){
+  n=Math.max(0,Math.min(slides.length-1,n));
+  tracers.forEach(stop=>stop());
+  if(document.activeElement===$('name')) $('name').blur();
+  slides.forEach((s,i)=>s.classList.toggle('on',i===n)); cur=n;
+  $('count').textContent=(n+1)+' / '+slides.length;
+  $('bar').style.width=((n+1)/slides.length*100)+'%';
+  $('prev').disabled=n===0; $('next').disabled=n===slides.length-1;
+  scrollTo(0,0);
+}
+$('next').onclick=()=>go(cur+1); $('prev').onclick=()=>go(cur-1);
+addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT')return; if(e.key==='ArrowRight')go(cur+1); if(e.key==='ArrowLeft')go(cur-1); });
+let sx=null,sy=0;
+addEventListener('touchstart',e=>{ if(e.target.closest('input,pre,.codeline,.tcode,nav')){sx=null;return;} sx=e.touches[0].clientX; sy=e.touches[0].clientY; },{passive:true});
+addEventListener('touchend',e=>{ if(sx===null)return; const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy; if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5) go(cur+(dx>0?1:-1)); sx=null; });
+$('name').addEventListener('input',()=>{ const v=$('name').value.trim().slice(0,20); $('hello').textContent=v?'أهلاً يا '+v+' 👋':''; $('quiz').href='quiz.html'+(v?'?name='+encodeURIComponent(v):''); });
+go(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>كويز Math و If</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3efe6;--card:#fbf9f4;--text:#2e3440;--muted:#6b7280;--accent:#3f7f8c;--gold:#c99a3f;--code:#2b313c;--onacc:#fbf9f4}
+@media (prefers-color-scheme:dark){:root{--bg:#1c2128;--card:#252b34;--text:#dde2ea;--muted:#98a2b3;--accent:#7fb8c4;--gold:#d9b36c;--code:#161b22;--onacc:#1c2128}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Cairo,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;overflow-x:hidden}
+main{max-width:680px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));text-align:center}
+.card{background:var(--card);border-radius:16px;padding:18px;margin:12px 0}
+button,.btn,input{font:600 1rem Cairo,system-ui,sans-serif;border-radius:12px;padding:10px 18px}
+button,.btn{border:0;background:var(--accent);color:var(--onacc);cursor:pointer;text-decoration:none;display:inline-block;margin:6px}
+button:disabled{cursor:default}
+input{border:2px solid var(--accent);background:var(--bg);color:var(--text);text-align:center;width:100%;max-width:320px}
+.big{font-size:2.6rem;font-weight:800;overflow-wrap:anywhere;background:linear-gradient(90deg,var(--accent),var(--gold),var(--accent));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 2.5s linear infinite}
+@keyframes flow{to{background-position:200% center}}
+.emo{font-size:2.4rem;display:inline-block;animation:wave 1.2s ease-in-out infinite}
+@keyframes wave{50%{transform:rotate(18deg) scale(1.15)}}
+.count{font-size:5rem;font-weight:800;color:var(--gold)}
+.hud{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-weight:600;font-size:.9rem}
+.time{height:12px;background:var(--card);border-radius:8px;overflow:hidden;margin-top:8px}
+.time i{display:block;height:100%;width:100%;background:#7fa870}
+pre{direction:ltr;text-align:left;background:var(--code);color:#dde2ea;border-radius:10px;padding:12px;overflow-x:auto;font:.9rem/1.7 ui-monospace,Menlo,Consolas,monospace;margin-top:10px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{margin:0;color:#2e3440;min-height:76px;overflow-wrap:anywhere;transition:.3s}
+.o0{background:#d99a92}.o1{background:#9bbbd6}.o2{background:#e0c585}.o3{background:#a9c79c}
+.opt.dim{opacity:.35}.opt.right{outline:4px solid var(--text)}
+.muted{color:var(--muted)}
+.conf{position:fixed;top:-12px;width:9px;height:14px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@media(max-width:380px){.opts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const M=(q,o,e,c)=>({type:'mc',q,o,e,c});
+const F=(q,a,e,c)=>({type:'tf',q,a,e,c});
+const T=(q,a,e,c,cs)=>({type:'type',q,a,e,c,cs});
+
+const QUESTIONS=[
+M('الناتج إيه؟',['5','4','4.6','6'],'round بيقرّب لأقرب رقم صحيح.','Math.round(4.6)'),
+M('الناتج إيه؟',['7','8','7.5','6'],'floor بيقرّب لتحت.','Math.floor(7.5)'),
+M('الناتج إيه؟',['3','2','2.3','4'],'ceil بيقرّب لفوق.','Math.ceil(2.3)'),
+M('أنهي دالة بتجيب أكبر رقم؟',['Math.max()','Math.min()','Math.floor()','Math.random()'],'max بترجّع الأكبر.'),
+M('الناتج إيه؟',['2.3','7.5','4.6','2'],'min بترجّع أصغر رقم زي ما هو.','Math.min(4.6, 2.3, 7.5)'),
+M('إمتى كود if بيشتغل؟',['لما الشرط true','لما الشرط false','قبل فحص الشرط','لما else تشتغل'],'if بتشتغل لو الشرط true.'),
+M('result قيمتها إيه؟',['"ناجح"','"ممتاز"','"حاول تاني"','""'],'70 مش أكبر من 85، لكن أكبر من 50.','let mark = 70;\nlet result = "";\nif (mark >= 85) {\n  result = "ممتاز";\n} else if (mark >= 50) {\n  result = "ناجح";\n} else {\n  result = "حاول تاني";\n}'),
+M('أنهي علامة معناها "و"؟',['&&','||','===','>='],'&& لازم معاها الشرطين يبقوا صح.'),
+M('هيطبع إيه؟',['B','A','A و B','ولا حاجة'],'الشرط false، فبتشتغل else.','if (10 > 20) {\n  console.log("A");\n} else {\n  console.log("B");\n}'),
+M('أنهي علامة معناها "بيساوي بالظبط"؟',['===','=','&&','||'],'=== بتقارن القيمة والنوع.'),
+
+F('Math.random() ممكن ترجّع الرقم 1.',false,'بترجّع من 0 لحد أقل من 1.'),
+F('else بتشتغل لما الشرط يكون false.',true,'else هي الحالة التانية.'),
+F('Math.ceil(7.5) بترجّع 8.',true,'ceil بيقرّب لفوق.'),
+F('في سلسلة else if كل الشروط الصح بتشتغل.',false,'أول شرط صح بس بيشتغل.'),
+F('Math.floor(4.6) بترجّع 5.',false,'floor بيقرّب لتحت، فالناتج 4.'),
+
+T('أكمل عشان الناتج يبقى 47:',['floor'],'floor بيقرّب 47.6 لتحت.','Math.____(47.6) // 47',true),
+T('أكمل الكلمة الناقصة:',['else'],'else للحالة التانية.','if (mark >= 50) {\n  result = "ناجح";\n} ____ {\n  result = "حاول تاني";\n}',true),
+T('أكمل عشان تجيب أكبر رقم:',['max'],'max بترجّع الأكبر.','Math.____(3, 9, 5) // 9',true),
+T('أكمل الكلمة اللي بتبدأ الشرط:',['if'],'الشرط بيبدأ بـ if.','____ (battery <= 15) {\n  warn();\n}',true),
+T('أكمل علامة "أو":',['||'],'|| معناها "أو".','if (day === 5 ____ day === 6) {\n  rest = true;\n}',true)
+];
+
+const app=document.getElementById('app');
+const COLORS=['o0','o1','o2','o3'], SHAPES=['▲','◆','●','■'], LIMIT={mc:20,tf:15,type:40};
+let player='', i=0, score=0, streak=0, right={mc:0,tf:0,type:0}, timer=null, answered=false, choices=[];
+function el(tag,cls,text){const e=document.createElement(tag); if(cls)e.className=cls; if(text!==undefined)e.textContent=text; return e;}
+function clear(){clearInterval(timer); timer=null; app.textContent=''; choices=[];}
+function btn(text,fn,cls){const b=el('button',cls||'',text); b.type='button'; b.onclick=fn; return b;}
+
+function nameScreen(){
+  clear();
+  const c=el('div','card'), inp=el('input'), go=()=>{const v=inp.value.trim().slice(0,20); if(!v){inp.focus();return;} player=v; intro();};
+  inp.maxLength=20; inp.placeholder='اكتب اسمك';
+  inp.value=(new URLSearchParams(location.search).get('name')||player).slice(0,20);
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go();}};
+  c.append(el('div','emo','🎮'),el('h1','','كويز Math و If'),el('p','muted',QUESTIONS.length+' سؤال'),inp,el('br'),btn('يلا نبدأ',go));
+  app.appendChild(c); inp.focus();
+}
+function intro(){
+  clear(); i=0; score=0; streak=0; right={mc:0,tf:0,type:0};
+  const n=el('div','count','');
+  app.append(el('div','emo','✨ 👋 ✨'),el('div','big',player),n);
+  let k=4;
+  timer=setInterval(()=>{k--; if(k===0){question();return;} n.textContent=k;},900);
+}
+function question(){
+  clear(); answered=false;
+  const Q=QUESTIONS[i], total=LIMIT[Q.type]*1000, start=Date.now();
+  const hud=el('div','hud');
+  hud.append(el('span','',player),el('span','','⭐ '+score),el('span','','🔥 '+streak),el('span','',(i+1)+' / '+QUESTIONS.length));
+  const time=el('div','time'), fill=el('i'); time.appendChild(fill);
+  const c=el('div','card'); c.appendChild(el('h2','',Q.q)); if(Q.c)c.appendChild(el('pre','',Q.c));
+  const area=el('div'), fb=el('div');
+  app.append(hud,time,c,area,fb);
+  const left=()=>Math.max(0,1-(Date.now()-start)/total);
+
+  function finish(ok,timedOut){
+    if(answered)return; answered=true; clearInterval(timer);
+    let pts=0;
+    if(ok){ pts=Math.round(500+500*left())+Math.min(streak*100,500); streak++; score+=pts; right[Q.type]++; } else streak=0;
+    hud.children[1].textContent='⭐ '+score; hud.children[2].textContent='🔥 '+streak;
+    const r=el('div','card');
+    r.append(el('h2','',ok?'✅ صح!':timedOut?'⏰ الوقت خلص':'❌ غلط'),el('p','','+'+pts+' نقطة'),el('p','',Q.e));
+    if(!ok&&Q.type==='type'){const p=el('p','','الإجابة: '); const a=el('bdi','',Q.a[0]); p.appendChild(a); r.appendChild(p);}
+    const next=btn('التالي',()=>{next.disabled=true; i++; i<QUESTIONS.length?question():certificate();});
+    r.appendChild(next); fb.appendChild(r);
+    area.querySelectorAll('button,input').forEach(x=>x.disabled=true);
+    choices.forEach(o=>o.node.classList.add(o.ok?'right':'dim'));
+    r.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+
+  if(Q.type==='type'){
+    const inp=el('input'); inp.dir='ltr'; inp.autocomplete='off'; inp.autocapitalize='off'; inp.spellcheck=false; inp.placeholder='اكتب الناقص';
+    const send=()=>{ if(!norm(inp.value,Q.cs))return; finish(Q.a.some(a=>norm(a,Q.cs)===norm(inp.value,Q.cs))); };
+    inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send();}};
+    area.append(inp,el('br'),btn('تأكيد',send)); inp.focus();
+  } else {
+    let list = Q.type==='mc' ? Q.o.map((t,k)=>({t,ok:k===0})) : [{t:'صح',ok:Q.a},{t:'غلط',ok:!Q.a}];
+    if(Q.type==='mc') for(let k=list.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1)); [list[k],list[j]]=[list[j],list[k]];}
+    const g=el('div','opts');
+    list.forEach((o,k)=>{ const b=btn('',()=>finish(o.ok),'opt '+COLORS[k]); const t=el('bdi','',o.t); b.append(el('span','',SHAPES[k]+' '),t); choices.push({node:b,ok:o.ok}); g.appendChild(b); });
+    area.appendChild(g);
+  }
+  timer=setInterval(()=>{ const l=left(); fill.style.width=(l*100)+'%'; fill.style.background=l>.5?'#7fa870':l>.25?'#c99a3f':'#c0705f'; if(l===0)finish(false,true); },100);
+  scrollTo(0,0);
+}
+function norm(s,cs){
+  let v=String(s).replace(/\s+/g,'').replace(/[;.،؛]+$/,'').replace(/[ً-ٰٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+  return cs?v:v.toLowerCase();
+}
+function certificate(){
+  clear();
+  const ok=right.mc+right.tf+right.type, pct=Math.round(ok/QUESTIONS.length*100);
+  const rank=pct>=90?'🏆 أستاذ الكود':pct>=75?'⭐ ممتاز':pct>=50?'👍 كويس جداً':'💪 محتاج مراجعة';
+  const count=t=>QUESTIONS.filter(q=>q.type===t).length;
+  const c=el('div','card');
+  c.append(el('p','muted','شهادة إنجاز'),el('div','big',player),el('h2','',rank+' ('+pct+'%)'),el('h3','','النقاط: '+score),
+    el('p','','اختيار من متعدد: '+right.mc+' من '+count('mc')),el('p','','صح وغلط: '+right.tf+' من '+count('tf')),el('p','','إكمال: '+right.type+' من '+count('type')),
+    btn('العب تاني',intro));
+  const back=el('a','btn','رجوع للشرح'); back.href='lesson.html'; c.appendChild(back); app.appendChild(c);
+  if(pct>=50) for(let k=0;k<90;k++){const p=el('i','conf'); p.style.left=Math.random()*100+'vw'; p.style.background=['#d99a92','#9bbbd6','#e0c585','#a9c79c'][k%4]; p.style.animationDuration=2+Math.random()*2.5+'s'; p.style.animationDelay=Math.random()+'s'; document.body.appendChild(p); setTimeout(()=>p.remove(),6000);}
+  scrollTo(0,0);
+}
+addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT'||answered||e.repeat)return; const k=Number(e.key)-1; if(choices.length===4&&choices[k])choices[k].node.click(); });
+nameScreen();
+</script>
+</body>
+</html>

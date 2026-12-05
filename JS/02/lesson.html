@@ -120,11 +120,11 @@ ul{list-style:none}li{padding:6px 0}li::before{content:"◆ ";color:var(--gold)}
     <p class="result" id="lifeMathR">اختار طريقة التقريب.</p>
   </div>
   <div class="card" style="--d:.3s">
-    <h3>💻 مثال تقني: كود تأكيد في موقع</h3>
+    <h3>💻 مثال تقني: رقم عشوائي في موقع</h3>
     <div class="btns" id="techMathB"></div>
     <div class="browser">
-      <div class="chrome"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="url">shop.example/verify</span></div>
-      <div class="page"><p dir="rtl">كود التأكيد بتاعك:</p><div class="items" id="techMath"></div></div>
+      <div class="chrome"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="url">shop.example/number</span></div>
+      <div class="page"><p dir="rtl">رقمك:</p><div class="items" id="techMath"></div></div>
     </div>
     <div class="codeline" id="techMathC">// ...</div>
   </div>
@@ -157,7 +157,6 @@ ul{list-style:none}li{padding:6px 0}li::before{content:"◆ ";color:var(--gold)}
     <p><code>else if</code> بتجرّب شرط تاني.</p>
     <p>أول شرط صح بيكسب، والباقي بيتساب.</p>
     <p><code>===</code> يعني "بيساوي بالظبط" (القيمة والنوع).</p>
-    <p><code>&amp;&amp;</code> يعني "و"، و <code>||</code> يعني "أو".</p>
     <div class="icons"><span>🚦</span><span>✅</span><span>🔄</span></div>
   </div>
   <div class="card" style="--d:.2s">
@@ -265,14 +264,13 @@ drawGoods();
 buttons($('lifeMathB'),['round','floor','ceil'],i=>drawGoods(['round','floor','ceil'][i]));
 
 /* ---------- Math: tech ---------- */
-function drawCode(digits){
-  const h=$('techMath'); h.textContent='';
-  digits.forEach((n,i)=>h.appendChild(el('div','item c'+i,String(n))));
+function drawNum(n){
+  const h=$('techMath'); h.textContent=''; h.appendChild(el('div','item c0',String(n)));
 }
-drawCode(['-','-','-','-']);
-buttons($('techMathB'),['كود من 4 أرقام','كود من 5 أرقام'],i=>{
-  const len=i?5:4; drawCode(Array.from({length:len},()=>Math.floor(Math.random()*10)));
-  paint($('techMathC'),'const code = [];\nfor (let i = 0; i < '+len+'; i++) {\n  const digit = Math.floor(\n    Math.random() * 10\n  );\n  code.push(digit);\n}','js');
+drawNum('?');
+buttons($('techMathB'),['من 0 لـ 9','من 1 لـ 10'],i=>{
+  drawNum(Math.floor(Math.random()*10)+i);
+  paint($('techMathC'),'let num = Math.floor(\n  Math.random() * 10\n)'+(i?' + 1':'')+';','js');
 });
 
 /* ---------- Squares demos ---------- */
@@ -285,13 +283,7 @@ function boxes(host, list){
 const nums=[4.6,2.3,7.5];
 const pickCSS='\n.box.picked {\n  outline: 4px solid #c99a3f;\n  transform: translateY(-6px);\n}';
 const newCSS='\n.box {\n  transition: 0.35s;\n}';
-function demoJS(name, vals, body){
-  return 'const '+name+' = ['+vals.join(', ')+'];\n'+
-    'const boxes = document.querySelectorAll(".box");\n\n'+body;
-}
-function loop(name, lines){
-  return 'boxes.forEach((box, i) => {\n  const '+name+' = '+name+'s[i];\n'+lines.map(l=>'  '+l).join('\n')+'\n});';
-}
+const getBoxes='const boxes = document.querySelectorAll(".box");\n\n';
 const mathModes=['round','floor','ceil','max','min'];
 function mathDemo(i){
   const f=mathModes[i]; let list, line, css=baseCSS;
@@ -302,15 +294,17 @@ function mathDemo(i){
     list=nums.map(v=>({v:Math[f](v),note:'كان '+v}));
     line=nums.map(v=>'Math.'+f+'('+v+'); // '+Math[f](v)).join('\n'); css+=newCSS;
   }
-  const body = (f==='max'||f==='min')
-    ? 'const result = Math.'+f+'(...nums);\n\n'+loop('num',['if (num === result) {','  box.classList.add("picked");','} else {','  box.classList.add("off");','}'])
-    : loop('num',['const result = Math.'+f+'(num);','box.textContent = result;']);
-  paint($('demoMathJ'),demoJS('nums',nums,body),'js');
+  let js=getBoxes;
+  if(f==='max'||f==='min'){
+    js+='const result = Math.'+f+'(4.6, 2.3, 7.5);\n';
+    nums.forEach((v,k)=>{ js+='\nif (result === '+v+') {\n  boxes['+k+'].classList.add("picked");\n}'; });
+  } else js+=nums.map((v,k)=>'boxes['+k+'].textContent = Math.'+f+'('+v+');').join('\n');
+  paint($('demoMathJ'),js,'js');
   boxes($('demoMath'),list); paint($('demoMathC'),line,'js'); paint($('demoMathS'),css,'css');
 }
 boxes($('demoMath'),nums.map(v=>({v})));
 buttons($('demoMathB'),mathModes,mathDemo);
-paint($('demoMathJ'),demoJS('nums',nums,'// اختار دالة'),'js');
+paint($('demoMathJ'),'// اختار دالة','js');
 paint($('demoMathH'),demoHTML(nums),'html'); paint($('demoMathS'),baseCSS,'css');
 
 const marks=[40,65,90];
@@ -321,20 +315,13 @@ function ifDemo(i){
   if(i===0){ list=marks.map(v=>({v,cls:v>=50?'picked':'',note:v>=50?'ناجح':''})); line='if (mark >= 50) {\n  result = "ناجح";\n}'; css+=green.replace('pass','picked'); }
   else if(i===1){ list=marks.map(v=>({v,cls:v>=50?'picked':'off',note:v>=50?'ناجح':'حاول تاني'})); line='if (mark >= 50) {\n  result = "ناجح";\n} else {\n  result = "حاول تاني";\n}'; css+=green.replace('pass','picked')+dim; }
   else { list=marks.map(v=>({v,cls:v>=85?'picked':v>=50?'':'off',note:v>=85?'ممتاز':v>=50?'ناجح':'حاول تاني'})); line='if (mark >= 85) {\n  result = "ممتاز";\n} else if (mark >= 50) {\n  result = "ناجح";\n} else {\n  result = "حاول تاني";\n}'; css+=green.replace('pass','picked')+dim; }
-  const extra = i===0 ? ['  box.classList.add("picked");'] : [];
-  const code = line.split('\n');
-  if(i===0) code.splice(2,0,...extra);
-  else for(let k=code.length-1;k>=0;k--){
-    const hit = code[k].match(/result = "(.+)"/);
-    if(hit && hit[1]!=='ناجح') code.splice(k+1,0,'  box.classList.add("'+(hit[1]==='ممتاز'?'picked':'off')+'");');
-    else if(hit && i===1) code.splice(k+1,0,'  box.classList.add("picked");');
-  }
-  paint($('demoIfJ'),demoJS('marks',marks,loop('mark',['let result = "";',...code,'box.append(result);'])),'js');
+  const body=['const mark = marks[i];','let result = "";',...line.split('\n'),'boxes[i].append(result);'];
+  paint($('demoIfJ'),getBoxes+'const marks = [40, 65, 90];\n\n// بنكرر الكود للتلات مربعات\nfor (let i = 0; i < 3; i++) {\n'+body.map(l=>'  '+l).join('\n')+'\n}','js');
   boxes($('demoIf'),list); paint($('demoIfC'),line,'js'); paint($('demoIfS'),css,'css');
 }
 boxes($('demoIf'),marks.map(v=>({v})));
 buttons($('demoIfB'),['if','if / else','else if'],ifDemo);
-paint($('demoIfJ'),demoJS('marks',marks,'// اختار شرط'),'js');
+paint($('demoIfJ'),'// اختار شرط','js');
 paint($('demoIfH'),demoHTML(marks),'html'); paint($('demoIfS'),baseCSS,'css');
 
 /* ---------- If: real life + tech ---------- */
@@ -358,7 +345,7 @@ drawPhone(null);
 const levels=[80,25,10];
 buttons($('techIfB'),levels.map(v=>v+'%'),i=>{
   const b=levels[i]; drawPhone(b);
-  paint($('techIfC'), 'let battery = '+b+';\nif (battery <= 15) {\n  warn();\n  saver = true;\n} else if (battery <= 30) {\n  saver = true;\n} else {\n  saver = false;\n}','js');
+  paint($('techIfC'), 'let battery = '+b+';\nif (battery <= 15) {\n  warning = true;\n  saver = true;\n} else if (battery <= 30) {\n  saver = true;\n} else {\n  saver = false;\n}','js');
 });
 
 /* ---------- step tracer ---------- */
@@ -431,7 +418,7 @@ tracer($('tr3'),[
   'let best = Math.max(marks[0], marks[1], marks[2]);',
   'let score = Math.round(best);',
   'let msg = "حاول تاني";',
-  'if (score >= 85 && score <= 100) {',
+  'if (score >= 85) {',
   '  msg = "ممتاز";',
   '}',
   'console.log(msg);'
@@ -440,7 +427,7 @@ tracer($('tr3'),[
   const best=Math.max(...marks); s(1,'max جاب أكبر درجة: '+best,{best},[2]);
   const score=Math.round(best); s(2,'round قرّبها: '+score,{score});
   s(3,'رسالة مبدئية.',{msg:'حاول تاني'});
-  s(4,'89 >= 85 && 89 <= 100 ؟ ✅ true');
+  s(4,'89 >= 85 ؟ ✅ true');
   s(5,'غيرنا الرسالة.',{msg:'ممتاز'});
   s(7,'هيطبع: ممتاز');
 });

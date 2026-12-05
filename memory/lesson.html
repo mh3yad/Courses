@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الـ Memory في JS</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3efe6;--card:#fbf9f4;--text:#2e3440;--muted:#6b7280;--accent:#3f7f8c;--gold:#c99a3f;--code:#2b313c;--line:#2e344022;--onacc:#fbf9f4}
+@media (prefers-color-scheme:dark){:root{--bg:#1c2128;--card:#252b34;--text:#dde2ea;--muted:#98a2b3;--accent:#7fb8c4;--gold:#d9b36c;--code:#161b22;--line:#dde2ea22;--onacc:#1c2128}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Cairo,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;overflow-x:hidden}
+#bar{position:fixed;top:0;right:0;height:5px;background:var(--accent);transition:width .3s;z-index:5}
+main{max-width:760px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(100px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+.slide{display:none}.slide.on{display:block}
+.slide.on>*{animation:in .5s both;animation-delay:var(--d,0s)}
+@keyframes in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+h1{font-size:1.9rem;font-weight:800;color:var(--accent)}
+h2{font-size:1.4rem;font-weight:800;color:var(--accent);margin-bottom:6px}
+h3{font-size:1.05rem;margin-bottom:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;min-width:0}
+.center{text-align:center}
+.muted{color:var(--muted)}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button,.go{font:600 .92rem Cairo,system-ui,sans-serif;border:2px solid var(--accent);background:transparent;color:var(--text);border-radius:10px;padding:6px 12px;cursor:pointer;text-decoration:none}
+button.sel,.go{background:var(--accent);color:var(--onacc)}
+button:disabled{opacity:.4;cursor:default}
+.go{display:inline-block;font-size:1.2rem;padding:12px 28px}
+input{font:inherit;padding:8px 12px;border-radius:10px;border:2px solid var(--accent);background:var(--card);color:var(--text);text-align:center;max-width:100%}
+.icons{display:flex;justify-content:center;gap:22px;font-size:2.6rem;margin:14px 0}
+.icons span{display:inline-block;animation:float 3s ease-in-out infinite}
+.icons span:nth-child(2){animation:pulse 2s infinite}
+.icons span:nth-child(3){animation:spin 8s linear infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+@keyframes pulse{50%{transform:scale(1.2)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.c0{background:#a9c8cd}.c1{background:#e3c98f}.c2{background:#b9ceac}.c3{background:#d9b3a8}.c4{background:#c3bbd6}
+.items{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;direction:ltr;width:fit-content;max-width:100%;margin-right:auto}
+.item{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:70px;min-height:70px;padding:6px 8px;border-radius:12px;color:#2e3440;line-height:1.35;font-weight:600;font-size:.85rem;transition:.3s}
+.item b{font-size:1.5rem;line-height:1.3}
+.result{margin-top:8px;font-weight:600;color:var(--gold)}
+.codeline,pre{direction:ltr;text-align:left;background:var(--code);color:#dde2ea;border-radius:10px;padding:10px 12px;overflow-x:auto;font:.82rem/1.7 ui-monospace,Menlo,Consolas,monospace;white-space:pre;margin-top:8px}
+.tk-t{color:#7fb8c4}.tk-a{color:#d9b36c}.tk-s{color:#a8c99a}.tk-p{color:#98a2b3}
+.browser,.phone{direction:ltr;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.chrome{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--line)}
+.dot{width:10px;height:10px;border-radius:50%;background:#d9b3a8}.dot:nth-child(2){background:#e3c98f}.dot:nth-child(3){background:#b9ceac}
+.url{flex:1;background:var(--card);border-radius:8px;padding:0 10px;font-size:.75rem;color:var(--muted)}
+.page{padding:10px}.page .items{margin:0}
+.phone{width:240px;max-width:100%;border-radius:28px;border-width:6px;margin-right:auto}
+.status{display:flex;justify-content:space-between;padding:4px 16px;font-size:.75rem}
+.menu{display:flex;flex-direction:column;gap:6px;padding:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-radius:10px;padding:6px 10px;color:#2e3440;font-size:.82rem;line-height:1.35}
+.batt{height:10px;background:var(--line);margin:0 16px;border-radius:5px;overflow:hidden}
+.batt i{display:block;height:100%;transition:.4s}
+.demo{display:flex;gap:10px;align-items:flex-start;direction:ltr;width:fit-content;max-width:100%;margin:10px auto 10px 0}
+.box{display:flex;flex-direction:column;align-items:center;justify-content:center;width:82px;min-height:82px;border-radius:12px;color:#2e3440;line-height:1.35;font-weight:800;transition:.35s;padding:4px;text-align:center}
+.box small{font-weight:600;font-size:.7rem}
+.box.picked{outline:4px solid var(--gold);transform:translateY(-6px)}
+.box.off{opacity:.4}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:800;list-style:none;direction:ltr;text-align:left}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▶";display:inline-block;margin-right:8px;color:var(--accent);transition:.2s}
+details[open] summary::before{transform:rotate(90deg)}
+.tcode{direction:ltr;text-align:left;background:var(--code);color:#dde2ea;border-radius:10px;padding:8px 0;overflow-x:auto;font:.8rem/1.8 ui-monospace,Menlo,Consolas,monospace}
+.tcode div{white-space:pre;padding:0 12px;border-left:4px solid transparent;min-width:max-content}
+.tcode div.run{background:#7fb8c433;border-left-color:#d9b36c}
+.mem{display:flex;flex-wrap:wrap;gap:8px;direction:ltr;min-height:70px;align-items:flex-start}
+.var{border:2px solid var(--line);border-radius:10px;padding:4px 10px;text-align:center;font-family:ui-monospace,monospace;font-size:.82rem}
+.var.flash{animation:flash .9s}
+@keyframes flash{30%{background:#c99a3f77;transform:scale(1.08)}}
+.cells{display:flex;gap:4px}.cell{border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.cell small{display:block;color:var(--muted)}.cell.act{background:#c99a3f66;border-color:var(--gold)}
+.say{min-height:2em;font-weight:600;margin:8px 0}
+nav{position:fixed;bottom:0;left:0;right:0;direction:ltr;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border-top:1px solid var(--line);padding:10px calc(14px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+nav button{direction:rtl;min-width:100px}
+ul{list-style:none}li{padding:6px 0}li::before{content:"◆ ";color:var(--gold)}
+@media(max-width:430px){.box{width:76px;min-height:76px;font-size:.9rem}.demo{gap:8px}.item{min-width:62px;min-height:62px}}
+.shelf{display:flex;flex-direction:column-reverse;gap:6px;direction:ltr;width:fit-content;max-width:100%;margin-right:auto}
+.shelf .row{min-width:180px}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<main>
+<section class="slide center"><div class="icons" style="--d:0s"><span>🧠</span><span>📦</span><span>⚙️</span></div><h1 style="--d:.1s">الـ Memory في JavaScript</h1><p class="muted" style="--d:.15s">الكمبيوتر بيفتكر إزاي؟</p><div class="card" style="--d:.2s;text-align:right"><h3>📚 هنتعلم إيه؟</h3><ul><li>🗄️ يعني إيه Memory؟</li><li>🏷️ الاسم والقيمة والعنوان</li><li>🥞 الـ Stack</li><li>✏️ تغيير القيمة والاسم</li><li>🗑️ مسح الـ variable</li></ul></div><div class="card" style="--d:.3s"><p>اكتب اسمك (اختياري):</p><input id="name" maxlength="20" placeholder="اسمك" autocomplete="off"><h3 id="hello"></h3></div></section>
+<section class="slide"><h2 style="--d:0s">🗄️ يعني إيه Memory؟</h2><div class="card" style="--d:.1s"><p>الـ Memory (الذاكرة) مكان الكمبيوتر بيحفظ فيه الحاجات.</p><p>تخيلها دولاب فيه أدراج كتير.</p><p>اسمها الحقيقي RAM.</p><p>لما تقفل الجهاز، الـ RAM بتتمسح.</p><div class="icons"><span>🗄️</span><span>✨</span><span>⚙️</span></div></div><div class="card" style="--d:.15s"><h3>📷 شكل الـ RAM</h3><svg viewBox="0 0 320 110" width="100%" role="img" aria-label="رسمة قطعة RAM"><rect x="5" y="15" width="310" height="70" rx="6" fill="#5f8a6b"/><g fill="#2e3440"><rect x="22" y="30" width="46" height="38" rx="3"/><rect x="80" y="30" width="46" height="38" rx="3"/><rect x="194" y="30" width="46" height="38" rx="3"/><rect x="252" y="30" width="46" height="38" rx="3"/></g><path d="M12 92H150M170 92H308" stroke="#c99a3f" stroke-width="14" stroke-dasharray="5 3"/></svg><p class="muted">دي رسمة مبسطة لقطعة RAM جوه الجهاز.</p></div><div class="card" style="--d:.2s"><h3>🏠 مثال من الحياة: دولاب الأدراج</h3><div class="btns" id="lb0"></div><div class="items" id="li0"></div><p class="result" id="lr0">دوس على زرار.</p></div><div class="card" style="--d:.3s"><h3>💻 مثال تقني: ذاكرة الموبايل (RAM)</h3><div class="btns" id="tb0"></div><div class="phone"><div class="status"><span>09:00</span><span>📱</span></div><div class="menu" id="ti0"></div></div><div class="codeline" id="tc0">// ...</div></div></section>
+<section class="slide"><h2 style="--d:0s">🧪 جرّب بنفسك بمربعات</h2><div class="card" style="--d:.1s"><p>يعني إيه Memory؟: دوس على زرار.</p><div class="btns" id="db0"></div><div class="demo" id="dm0"></div><div class="codeline" id="dc0">// ...</div><details><summary>HTML</summary><pre id="dh0"></pre></details><details><summary>CSS</summary><pre id="ds0"></pre></details><details><summary>JS</summary><pre id="dj0"></pre></details></div></section>
+<section class="slide"><h2 style="--d:0s">🏷️ الاسم والقيمة والعنوان</h2><div class="card" style="--d:.1s"><p>الـ variable علبة جوه الـ Memory.</p><p>ليها اسم، وجواها قيمة.</p><p>وليها عنوان، زي رقم البيت.</p><p>العنوان الحقيقي شكله كده: <code>0x1A04</code>.</p><p>JavaScript بتخبي العنوان الحقيقي عننا.</p><div class="icons"><span>🏷️</span><span>✨</span><span>⚙️</span></div></div><div class="card" style="--d:.2s"><h3>🏠 مثال من الحياة: علب عليها أسماء</h3><div class="btns" id="lb1"></div><div class="items" id="li1"></div><p class="result" id="lr1">دوس على زرار.</p></div><div class="card" style="--d:.3s"><h3>💻 مثال تقني: جدول الـ Memory</h3><div class="btns" id="tb1"></div><div class="phone"><div class="status"><span>09:00</span><span>📱</span></div><div class="menu" id="ti1"></div></div><div class="codeline" id="tc1">// ...</div></div></section>
+<section class="slide"><h2 style="--d:0s">🧪 جرّب بنفسك بمربعات</h2><div class="card" style="--d:.1s"><p>الاسم والقيمة والعنوان: دوس على زرار.</p><div class="btns" id="db1"></div><div class="demo" id="dm1"></div><div class="codeline" id="dc1">// ...</div><details><summary>HTML</summary><pre id="dh1"></pre></details><details><summary>CSS</summary><pre id="ds1"></pre></details><details><summary>JS</summary><pre id="dj1"></pre></details></div></section>
+<section class="slide"><h2 style="--d:0s">👣 خطوة بخطوة: الاسم والقيمة والعنوان</h2><div class="card" style="--d:.1s" id="tr1"></div></section>
+<section class="slide"><h2 style="--d:0s">🥞 الـ Stack</h2><div class="card" style="--d:.1s"><p>الـ Stack يعني كومة فوق بعض.</p><p>آخر حاجة تتحط، أول حاجة تتشال.</p><p><code>push</code> يعني حط فوق.</p><p><code>pop</code> يعني شيل من فوق.</p><div class="icons"><span>🥞</span><span>✨</span><span>⚙️</span></div></div><div class="card" style="--d:.2s"><h3>🏠 مثال من الحياة: كومة أطباق</h3><div class="btns" id="lb2"></div><div class="shelf" id="li2"></div><p class="result" id="lr2">دوس على زرار.</p></div><div class="card" style="--d:.3s"><h3>💻 مثال تقني: زرار الرجوع في الموقع</h3><div class="btns" id="tb2"></div><div class="phone"><div class="status"><span>09:00</span><span>📱</span></div><div class="menu" id="ti2"></div></div><div class="codeline" id="tc2">// ...</div></div></section>
+<section class="slide"><h2 style="--d:0s">🧪 جرّب بنفسك بمربعات</h2><div class="card" style="--d:.1s"><p>الـ Stack: دوس على زرار.</p><div class="btns" id="db2"></div><div class="demo" id="dm2"></div><div class="codeline" id="dc2">// ...</div><details><summary>HTML</summary><pre id="dh2"></pre></details><details><summary>CSS</summary><pre id="ds2"></pre></details><details><summary>JS</summary><pre id="dj2"></pre></details></div></section>
+<section class="slide"><h2 style="--d:0s">👣 خطوة بخطوة: الـ Stack</h2><div class="card" style="--d:.1s" id="tr2"></div></section>
+<section class="slide"><h2 style="--d:0s">✏️ تغيير القيمة والاسم</h2><div class="card" style="--d:.1s"><p>تغيير القيمة سهل: <code>age = 11;</code></p><p>الاسم نفسه مش بيتغير.</p><p>عايز اسم جديد؟ اعمل علبة جديدة.</p><p>وانسخ فيها القيمة.</p><div class="icons"><span>✏️</span><span>✨</span><span>⚙️</span></div></div><div class="card" style="--d:.2s"><h3>🏠 مثال من الحياة: برطمان في المطبخ</h3><div class="btns" id="lb3"></div><div class="items" id="li3"></div><p class="result" id="lr3">دوس على زرار.</p></div><div class="card" style="--d:.3s"><h3>💻 مثال تقني: اسم المستخدم في لعبة تعليمية</h3><div class="btns" id="tb3"></div><div class="phone"><div class="status"><span>09:00</span><span>📱</span></div><div class="menu" id="ti3"></div></div><div class="codeline" id="tc3">// ...</div></div></section>
+<section class="slide"><h2 style="--d:0s">🧪 جرّب بنفسك بمربعات</h2><div class="card" style="--d:.1s"><p>تغيير القيمة والاسم: دوس على زرار.</p><div class="btns" id="db3"></div><div class="demo" id="dm3"></div><div class="codeline" id="dc3">// ...</div><details><summary>HTML</summary><pre id="dh3"></pre></details><details><summary>CSS</summary><pre id="ds3"></pre></details><details><summary>JS</summary><pre id="dj3"></pre></details></div></section>
+<section class="slide"><h2 style="--d:0s">👣 خطوة بخطوة: تغيير القيمة والاسم</h2><div class="card" style="--d:.1s" id="tr3"></div></section>
+<section class="slide"><h2 style="--d:0s">🗑️ مسح الـ variable</h2><div class="card" style="--d:.1s"><p>عشان تفضّي العلبة: <code>x = null;</code></p><p><code>null</code> يعني "فاضية".</p><p>العلبة واسمها لسه موجودين.</p><p>JavaScript بتنضّف الحاجات اللي محدش محتاجها لوحدها.</p><div class="icons"><span>🗑️</span><span>✨</span><span>⚙️</span></div></div><div class="card" style="--d:.2s"><h3>🏠 مثال من الحياة: درج المكتب</h3><div class="btns" id="lb4"></div><div class="items" id="li4"></div><p class="result" id="lr4">دوس على زرار.</p></div><div class="card" style="--d:.3s"><h3>💻 مثال تقني: مسح رسالة محفوظة</h3><div class="btns" id="tb4"></div><div class="phone"><div class="status"><span>09:00</span><span>📱</span></div><div class="menu" id="ti4"></div></div><div class="codeline" id="tc4">// ...</div></div></section>
+<section class="slide"><h2 style="--d:0s">🧪 جرّب بنفسك بمربعات</h2><div class="card" style="--d:.1s"><p>مسح الـ variable: دوس على زرار.</p><div class="btns" id="db4"></div><div class="demo" id="dm4"></div><div class="codeline" id="dc4">// ...</div><details><summary>HTML</summary><pre id="dh4"></pre></details><details><summary>CSS</summary><pre id="ds4"></pre></details><details><summary>JS</summary><pre id="dj4"></pre></details></div></section>
+<section class="slide"><h2 style="--d:0s">👣 خطوة بخطوة: مسح الـ variable</h2><div class="card" style="--d:.1s" id="tr4"></div></section>
+<section class="slide"><h2 style="--d:0s">🤝 كله مع بعض</h2><div class="card" style="--d:.1s" id="tr9"></div></section>
+<section class="slide"><h2 style="--d:0s">📌 الخلاصة</h2><div class="card" style="--d:.1s"><ul><li>الـ Memory زي دولاب أدراج.</li><li>الـ variable ليه اسم وقيمة وعنوان.</li><li>الـ Stack: آخر واحد يدخل، أول واحد يخرج.</li><li>القيمة بتتغير بـ <code>=</code></li><li><code>null</code> يعني العلبة فاضية.</li></ul><p class="muted">الرسومات والعناوين هنا مبسطة للتوضيح.</p></div></section>
+<section class="slide center"><div class="icons" style="--d:0s"><span>🏆</span><span>⭐</span><span>⚙️</span></div><h1 style="--d:.1s">جاهز للتحدي؟</h1><p style="--d:.2s;margin:16px 0"><a class="go" id="quiz" href="quiz.html">ابدأ الكويز 🎮</a></p></section>
+</main>
+<nav>
+  <button id="prev">السابق ←</button>
+  <span id="count"></span>
+  <button id="next">→ التالي</button>
+</nav>
+
+<script>
+const $ = id => document.getElementById(id);
+function el(tag, cls, text){ const e=document.createElement(tag); if(cls)e.className=cls; if(text!==undefined)e.textContent=text; return e; }
+function buttons(host, labels, fn){
+  labels.forEach((l,i)=>{ const b=el('button','',l); b.type='button'; b.onclick=()=>{[...host.children].forEach(c=>c.classList.toggle('sel',c===b)); fn(i);}; host.appendChild(b); });
+}
+
+/* ---------- highlighter (DOM spans only) ---------- */
+function paint(node, src, lang){
+  node.textContent='';
+  const re = {
+    html: /(<\/?[\w-]+|\/?>)|([\w-]+)(?==")|("[^"]*")|([=])/g,
+    css: /(\/\*.*?\*\/)|([.#]?[\w-]+(?=[^{};\n]*\{))|([\w-]+(?=\s*:))|(?<=:\s*)([^;{}\n]+)|([{}:;])/g,
+    js: /(\/\/.*)|("[^"]*"|'[^']*'|\b\d+(?:\.\d+)?\b|\btrue\b|\bfalse\b)|\b(let|const|if|else|Math)\b|(?<=\.)([a-zA-Z]+)|([{}()\[\];,.=<>!&|+*\-\/]+)/g
+  }[lang];
+  const cls = {html:['t','a','s','p'], css:['p','t','a','s','p'], js:['p','s','t','a','p']}[lang];
+  let last=0, m;
+  while((m=re.exec(src))){
+    node.appendChild(document.createTextNode(src.slice(last,m.index)));
+    const g = m.slice(1).findIndex(x=>x!==undefined);
+    node.appendChild(el('span','tk-'+cls[g],m[0]));
+    last = re.lastIndex;
+  }
+  node.appendChild(document.createTextNode(src.slice(last)));
+}
+
+
+function items(host,list,stack){ host.textContent=''; list.forEach((x,i)=>{ if(stack){const r=el('div','row c'+i%5); r.append(el('b','',x[0]),el('span','',x[1])); host.appendChild(r);} else {const d=el('div','item c'+i%5); d.append(el('b','',x[0]),el('span','',x[1])); host.appendChild(d);} }); }
+function menu(host,list){ host.textContent=''; list.forEach((x,i)=>{const r=el('div','row c'+i%5); r.append(el('span','',x[0]),el('bdi','',x[1])); host.appendChild(r);}); }
+const CSS='.demo {\n  display: flex;\n  gap: 10px;\n  align-items: flex-start;\n}\n.box {\n  width: 82px;\n  min-height: 82px;\n  border-radius: 12px;\n}';
+function squares(n,vals,pick){ const h=$('dm'+n); h.textContent=''; vals.forEach((v,i)=>{const d=el('div','box c'+i+(pick===i?' picked':'')); d.append(el('small','','#'+(i+1)),el('span','',v)); h.appendChild(d);}); }
+function demoJS(lines,vals,pick){ let s='const boxes =\n  document.querySelectorAll(".box");\n'+lines; vals.forEach((v,i)=>s+='\nboxes['+i+'].textContent = "'+v+'";'); if(pick>=0)s+='\nboxes['+pick+'].classList.add("picked");'; return s; }
+
+const T=[
+{life:[['افتح درج 1',[['📕','كتاب'],['🗄️','فاضي'],['🗄️','فاضي']],'حطينا كتاب في درج.'],['املا الأدراج',[['📕','كتاب'],['✏️','قلم'],['🔑','مفتاح']],'كل درج شايل حاجة.']],
+ tech:[['لعبة مقفولة',[['🧠 RAM','فاضية'],['📚 تطبيق القرآن','مقفول'],['🧮 الحاسبة','مقفولة']],'// مفيش حاجة مفتوحة'],['افتح تطبيقين',[['🧠 RAM','مشغولة'],['📚 تطبيق القرآن','في الـ RAM'],['🧮 الحاسبة','في الـ RAM']],'let app = "الحاسبة";']],
+ demo:[['خزّن 5',['5','-','-'],0,'let a = 5;'],['خزّن 8',['5','8','-'],1,'let b = 8;'],['خزّن "Ali"',['5','8','Ali'],2,'let c = "Ali";']]},
+{life:[['علبة age',[['📦','age'],['🔢','10'],['📍','رف 1']],'اسم، وقيمة، ومكان.'],['علبة city',[['📦','city'],['🏙️','Cairo'],['📍','رف 2']],'علبة تانية في مكان تاني.']],
+ tech:[['age',[['🏷️ الاسم','age'],['💎 القيمة','10'],['📍 العنوان','0x1A04']],'let age = 10;'],['city',[['🏷️ الاسم','city'],['💎 القيمة','"Cairo"'],['📍 العنوان','0x1A08']],'let city = "Cairo";']],
+ demo:[['الاسم',['age','city','name'],-1,'// أسماء العلب'],['القيمة',['10','Cairo','Ali'],-1,'// القيم'],['العنوان',['0x1A04','0x1A08','0x1A0C'],-1,'// عناوين للتوضيح بس']]},
+{life:[['طبق واحد',[['🍽️','طبق 1']],'أول طبق تحت.'],['3 أطباق',[['🍽️','طبق 1'],['🍽️','طبق 2'],['🍽️','طبق 3']],'طبق 3 فوق خالص.'],['شيل واحد',[['🍽️','طبق 1'],['🍽️','طبق 2']],'شلنا اللي فوق: طبق 3.']],
+ tech:[['افتح الرئيسية',[['🔝 فوق','الرئيسية']],'pages.push("home");'],['افتح درس',[['🔝 فوق','الدرس'],['تحت','الرئيسية']],'pages.push("lesson");'],['رجوع',[['🔝 فوق','الرئيسية']],'pages.pop();']],
+ demo:[['push 1',['1','-','-'],0,'let stack = [];\nstack.push(1);'],['push 2',['1','2','-'],1,'stack.push(2);'],['pop',['1','-','-'],0,'stack.pop();']]},
+{life:[['سكر',[['🫙','box'],['🍬','سكر']],'البرطمان فيه سكر.'],['غيّر لرز',[['🫙','box'],['🍚','رز']],'نفس البرطمان، قيمة جديدة.'],['اسم جديد',[['🫙','box'],['🍚','رز'],['🫙','food'],['🍚','رز']],'برطمان جديد، ونسخنا فيه الرز.']],
+ tech:[['البداية',[['👤 user','Ali']],'let user = "Ali";'],['غيّر القيمة',[['👤 user','Omar']],'user = "Omar";'],['اسم جديد',[['👤 user','Omar'],['👤 player','Omar']],'let player = user;']],
+ demo:[['age = 10',['10','-','-'],0,'let age = 10;'],['age = 11',['11','-','-'],0,'let age = 10;\nage = 11;'],['years = age',['11','11','-'],1,'let age = 11;\nlet years = age;']]},
+{life:[['درج مليان',[['🗄️','toy'],['⚽','كورة']],'الدرج فيه كورة.'],['فضّي الدرج',[['🗄️','toy'],['⬜','null']],'الدرج موجود، بس فاضي.']],
+ tech:[['رسالة محفوظة',[['✉️ msg','"Salam"']],'let msg = "Salam";'],['امسح',[['✉️ msg','null']],'msg = null;']],
+ demo:[['امسح الأول',['null','7','9'],0,'let a = null;'],['امسح التاني',['5','null','9'],1,'let b = null;'],['امسح التالت',['5','7','null'],2,'let c = null;']]}
+];
+T.forEach((t,n)=>{
+  items($('li'+n),[['🗄️','جاهز']],n===2);
+  buttons($('lb'+n),t.life.map(x=>x[0]),i=>{ items($('li'+n),t.life[i][1],n===2); $('lr'+n).textContent=t.life[i][2]; });
+  menu($('ti'+n),[['📱','جاهز']]);
+  buttons($('tb'+n),t.tech.map(x=>x[0]),i=>{ menu($('ti'+n),t.tech[i][1]); paint($('tc'+n),t.tech[i][2],'js'); });
+  const start=['-','-','-']; squares(n,start,-1);
+  paint($('dh'+n),'<div class="demo">\n  <div class="box">-</div>\n  <div class="box">-</div>\n  <div class="box">-</div>\n</div>','html');
+  paint($('ds'+n),CSS,'css'); paint($('dj'+n),'// اختار زرار','js');
+  buttons($('db'+n),t.demo.map(x=>x[0]),i=>{ const [,v,p,code]=t.demo[i]; squares(n,v,p); paint($('dc'+n),code,'js'); paint($('dj'+n),demoJS('',v,p),'js'); paint($('ds'+n),CSS+(p>=0?'\n.box.picked {\n  outline: 4px solid #c99a3f;\n  transform: translateY(-6px);\n}':''),'css'); });
+});
+/* ---------- step tracer ---------- */
+const tracers=[];
+function tracer(host, code, run){
+  const steps=[{line:-1,vars:{},say:'دوس "خطوة" عشان نبدأ.'}];
+  const vars={};
+  run((line,say,change={},idx)=>{ Object.assign(vars,change); steps.push({line,say,vars:JSON.parse(JSON.stringify(vars)),idx}); });
+  const pre=el('div','tcode'); const lines=code.map(c=>{const d=el('div'); paint(d,c||' ','js'); pre.appendChild(d); return d;});
+  const mem=el('div','mem'), say=el('p','say'), bar=el('div','btns'), num=el('span','muted');
+  let at=0, timer=null;
+  const back=el('button','','⏮ رجوع'), step=el('button','','خطوة ⏭'), auto=el('button','','▶️ تشغيل'), reset=el('button','','🔄 من الأول');
+  function stop(){ clearInterval(timer); timer=null; auto.textContent='▶️ تشغيل'; }
+  function show(){
+    const s=steps[at], prev=steps[at-1]||{vars:{}};
+    lines.forEach((d,i)=>d.classList.toggle('run',i===s.line));
+    mem.textContent='';
+    Object.entries(s.vars).forEach(([k,v])=>{
+      const box=el('div','var'); box.appendChild(el('div','muted',k));
+      if(Array.isArray(v)){ const c=el('div','cells'); v.forEach((x,i)=>{const cell=el('div','cell'+((s.idx||[]).includes(i)?' act':'')); cell.append(el('small','',String(i)),el('b','',String(x))); c.appendChild(cell);}); box.appendChild(c); }
+      else box.appendChild(el('b','',JSON.stringify(v)));
+      if(JSON.stringify(prev.vars[k])!==JSON.stringify(v)) box.classList.add('flash');
+      mem.appendChild(box);
+    });
+    say.textContent=s.say; num.textContent='خطوة '+at+' / '+(steps.length-1);
+    back.disabled=at===0; step.disabled=at===steps.length-1;
+  }
+  back.onclick=()=>{stop(); if(at>0)at--; show();};
+  step.onclick=()=>{stop(); if(at<steps.length-1)at++; show();};
+  reset.onclick=()=>{stop(); at=0; show();};
+  auto.onclick=()=>{ if(timer) return stop(); if(at===steps.length-1){at=0;show();} auto.textContent='⏸ إيقاف'; timer=setInterval(()=>{ if(at<steps.length-1){at++;show();} if(at===steps.length-1)stop(); },1400); };
+  bar.append(back,step,auto,reset,num);
+  host.append(pre,el('h3','','🧠 Memory'),mem,say,bar);
+  tracers.push(stop); show();
+}
+
+tracer($('tr1'),['let age = 10;','let city = "Cairo";','console.log(age);'],s=>{
+ s(0,'عملنا علبة اسمها age.',{age:10}); s(1,'وعلبة اسمها city.',{city:'Cairo'}); s(2,'الكمبيوتر فتح علبة age: 10'); });
+tracer($('tr2'),['let stack = [];','stack.push("A");','stack.push("B");','stack.pop();'],s=>{
+ s(0,'كومة فاضية.',{stack:[]}); s(1,'حطينا A.',{stack:['A']},[0]); s(2,'حطينا B فوق A.',{stack:['A','B']},[1]); s(3,'شلنا B، لأنه فوق.',{stack:['A']},[0]); });
+tracer($('tr3'),['let age = 10;','age = 11;','let years = age;'],s=>{
+ s(0,'age فيها 10.',{age:10}); s(1,'القيمة بقت 11.',{age:11}); s(2,'علبة جديدة فيها نسخة.',{years:11}); });
+tracer($('tr4'),['let toy = "ball";','toy = null;','console.log(toy);'],s=>{
+ s(0,'toy فيها ball.',{toy:'ball'}); s(1,'فضّينا العلبة.',{toy:null}); s(2,'هيطبع: null'); });
+tracer($('tr9'),['let stack = [];','let x = 5;','stack.push(x);','x = 8;','x = null;','console.log(stack[0]);'],s=>{
+ s(0,'كومة فاضية.',{stack:[]}); s(1,'x فيها 5.',{x:5}); s(2,'حطينا نسخة من 5.',{stack:[5]},[0]); s(3,'غيرنا x بس.',{x:8}); s(4,'فضّينا x.',{x:null}); s(5,'هيطبع: 5',{},[0]); });
+/* ---------- navigation ---------- */
+const slides=[...document.querySelectorAll('.slide')]; let cur=0;
+function go(n){
+  n=Math.max(0,Math.min(slides.length-1,n));
+  tracers.forEach(stop=>stop());
+  if(document.activeElement===$('name')) $('name').blur();
+  slides.forEach((s,i)=>s.classList.toggle('on',i===n)); cur=n;
+  $('count').textContent=(n+1)+' / '+slides.length;
+  $('bar').style.width=((n+1)/slides.length*100)+'%';
+  $('prev').disabled=n===0; $('next').disabled=n===slides.length-1;
+  scrollTo(0,0);
+}
+$('next').onclick=()=>go(cur+1); $('prev').onclick=()=>go(cur-1);
+addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT')return; if(e.key==='ArrowRight')go(cur+1); if(e.key==='ArrowLeft')go(cur-1); });
+let sx=null,sy=0;
+addEventListener('touchstart',e=>{ if(e.target.closest('input,pre,.codeline,.tcode,nav')){sx=null;return;} sx=e.touches[0].clientX; sy=e.touches[0].clientY; },{passive:true});
+addEventListener('touchend',e=>{ if(sx===null)return; const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy; if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5) go(cur+(dx>0?1:-1)); sx=null; });
+$('name').addEventListener('input',()=>{ const v=$('name').value.trim().slice(0,20); $('hello').textContent=v?'أهلاً يا '+v+' 👋':''; $('quiz').href='quiz.html'+(v?'?name='+encodeURIComponent(v):''); });
+go(0);
+</script>
+</body>
+</html>

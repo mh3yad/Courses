@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>كويز CSS Flexbox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3efe6;--card:#fbf9f4;--tx:#2e3440;--mu:#6b7280;--ac:#3f7f8c;--gd:#c99a3f;--code:#2b313c}
+@media(prefers-color-scheme:dark){:root{--bg:#1c2128;--card:#252b34;--tx:#dde2ea;--mu:#98a2b3;--ac:#7fb8c4;--gd:#d9b36c;--code:#161b22}}
+*{box-sizing:border-box;margin:0}
+body{font-family:Cairo,system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.scr{display:none;max-width:720px;margin:0 auto}
+.scr.on{display:block}
+.c{text-align:center}
+h1{font-size:2rem;font-weight:900;color:var(--ac);margin-bottom:14px}
+.big{font-size:3rem;font-weight:900;background:linear-gradient(90deg,var(--ac),var(--gd),var(--ac));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 3s linear infinite;word-break:break-word;margin:10px 0}
+@keyframes flow{to{background-position:200% 0}}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
+@keyframes wave{50%{transform:rotate(25deg)}}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@keyframes spark{50%{transform:scale(1.5);opacity:.3}}
+input{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px solid var(--ac);background:var(--card);color:var(--tx);text-align:center;font-size:1.2rem;margin:10px 0}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:12px;cursor:pointer;background:var(--ac);color:var(--bg);padding:12px 26px;font-size:1.1rem;text-decoration:none;display:inline-block}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gd);outline-offset:2px}
+.hello{position:relative;padding:50px 0}
+.wv{display:inline-block;font-size:3rem;animation:wave 1s infinite;transform-origin:70% 70%}
+.sp{position:absolute;font-size:1.6rem;animation:spark 1.4s infinite}
+#cd{font-size:6rem;font-weight:900;color:var(--gd);animation:pop .5s}
+.hud{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700;margin-bottom:8px}
+.hud span{background:var(--card);border-radius:10px;padding:4px 12px}
+.tb{height:12px;background:color-mix(in srgb,var(--mu) 25%,transparent);border-radius:6px;overflow:hidden;margin-bottom:14px}
+#bar{height:100%;width:100%}
+#qt{font-size:1.4rem;font-weight:700;line-height:1.7;margin-bottom:10px}
+#code{direction:ltr;text-align:left;background:var(--code);color:#dde2ea;border-radius:10px;padding:10px 14px;margin-bottom:12px;font:600 1rem/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow-x:auto}
+#ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.ans{display:flex;align-items:center;gap:10px;text-align:start;font-size:1.1rem;color:#fbf9f4;min-height:64px;border:3px solid transparent}
+.ans i{font-style:normal;font-size:1.6rem}
+.c0{background:#b85c58}.c1{background:#4f7cac}.c2{background:#c99a3f;color:#2b313c}.c3{background:#5a8f69}
+.ans.ok{border-color:var(--tx);box-shadow:0 0 0 3px var(--gd)}
+.ans.bad{opacity:.45}
+#fb{background:var(--card);border-radius:14px;padding:14px;margin-top:14px}
+#fb b{font-size:1.3rem}
+.cert{background:var(--card);border-radius:18px;padding:24px 16px;border:3px solid var(--gd)}
+.cert p{font-size:1.1rem;line-height:1.9}
+.cf{position:fixed;top:-20px;width:10px;height:14px;animation:fall linear forwards;z-index:9}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section class="scr on c" id="name"><h1>كويز CSS Flexbox 🎮</h1><p>اكتب اسمك وابدأ</p><input id="nm" maxlength="20" placeholder="اسمك" autocomplete="off"><button id="go">يلا نبدأ</button></section>
+<section class="scr c" id="hello"><div class="hello"><span class="sp" style="top:10px;right:12%">✨</span><span class="sp" style="top:40px;left:10%;animation-delay:.4s">✨</span><span class="sp" style="bottom:20px;right:25%;animation-delay:.8s">✨</span><span class="sp" style="bottom:50px;left:22%;animation-delay:.2s">✨</span><span class="wv">👋</span><div class="big" id="hn"></div><div id="cd"></div></div></section>
+<section class="scr" id="game">
+<div class="hud"><span id="hu"></span><span id="hs"></span><span id="hk"></span><span id="qn"></span></div>
+<div class="tb"><div id="bar"></div></div>
+<div id="qt"></div><pre id="code" hidden></pre>
+<div id="ch"></div>
+<div id="ty" hidden><input id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr"><button id="sb">تأكيد</button></div>
+<div id="fb" hidden><b id="fs"></b><p id="fp"></p><p id="fe"></p><button id="nx">التالي</button></div>
+</section>
+<section class="scr c" id="end"><div class="cert"><p>شهادة تقدير 🏆</p><div class="big" id="en"></div><h1 id="rk"></h1><p id="es"></p><p id="et"></p><button id="again">العب تاني</button> <a class="btn" href="lesson.html">رجوع للشرح</a></div></section>
+</main>
+<script>
+const M=(q,o,e,c)=>({t:'m',q,o,e,c,time:20});
+const F=(q,a,e,c)=>({t:'f',q,a,e,c,time:15});
+const T=(q,acc,e,c,cs)=>({t:'t',q,acc,e,c,cs:!!cs,time:40});
+const Q=[
+M('أنهي سطر بيشغّل Flexbox على الأب؟',['display: flex','flex: display','flexbox: on','layout: flex'],'display: flex على الأب بيخلّيه Flex container.'),
+M('العناصر اللي جوه الأب المرن اسمها إيه؟',['Flex items','Flex tags','Flex rows','Flex files'],'الأولاد اسمهم Flex items.'),
+M('إيه القيمة الافتراضية لـ flex-direction؟',['row','column','row-reverse','center'],'الافتراضي row: العناصر جنب بعض.'),
+M('flex-direction: column بيرتب العناصر إزاي؟',['فوق بعض','جنب بعض','عشوائي','مخفية'],'column يعني عمودي، فوق بعض.','.box {\n  display: flex;\n  flex-direction: column;\n}'),
+M('justify-content بيوزع على أنهي محور؟',['المحور الرئيسي','اللون','الخط','الحجم'],'justify-content شغال على المحور الرئيسي.'),
+M('space-between بيعمل إيه؟',['يوزع مسافات بين العناصر','يرص العناصر في النص','يحطهم في الآخر','يمد العناصر'],'أول عنصر في الأول وآخر عنصر في الآخر وبينهم مسافات.'),
+M('مع flex-direction: row، align-items بيتحكم في أنهي اتجاه؟',['العمودي: فوق وتحت','الأفقي','اللون','الخط'],'align-items شغال على المحور التاني.'),
+M('عشان نوسّط عنصر أفقي وعمودي نستخدم إيه؟',['justify-content و align-items: center','display: block','flex-direction: reverse','align-items: space-between'],'الاتنين center بيوسّطوا العنصر.','.box {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n}'),
+M('gap بيعمل إيه؟',['يحط مسافة بين العناصر','يغيّر لون العناصر','يخفي العناصر','يكبّر العناصر'],'gap بيحط مسافة بين العناصر من غير margin.','.box {\n  display: flex;\n  gap: 16px;\n}'),
+M('أنهي سطر بيحط مسافة 10px بين العناصر؟',['gap: 10px','space: 10px','spacing: 10px','between: 10px'],'الخاصية الصح اسمها gap.'),
+F('display: flex بنكتبه على الأب مش على الأولاد.',true,'الأب هو اللي بيبقى Flex container.'),
+F('القيمة الافتراضية لـ flex-direction هي column.',false,'الافتراضي row مش column.'),
+F('justify-content: flex-end بيزق العناصر لآخر المحور الرئيسي.',true,'flex-end يعني الآخر.'),
+F('align-items: center بيحط العناصر في آخر المحور العمودي.',false,'ده flex-end. center بيحطهم في النص.'),
+F('gap بيحط مسافة بين العناصر.',true,'gap مسافة ثابتة بين كل عنصرين.'),
+T('أكمل الكود عشان العناصر تبقى جنب بعض:',['flex'],'display: flex بتشغّل Flexbox.','.box {\n  display: ____;\n}'),
+T('أكمل عشان العناصر تبقى فوق بعض:',['column'],'column بيرتبهم عمودي.','.box {\n  display: flex;\n  flex-direction: ____;\n}'),
+T('أكمل عشان العناصر تبقى في النص:',['center'],'center بتوسّط على المحور الرئيسي.','.box {\n  display: flex;\n  justify-content: ____;\n}'),
+T('أكمل عشان تبقى فيه مسافة 20px بين العناصر:',['gap'],'gap بيحط مسافة بين العناصر.','.box {\n  display: flex;\n  ____: 20px;\n}'),
+T('أكمل عشان العناصر تروح لآخر المحور العمودي:',['flex-end','end'],'flex-end يعني الآخر.','.box {\n  display: flex;\n  align-items: ____;\n}')
+];
+const $=id=>document.getElementById(id);
+const stat={m:0,f:0,t:0},tot={m:10,f:5,t:5};
+let nm='',i=0,score=0,streak=0,ans=true,t0=0,tm=null,opts=[];
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id))}
+function norm(s,cs){s=s.replace(/\s+/g,'').replace(/[;.،؛]+$/,'').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');return cs?s:s.toLowerCase()}
+function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function start(){const v=$('nm').value.trim();if(!v){$('nm').focus();return}nm=v;hello()}
+$('go').onclick=start;
+$('nm').value=(new URLSearchParams(location.search).get('name')||'').slice(0,20);
+$('nm').onkeydown=e=>{if(e.key==='Enter')start()};
+function hello(){
+ i=0;score=0;streak=0;stat.m=stat.f=stat.t=0;
+ show('hello');$('hn').textContent=nm;let c=3;
+ (function tick(){if(c===0){nextQ();return}$('cd').textContent=c;$('cd').style.animation='none';void $('cd').offsetWidth;$('cd').style.animation='';c--;setTimeout(tick,900)})();
+}
+function hud(){$('hu').textContent='🏷️ '+nm;$('hs').textContent='⭐ '+score;$('hk').textContent='🔥 '+streak;$('qn').textContent=(i+1)+' / '+Q.length}
+function nextQ(){
+ if(i>=Q.length){end();return}
+ const q=Q[i];ans=false;show('game');hud();
+ $('qt').textContent=q.q;$('code').hidden=!q.c;$('code').textContent=q.c||'';
+ $('fb').hidden=true;$('ch').textContent='';$('ty').hidden=q.t!=='t';
+ if(q.t==='t'){$('ti').value='';$('ti').disabled=false;$('sb').disabled=false;$('ti').focus()}
+ else{
+  opts=q.t==='m'?shuffle(q.o.map((x,k)=>({x,ok:k===0}))):[{x:'صح',ok:q.a},{x:'غلط',ok:!q.a}];
+  const sh=q.t==='m'?['▲','◆','●','■']:['◆','▲'],cl=q.t==='m'?[0,1,2,3]:[1,0];
+  opts.forEach((o,k)=>{const b=document.createElement('button');b.className='ans c'+cl[k];const s=document.createElement('i');s.textContent=sh[k];const t=document.createElement('span');t.textContent=o.x;b.append(s,t);b.onclick=()=>pick(k);o.b=b;$('ch').appendChild(b)});
+ }
+ t0=Date.now();clearInterval(tm);
+ tm=setInterval(()=>{const f=Math.max(0,1-(Date.now()-t0)/1000/q.time);$('bar').style.width=f*100+'%';$('bar').style.background='hsl('+(f*120)+' 50% 48%)';if(f<=0)finish(false,true,-1)},100);
+}
+function pick(k){if(ans)return;finish(opts[k].ok,false,k)}
+function submit(){if(ans)return;const v=$('ti').value;if(!v.trim())return;const q=Q[i];finish(q.acc.some(a=>norm(a,q.cs)===norm(v,q.cs)),false,-1)}
+$('sb').onclick=submit;
+$('ti').onkeydown=e=>{if(e.key==='Enter')submit()};
+function finish(ok,out,k){
+ if(ans)return;ans=true;clearInterval(tm);const q=Q[i];
+ let pts=0,bonus=0;
+ if(ok){streak++;pts=Math.round(1000*(1-0.5*Math.min(1,(Date.now()-t0)/1000/q.time)));bonus=Math.min(500,100*(streak-1));pts+=bonus;score+=pts;stat[q.t]++}else streak=0;
+ if(q.t==='t'){$('ti').disabled=true;$('sb').disabled=true}
+ else opts.forEach((o,j)=>{o.b.disabled=true;if(o.ok)o.b.classList.add('ok');else if(j===k||j!==k)o.b.classList.add('bad')});
+ hud();
+ $('fs').textContent=ok?'صح! 🎉':out?'الوقت خلص ⏰':'غلط ❌';
+ $('fp').textContent=ok?'+'+pts+' نقطة'+(bonus?' (منها '+bonus+' سلسلة 🔥)':''):'0 نقطة';
+ $('fe').textContent=q.e+(q.t==='t'&&!ok?' الإجابة الصح: '+q.acc[0]:'');
+ $('fb').hidden=false;
+}
+$('nx').onclick=()=>{i++;nextQ()};
+document.addEventListener('keydown',e=>{
+ if(!$('game').classList.contains('on')||ans||document.activeElement===$('ti'))return;
+ const k='1234'.indexOf(e.key);if(k>=0&&k<opts.length&&Q[i].t!=='t')pick(k)});
+function end(){
+ show('end');const ok=stat.m+stat.f+stat.t,p=ok/Q.length*100;
+ $('en').textContent=nm;
+ $('rk').textContent=p===100?'أسطورة Flexbox 👑':p>=80?'محترف 🏅':p>=60?'شاطر 🌟':p>=40?'مجتهد 💪':'مبتدئ واعد 🌱';
+ $('es').textContent='⭐ النقاط: '+score;
+ $('et').textContent='اختيار من متعدد: '+stat.m+'/10 | صح وغلط: '+stat.f+'/5 | كتابة: '+stat.t+'/5';
+ if(p>=50){const cols=['#3f7f8c','#c99a3f','#b85c58','#5a8f69','#4f7cac'];for(let k=0;k<50;k++){const d=document.createElement('span');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=cols[k%5];d.style.animationDuration=(2+Math.random()*3)+'s';d.style.animationDelay=Math.random()*1.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),7000)}}
+}
+$('again').onclick=hello;
+</script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CSS Flexbox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3efe6;--card:#fbf9f4;--tx:#2e3440;--mu:#6b7280;--ac:#3f7f8c;--gd:#c99a3f;--code:#2b313c}
+@media(prefers-color-scheme:dark){:root{--bg:#1c2128;--card:#252b34;--tx:#dde2ea;--mu:#98a2b3;--ac:#7fb8c4;--gd:#d9b36c;--code:#161b22}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:Cairo,system-ui,sans-serif;background:var(--bg);color:var(--tx);overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#app{height:100%;display:flex;flex-direction:column}
+#prog{height:6px;background:color-mix(in srgb,var(--mu) 25%,transparent)}
+#prog i{display:block;height:100%;width:0;background:var(--gd);transition:width .4s}
+#deck{flex:1;position:relative;overflow:hidden}
+.slide{position:absolute;inset:0;overflow-y:auto;padding:18px;display:none}
+.slide.active{display:block}
+.in{max-width:760px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.st{animation:in .5s both;animation-delay:calc(var(--d,0)*.12s)}
+@keyframes in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.ill{font-size:60px;text-align:center;line-height:1}
+.ill span{display:inline-block}
+.float{animation:float 3s ease-in-out infinite}
+.spin{animation:spin 8s linear infinite}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-12px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.2)}}
+h1{font-size:2.4rem;font-weight:900;text-align:center;color:var(--ac)}
+h2{font-size:1.7rem;font-weight:900;color:var(--ac)}
+h2 bdi,.cd{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,Consolas,monospace}
+p,li{font-size:1.1rem;line-height:1.8}
+.sub{text-align:center;color:var(--mu);font-size:1.2rem}
+.ex{display:grid;grid-template-columns:repeat(auto-fit,1fr);gap:10px}
+.card{background:var(--card);border-radius:14px;padding:12px 14px;border-inline-start:5px solid var(--gd)}
+.card b{display:block;color:var(--gd)}
+.card p{font-size:1rem;line-height:1.7}
+.demo{background:var(--card);border-radius:14px;padding:12px}
+.box{min-height:150px;border:2px dashed var(--ac);border-radius:10px;padding:6px}
+.it{line-height:1.2;width:56px;padding:10px 0;text-align:center;font-weight:900;border-radius:8px;transition:all .35s}
+.it:nth-child(1){background:var(--ac);color:var(--bg)}
+.it:nth-child(2){background:var(--gd);color:var(--code)}
+.it:nth-child(3){background:var(--tx);color:var(--bg)}
+.codeline{direction:ltr;text-align:left;background:var(--code);color:#dde2ea;border-radius:8px;padding:8px 12px;margin:10px 0;font:600 1rem ui-monospace,Menlo,Consolas,monospace}
+.dt{display:block;color:var(--gd);margin-bottom:8px}
+.hint{color:var(--mu);font-size:.95rem;text-align:center;margin:6px 0}
+.nav{background:var(--card);border:2px dashed var(--ac);margin:8px;border-radius:8px}
+.nav .it:nth-child(n){width:auto;padding:6px 8px;font-size:.85rem;background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--tx);font-weight:700;border-radius:6px}
+.nav .it:nth-child(1){background:transparent;color:var(--ac);font-size:1.1rem;font-weight:900}
+.nav .it.grp:nth-child(n){background:transparent;padding:0;display:flex;gap:4px;text-align:start}
+.grp span{padding:6px 8px;font-size:.85rem;border-radius:6px;background:color-mix(in srgb,var(--ac) 16%,transparent)}
+.nav.menu .it:nth-child(n){background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--tx);font-size:.95rem;font-weight:700}
+.fr{border:2px solid var(--mu);border-radius:12px;overflow:hidden;background:var(--bg)}
+.url{display:block;direction:ltr;text-align:left;font-size:.8rem;color:var(--mu);background:var(--card);margin:6px 10px;border-radius:8px;padding:2px 10px}
+.ln{height:10px;border-radius:5px;background:color-mix(in srgb,var(--mu) 30%,transparent);margin:8px 12px}
+.ph{max-width:250px;margin:0 auto;border:4px solid var(--tx);border-radius:26px;padding:10px;background:var(--bg)}
+.phh{text-align:center;font-weight:900;color:var(--ac)}
+.card .demo{background:transparent;padding:6px 0 0}
+.box.rl{background:var(--bg);border:2px solid color-mix(in srgb,var(--mu) 40%,transparent);border-bottom:6px solid var(--gd)}
+.rl .it:nth-child(n){width:64px;padding:4px 0;font-size:2rem;color:var(--tx)}
+.rl .it:nth-child(1){background:color-mix(in srgb,#b85c58 32%,transparent)}
+.rl .it:nth-child(2){background:color-mix(in srgb,#4f7cac 32%,transparent)}
+.rl .it:nth-child(3){background:color-mix(in srgb,#5a8f69 32%,transparent)}
+.rl .it:nth-child(2){font-size:2.6rem}
+.nm{font:inherit;width:100%;max-width:320px;padding:10px;border-radius:12px;border:2px solid var(--ac);background:var(--card);color:var(--tx);text-align:center;align-self:center}
+details{margin-top:10px;background:var(--card);border-radius:10px;overflow:hidden}
+summary{cursor:pointer;font-weight:700;padding:10px 14px;list-style:none;display:flex;align-items:center;gap:10px;user-select:none}
+summary::-webkit-details-marker{display:none}
+.ar{display:inline-block;color:var(--gd);transition:transform .2s}
+details[open] .ar{transform:rotate(90deg)}
+.cb{direction:ltr;text-align:left;background:var(--code);color:#dde2ea;padding:10px 14px;margin:0;font:600 .95rem/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow-x:auto}
+.kt{color:#7fb8c4}.ka{color:#d9b36c}.kv{color:#8fbf9b}.kp{color:#98a2b3}
+.chips{display:flex;flex-wrap:wrap;gap:8px;direction:ltr;justify-content:center}
+.chip,.nb,.btn{font:inherit;font-weight:700;border:0;border-radius:12px;cursor:pointer}
+.chip{padding:9px 14px;background:transparent;color:var(--tx);border:2px solid var(--ac);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1rem}
+.chip.on{background:var(--ac);color:var(--bg)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px}
+.nb,.btn{background:var(--ac);color:var(--bg);padding:10px 20px;text-decoration:none;display:inline-block}
+.nb:disabled{opacity:.35;cursor:default}
+.btn{background:var(--gd);color:var(--code);font-size:1.4rem;padding:14px 32px;align-self:center}
+#cnt{color:var(--mu);font-weight:700}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gd);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="prog"><i></i></div>
+<div id="deck"></div>
+<nav><button class="nb" id="next">التالي ▶</button><span id="cnt"></span><button class="nb" id="prev">◀ السابق</button></nav>
+</div>
+<script>
+const topics=[
+{ic:'📦',a:'float',t:'display: flex',
+ exp:'الأب بيبقى "مرن" لما نكتب display: flex. الأب اسمه Flex container، والأولاد اسمهم Flex items. الأولاد بيقفوا جنب بعض.',
+ real:'عربيات واقفة في الشارع، كل واحدة جنب التانية.',
+ tech:'شريط القوائم (Navbar) في أي موقع بيستخدم flex عشان اللينكات تبقى جنب بعض.',
+ rl:['🚗','🚌','🚕'],rh:200,prop:'display',vals:['block','flex'],nh:190,kind:'browser',rt:'💻 زي موقع حقيقي',lb:['📚 مدرستي','الرئيسية','الدروس','تواصل']},
+{ic:'🧭',a:'spin',t:'flex-direction',
+ exp:'بتحدد اتجاه الصف: row جنب بعض (الافتراضي)، column فوق بعض. كلمة reverse بتعكس الترتيب.',
+ real:'كراسي الفصل جنب بعض، وكراسي المخزن فوق بعض.',
+ tech:'في الموبايل بنخلي الكروت فوق بعض بـ column عشان الشاشة صغيرة.',
+ rl:['🪑','🪑','🪑'],rh:200,prop:'flex-direction',vals:['row','row-reverse','column','column-reverse'],nh:200,kind:'phone',rt:'📱 زي قائمة موبايل',lb:['🏠 الرئيسية','📚 الدروس','✉️ تواصل']},
+{ic:'🎯',a:'pulse',t:'justify-content',
+ exp:'بتوزع العناصر على المحور الرئيسي (مع row يعني أفقي): في الأول، النص، الآخر، أو space-between يوزع المسافات بينهم.',
+ real:'أطباق على الترابيزة: في أولها، في نصها، في آخرها، أو موزعة بالتساوي.',
+ tech:'الـ Navbar: اللوجو في ناحية والقائمة في الناحية التانية بـ space-between.',
+ rl:['🍽️','🍽️','🍽️'],rh:90,prop:'justify-content',vals:['flex-start','center','flex-end','space-between'],nh:70,kind:'browser',rt:'💻 زي موقع حقيقي',lb:['📚 مدرستي',['الرئيسية','الدروس','تواصل']]},
+{ic:'📐',a:'float',t:'align-items',
+ exp:'بتحط العناصر على المحور التاني (العمودي مع row): فوق، نص، تحت، أو stretch بيمدها. space-between مش بتشتغل هنا.',
+ real:'كتب على رف: ممكن تحطها فوق أو في النص أو تحت.',
+ tech:'توسيط أيقونة جنب النص جوه زرار بـ align-items: center.',
+ rl:['📕','📗','📘'],rh:130,prop:'align-items',vals:['flex-start','center','flex-end','stretch'],nh:110,kind:'browser',rt:'💻 زي موقع حقيقي',lb:['📚 مدرستي','الرئيسية','الدروس','تواصل']},
+{ic:'📏',a:'float',t:'gap',
+ exp:'gap بيحط مسافة ثابتة بين العناصر. مش بيحط مسافة قبل أول عنصر ولا بعد آخر عنصر. بيشتغل مع display: flex.',
+ real:'فاكهة مرصوصة في صندوق، وبنسيب مسافة بينها عشان ما تتزنقش.',
+ tech:'المسافة بين لينكات الـ Navbar وبين كروت الدروس بتتحط بـ gap، من غير margin على كل عنصر.',
+ rl:['🍎','🍊','🍋'],rh:90,prop:'gap',vals:['0','10px','20px','40px'],nh:70,kind:'browser',rt:'💻 زي موقع حقيقي',lb:['📚 مدرستي','الرئيسية','الدروس','تواصل']}
+];
+const deck=document.getElementById('deck'),slides=[],demos=[];
+function el(tag,cls,txt,par){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(par)par.appendChild(e);return e}
+function sp(par,cls,txt){const e=document.createElement('span');e.className=cls;e.textContent=txt;par.appendChild(e)}
+function tn(par,t){par.appendChild(document.createTextNode(t))}
+function hlHTML(t){const f=document.createDocumentFragment();
+ t.split('\n').forEach((ln,i)=>{if(i)tn(f,'\n');
+  const re=/(<\/?)([\w-]+)((?:\s+[\w-]+="[^"]*")*)(\s*\/?>)|([^<]+)/g;let m;
+  while((m=re.exec(ln))){
+   if(m[5]!==undefined){tn(f,m[5]);continue}
+   sp(f,'kp',m[1]);sp(f,'kt',m[2]);
+   const ar=/(\s+)([\w-]+)(=)("[^"]*")/g;let a;
+   while((a=ar.exec(m[3]))){tn(f,a[1]);sp(f,'ka',a[2]);sp(f,'kp',a[3]);sp(f,'kv',a[4])}
+   sp(f,'kp',m[4])}
+ });return f}
+function hlCSS(t){const f=document.createDocumentFragment();
+ t.split('\n').forEach((ln,i)=>{if(i)tn(f,'\n');let m;
+  if((m=ln.match(/^(\s*)([\w-]+)(:\s*)([^;]+)(;?)$/))){tn(f,m[1]);sp(f,'ka',m[2]);sp(f,'kp',m[3]);sp(f,'kv',m[4]);sp(f,'kp',m[5])}
+  else if((m=ln.match(/^(\S.*?)(\s*\{)$/))){sp(f,'kt',m[1]);sp(f,'kp',m[2])}
+  else sp(f,'kp',ln)});return f}
+function mk(){const s=el('section','slide',null,deck),i=el('div','in',null,s);slides.push(s);return i}
+function st(e,d){e.classList.add('st');e.style.setProperty('--d',d);return e}
+function ill(par,ic,a){const d=st(el('div','ill',null,par),0);el('span',a,ic,d)}
+function demo(par,prop,vals,o){
+ const w=st(el('div','demo',null,par),o.d);
+ if(o.title)el('b','dt',o.title,w);
+ let host=w;
+ if(o.kind==='browser'){const f=el('div','fr',null,w);el('span','url','madrasty.com',f);host=f}
+ if(o.kind==='phone'){host=el('div','ph',null,w);el('div','phh','📚 مدرستي',host)}
+ const box=el('div','box'+(o.kind==='obj'?' rl':o.kind?' nav'+(o.kind==='phone'?' menu':''):''),null,host);box.dir='ltr';box.style.marginRight='auto';const fh=prop==='align-items',fw=prop==='justify-content';box.style.minHeight=fh?o.h+'px':'0';box.style.width=fw?'auto':'fit-content';
+ if(o.kind==='browser'){[80,55,70].forEach(x=>{el('div','ln',null,host).style.width=x+'%'})}
+ if(prop!=='display')box.style.display='flex';
+ if(prop!=='align-items')box.style.alignItems=(o.kind&&prop==='justify-content')?'center':'flex-start';
+ o.labels.forEach(x=>{if(Array.isArray(x)){const g=el('div','it grp',null,box);x.forEach(y=>el('span',null,y,g))}else el('div','it',x,box)});
+ const code=el('div','codeline',null,w);
+ el('p','hint','دوس على أي قيمة وشوف اللي بيحصل 👇',w);
+ const chips=el('div','chips',null,w);
+ let cssPre=null;
+ if(o.code){const mkd=(t,x)=>{const d=el('details',null,null,w),sm=el('summary',null,null,d);el('span','ar','▶',sm);el('span',null,t,sm);const p=el('pre','cb',null,d);if(x)p.appendChild(hlHTML(x));return p};mkd('HTML',o.code);cssPre=mkd('CSS','')}
+ const cs=vals.map((v,k)=>{const c=el('button','chip',v,chips);c.onclick=()=>set(k);return c});
+ function set(k){box.style.setProperty(prop,vals[k]);code.replaceChildren(hlCSS(prop+': '+vals[k]+';'));if(cssPre)cssPre.replaceChildren(hlCSS('.box {\n'+(prop==='display'?'':'  display: flex;\n')+'  '+prop+': '+vals[k]+';\n}'));cs.forEach((c,j)=>c.classList.toggle('on',j===k))}
+ return{reset:()=>set(0)}
+}
+let nameV='';
+let n=mk();
+ill(n,'📦','float');
+st(el('h1','','CSS Flexbox',n),1);
+st(el('p','sub','ترتيب العناصر في الصفحة بسهولة',n),2);
+const ni=st(el('input','nm',null,n),3);ni.placeholder='اكتب اسمك (اختياري)';ni.maxLength=20;ni.autocomplete='off';
+const gr=st(el('p','sub','',n),4);
+ni.oninput=()=>{nameV=ni.value.trim();gr.textContent=nameV?'أهلاً يا '+nameV+' 👋':'';upl()};
+topics.forEach((t,k)=>{
+ const i=mk();ill(i,t.ic,t.a);
+ const h=st(el('h2',null,null,i),1);el('bdi',null,t.t,h);
+ st(el('p',null,t.exp,i),2);
+ const ex=st(el('div','ex',null,i),3),ds=[];
+ [['🏠 مثال من حياتك',t.real,{kind:'obj',labels:t.rl,h:t.rh}],['💻 مثال تقني',t.tech,{kind:t.kind,labels:t.lb,h:t.nh}]].forEach(([a,b,o])=>{const c=el('div','card',null,ex);el('b',null,a,c);el('p',null,b,c);o.d=0;ds.push(demo(c,t.prop,t.vals,o))});
+ demos[slides.length-1]=ds;
+ const j=mk();ill(j,'🧪','pulse');
+ st(el('h2',null,'🧪 جرّب بنفسك بمربعات',j),1);
+ st(el('p',null,'جرّب '+t.t+' على 3 مربعات. دوس على أي قيمة.',j),2);
+ demos[slides.length-1]=[demo(j,t.prop,t.vals,{d:3,labels:['1','2','3'],h:170,code:'<div class="box">\n  <div>1</div>\n  <div>2</div>\n  <div>3</div>\n</div>'})];
+});
+n=mk();
+ill(n,'⭐','pulse');
+st(el('h2','','الخلاصة',n),1);
+const ul=st(el('ul','',null,n),2);
+['display: flex بيخلي الأب مرن والأولاد جنب بعض.','flex-direction بيحدد الاتجاه: row أو column.','justify-content بيوزع على المحور الرئيسي.','align-items بيحط على المحور التاني.','gap بيحط مسافة بين العناصر.'].forEach(x=>el('li',null,x,ul));
+n=mk();
+ill(n,'🎮','float');
+st(el('h2','','جاهز تختبر نفسك؟',n),1).style.textAlign='center';
+const a=st(el('a','btn','ابدأ الكويز 🎮',n),2);a.href='quiz.html';
+function upl(){a.href='quiz.html'+(nameV?'?name='+encodeURIComponent(nameV):'')}
+let cur=0;
+function go(k){
+ if(k<0||k>=slides.length)return;
+  slides[cur].classList.remove('active');cur=k;
+ slides[cur].classList.add('active');slides[cur].scrollTop=0;
+ if(demos[cur])demos[cur].forEach(d=>d.reset());
+ document.querySelector('#prog i').style.width=((cur+1)/slides.length*100)+'%';
+ document.getElementById('cnt').textContent=(cur+1)+' / '+slides.length;
+ document.getElementById('prev').disabled=cur===0;
+ document.getElementById('next').disabled=cur===slides.length-1;
+}
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+let sx=null;
+document.addEventListener('touchstart',e=>{sx=e.target.tagName==='INPUT'?null:e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',e=>{if(sx===null)return;const d=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(d)>60)go(d>0?cur+1:cur-1)});
+go(0);
+</script>
+</body>
+</html>

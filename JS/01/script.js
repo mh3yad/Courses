@@ -1,3 +1,4 @@
-const BIRTHDATE = 2016;
-
-console.log(BIRTHDATE)
+let x = 5;
+//1 
+//2
+//3

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Git Part 5 | Logharitm</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3efe6;--card:#fbf9f4;--tx:#2e3440;--mu:#6b7280;--ac:#3f7f8c;--go:#c99a3f;--code:#2b313c;--ln:rgba(46,52,64,.16);--gr:#4f8a5b;--rd:#b95c5c;--c0:#8db9c2;--c1:#d9bd84;--c2:#9fbf9a;--ink:#262b33}
+@media (prefers-color-scheme:dark){:root{--bg:#1c2128;--card:#252b34;--tx:#dde2ea;--mu:#98a2b3;--ac:#7fb8c4;--go:#d9b36c;--code:#161b22;--ln:rgba(221,226,234,.18);--gr:#8fbf8f;--rd:#e08a8a}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.6 Inter,system-ui,sans-serif}
+button,input{font:inherit}
+.slide{position:absolute;inset:0;overflow-y:auto;display:none;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 110px max(14px,env(safe-area-inset-left))}
+.slide.on{display:block}
+.wrap{max-width:820px;margin:0 auto}
+.head{display:flex;justify-content:space-between;align-items:center}
+.crumb{font-size:13px;color:var(--mu)}
+.logo{width:40px;height:40px;border-radius:10px}
+h1{font-size:clamp(24px,6vw,36px);margin:.2em 0}h2{font-size:clamp(20px,4.6vw,27px);margin:.2em 0}
+.mu{color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:12px 0}
+.pt{display:flex;gap:10px;margin:8px 0}.pt .ic{font-size:22px;flex:none}
+.hero{text-align:center}.hero .logo{width:min(46vw,170px);height:auto;border-radius:26%;box-shadow:0 8px 30px rgba(0,0,0,.25);animation:float 4s ease-in-out infinite}
+.topics{list-style:none;padding:0;max-width:520px;margin:10px auto;text-align:left}
+.topics li{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:6px 12px;margin:6px 0;display:flex;gap:10px}
+.topics .n{width:26px;height:26px;border-radius:50%;background:var(--go);color:#1c2128;display:grid;place-items:center;font-weight:700;flex:none}
+input[type=text]{background:var(--bg);color:var(--tx);border:1.5px solid var(--ln);border-radius:10px;padding:6px 10px;min-width:0}
+.hi{font-size:20px;color:var(--ac);font-weight:700;min-height:32px}
+#nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--ln);padding:8px 12px max(8px,env(safe-area-inset-bottom));z-index:5}
+#bar{height:4px;background:var(--ln);border-radius:4px;overflow:hidden;margin-bottom:8px}#bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .3s}
+#nav .row{display:flex;justify-content:space-between;align-items:center;max-width:820px;margin:0 auto}
+.nb{background:var(--ac);color:#fff;border:0;border-radius:12px;padding:8px 18px;font-weight:700;min-width:96px;cursor:pointer}.nb:disabled{opacity:.35}.nb.alt{background:none;color:var(--ac);border:1.5px solid var(--ac)}
+.go{display:inline-block;background:var(--go);color:#1c2128;font-weight:700;text-decoration:none;border-radius:14px;padding:12px 28px;font-size:20px;margin:14px 0}
+.slide.on .st{animation:rise .5s both;animation-delay:calc(var(--i,0)*70ms)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes float{50%{transform:translateY(-8px)}}@keyframes hop{50%{transform:translateY(-6px)}}@keyframes pop{from{transform:scale(.7);opacity:.2}to{transform:none;opacity:1}}
+.term{background:var(--code);color:#dde2ea;direction:ltr;text-align:left;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:10px 12px;border-radius:10px;overflow-x:auto;white-space:pre;margin:6px 0;min-height:44px}
+.t-ac{color:#7fb8c4}.t-go{color:#d9b36c}.t-gr{color:#a3c9a0}.t-mu{color:#a9b1bd}.dim{color:#7d8795}.o-g{color:#8fbf8f}.o-r{color:#e08a8a}.o-y{color:#d9b36c}.o-c{color:#7fb8c4}.o-b{font-weight:700}
+.ttl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tag{background:var(--ac);color:#fff;border-radius:99px;padding:0 8px;font-size:13px}
+.rs{background:none;color:var(--ac);border:1.5px solid var(--ac);border-radius:9px;padding:4px 12px;cursor:pointer;margin-inline-start:auto}
+.ins{margin:6px 0}.ins label{display:flex;flex-direction:column;font-size:12px;color:var(--mu);width:170px}.ins input{direction:ltr;text-align:left}.err{color:var(--rd);font-size:12px;min-height:16px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;direction:ltr;margin:8px 0}
+.cb{background:var(--code);color:#dde2ea;border:2px solid transparent;border-radius:9px;padding:6px 10px;font:12.5px ui-monospace,Menlo,monospace;cursor:pointer;text-align:left}.cb.on{border-color:var(--go)}.ab{background:var(--c0);color:var(--ink);font:600 13px Inter,sans-serif}
+.say{border-left:4px solid var(--go);background:var(--bg);border-radius:8px;padding:6px 12px;margin:8px 0;min-height:48px}
+.warn{border:2px solid var(--rd);border-radius:12px;padding:6px 12px;margin:8px 0;color:var(--rd)}
+.stage{direction:ltr;overflow-x:auto;padding:4px 0}.track{display:flex;width:fit-content;margin:0 auto}
+.col{width:132px;display:flex;flex-direction:column;align-items:center;position:relative}
+.col+.col::before{content:"";position:absolute;top:91px;right:50%;width:100%;border-top:4px dotted var(--mu)}
+.slot{height:50px;display:flex;align-items:flex-end}
+.photo{width:84px;height:84px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink);font:12px/1.3 ui-monospace,Menlo,monospace;z-index:1}.photo b{font:700 22px Inter,sans-serif}.photo.here{box-shadow:0 0 0 5px var(--go)}
+.c0{background:var(--c0)}.c1{background:var(--c1)}.c2{background:var(--c2)}
+.labels{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:10px;min-height:96px}
+.flag{background:var(--card);border:2px solid var(--gr);color:var(--gr);border-radius:8px;padding:0 10px;font:600 13px ui-monospace,Menlo,monospace}.flag.mine{background:var(--go);border-color:var(--go);color:#1c2128}
+.pin{display:flex;flex-direction:column;align-items:center;font:700 12px ui-monospace,monospace;color:#1c2128;animation:hop 1.5s ease-in-out infinite}.pin i{font-style:normal;font-size:26px;line-height:1}.pin span{background:var(--go);border-radius:6px;padding:0 6px}.land{animation:pop .45s,hop 1.5s .45s infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.cols{display:flex;gap:8px;direction:ltr;align-items:stretch;margin:6px 0}.bxc{flex:1;min-width:0;border:2px dashed var(--mu);border-radius:12px;padding:6px;min-height:100px;display:flex;flex-direction:column;gap:5px;align-items:flex-start}.bxc>small{color:var(--mu);font-size:11px;line-height:1.2}
+.it{border-radius:8px;padding:3px 8px;font:13px/1.25 ui-monospace,Menlo,monospace;color:var(--ink);max-width:100%;overflow-wrap:anywhere}.fl{animation:flash .9s}.em{color:var(--mu);font-size:12px}
+@keyframes flash{0%{box-shadow:0 0 0 0 var(--go);transform:scale(1.15)}100%{box-shadow:0 0 0 12px transparent;transform:none}}
+.cmds{direction:ltr;text-align:left;font:13px ui-monospace,Menlo,monospace;background:var(--code);color:#dde2ea;border-radius:10px;padding:6px 0;margin:6px 0}.cl{padding:2px 12px;display:flex;gap:8px;opacity:.55;border-left:3px solid transparent}.cl.cur{opacity:1;background:rgba(217,179,108,.2);border-left-color:var(--go)}.cl.done{opacity:.85}.cl i{font-style:normal;width:16px;color:var(--go)}
+details{border:1px solid var(--ln);border-radius:10px;margin:6px 0;background:var(--bg)}details>summary{cursor:pointer;padding:6px 12px;list-style:none;font-weight:700;display:flex;gap:8px;align-items:center}details>summary::-webkit-details-marker{display:none}details>summary::before{content:"\25B6";font-size:12px;color:var(--ac);transition:transform .2s}details[open]>summary::before{transform:rotate(90deg)}details>div{padding:0 12px 10px}
+.sqc{width:116px;display:flex;flex-direction:column;align-items:center;gap:4px}.cb:disabled{opacity:.4}
+@media (max-width:560px){.it{font-size:12px;padding:2px 6px}.bxc{padding:4px}.cols{gap:5px}}
+.c3{background:#cf9a9a}.c4{background:#b4a7cf}.c5{background:#c9b79c}.chain{direction:ltr;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.sqs{display:flex;gap:10px;direction:ltr;flex-wrap:wrap;width:fit-content;max-width:100%;margin-right:auto}.sq{width:92px;min-height:92px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;border:3px solid transparent;cursor:pointer;color:var(--ink);text-align:center;font:12px/1.2 ui-monospace,Menlo,monospace}.sq b{font:700 20px Inter,sans-serif}.sq.s-ut{border-style:dashed;border-color:var(--mu)}.sq.s-un{border-color:#c46f6f}.sq.s-st{border-color:#5f9f6b}.sq.s-cl{border-color:var(--ac)}.sq.s-del{opacity:.55;text-decoration:line-through}.sq.cur{outline:3px solid var(--go);outline-offset:2px}.mk{font-size:11px}
+.sel{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mu);margin:6px 0}.sel button{background:var(--bg);color:var(--tx);border:2px solid var(--ln);border-radius:9px;padding:2px 10px;direction:ltr;font:13px monospace;cursor:pointer}.sel button.on{border-color:var(--go)}
+</style></head><body>
+<div id="deck"></div><div id="nav"><div id="bar"><i></i></div><div class="row"><button class="nb alt" id="pv">Previous</button><span id="cnt" class="mu"></span><button class="nb" id="nx">Next</button></div></div>
+<script>
+const LOGO="data:image/jpeg;base64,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";
+const QUIZ="quiz1en.html";
+/* shared helpers for topic simulations (plain JS, loaded before lesson specs) */
+function brSync(S){S.br=S.names.map(n=>n===S.cur?'● '+n+' (you are here)':n);S.cm=S.bc[S.cur].slice()}
+
+const C={
+title:'Git Part 5: CI, GitHub Actions and automation',
+sub:'Let GitHub run your tests on every push, read the result, and start the work automatically.',
+intro:'In this lesson you will follow a CI run, write a workflow file, and see the events that start it. Every step runs on this page only.',
+topics:[
+{title:'CI fundamentals',keys:['msg'],
+ points:[
+  ['🤖','CI means Continuous Integration. Every push runs your tests automatically, so mistakes are found early.'],
+  ['🧼','The CI service runs on a clean computer, so the result does not depend on what is installed on yours.'],
+  ['🚦','Green means every check passed. Red means something failed, and you open the logs to see what.']],
+ example:'Like a spell checker that runs each time you save a document, and points at the mistake right away.',
+ cols:[{k:'cm',l:'💻 Your commits'},{k:'ci',l:'🤖 CI runs'},{k:'res',l:'🚦 Result'}],
+ init:()=>({cm:['first commit'],ci:[],res:[],red:false}),
+ steps:[
+  {b:'Make a commit',c:'git commit -m "{msg}"',o:['[main 2a9f4c7] {msg}'],n:'Your change is saved on your computer. CI does not see it until you push.',st:S=>{S.cm.push(V.msg)}},
+  {b:'Push to GitHub',c:'git push origin main',o:['To origin','   main -> main'],n:'The push starts a CI run on GitHub.',st:S=>{S.ci.push('run #1 started')}},
+  {b:'CI runs the tests',web:true,c:null,o:[],n:'The runner downloads your code and runs the tests. All passed, so the result is green.',need:S=>S.ci.length>0,why:'Push first (step 2).',st:S=>{S.res=['✅ green: all tests passed']}},
+  {b:'A test fails later',web:true,c:null,o:[],n:'Someone changes the code and one test fails. The run turns red.',need:S=>S.res.length>0,why:'Wait for the first run (step 3).',st:S=>{S.res=['❌ red: a test failed'];S.red=true}},
+  {b:'Fix the code and commit',c:'git commit -m "Fix the failing test"',o:['[main 8d3b1e0] Fix the failing test'],n:'The fix is saved on your computer.',need:S=>S.red,why:'The run must be red first (step 4).',st:S=>{S.cm.push('Fix the failing test')}},
+  {b:'Push the fix',c:'git push origin main',o:['To origin','   main -> main'],n:'The push starts a new run. This time all tests pass.',need:S=>S.cm.length>2,why:'Commit the fix first (step 5).',st:S=>{S.ci.push('run #2 started');S.res=['✅ green again']}}],
+ sq:[{l:'Commit made',on:S=>S.cm.length>1},{l:'CI started',on:S=>S.ci.length>0},{l:'First run green',on:S=>S.res.some(r=>r.includes('green'))},{l:'Red seen',on:S=>S.red},{l:'Fixed and green',on:S=>S.red&&S.res.some(r=>r.includes('green again'))}]},
+
+{title:'Workflow files (GitHub Actions)',keys:[],
+ points:[
+  ['📄','A workflow is a YAML file inside the folder .github/workflows/. It says when to run and what to do.',['.github/workflows/ci.yml']],
+  ['⚡','on: lists the events that start the workflow, such as push or pull_request.',['on: [push, pull_request]']],
+  ['🧩','A job runs on a runner, which is a computer that GitHub provides. A job is made of steps.',['jobs:','  test:','    runs-on: ubuntu-latest']]],
+ example:'Like a recipe card on the fridge. It says when to cook, which kitchen to use (the runner), and each step to follow.',
+ warn:'Indentation matters in YAML. Use spaces, not tabs.',
+ cols:[{k:'fl',l:'📄 Workflow file'},{k:'ev',l:'⚡ Events'},{k:'jb',l:'🧩 Jobs and steps'}],
+ init:()=>({fl:[],ev:[],jb:[],ran:false}),
+ steps:[
+  {b:'Create the folder',c:'mkdir -p .github/workflows',o:[],n:'The workflow file goes in this folder.',st:S=>{S.fl=['.github/workflows/']}},
+  {b:'Write ci.yml',c:'nano .github/workflows/ci.yml',o:[],n:'Create the file ci.yml inside that folder.',need:S=>S.fl.length>0,why:'Create the folder first (step 1).',st:S=>{S.fl.push('ci.yml')}},
+  {b:'Add the trigger',c:'on: [push, pull_request]',o:[],n:'Now the workflow starts on a push or a pull request.',need:S=>S.fl.includes('ci.yml'),why:'Write the file first (step 2).',st:S=>{S.ev=['push','pull_request']}},
+  {b:'Add the job',c:'runs-on: ubuntu-latest',o:[],n:'The job runs on an Ubuntu runner. Its steps check out the code and run the tests.',need:S=>S.ev.length>0,why:'Add the trigger first (step 3).',st:S=>{S.jb=['runs-on: ubuntu-latest','step: check out the code','step: run the tests']}},
+  {b:'Commit and push',c:'git push origin main',o:['To origin','   main -> main'],n:'GitHub reads the file and starts the workflow.',need:S=>S.jb.length>0,why:'Add the job first (step 4).',st:S=>{S.ran=true}}],
+ sq:[{l:'Folder made',on:S=>S.fl.length>0},{l:'File written',on:S=>S.fl.includes('ci.yml')},{l:'Trigger set',on:S=>S.ev.length>0},{l:'Job set',on:S=>S.jb.length>0},{l:'Pushed',on:S=>S.ran}]},
+
+{title:'Workflow automation',keys:[],
+ points:[
+  ['🎛️','The Actions tab lists every run. Green means success and red means failure. Open a run to read its logs.'],
+  ['🖱️','workflow_dispatch adds a Run workflow button, so you can start the workflow by hand.',['on: workflow_dispatch']],
+  ['♻️','One workflow can have several triggers. The same file runs for each one.',['on: [push, pull_request, workflow_dispatch]']]],
+ example:'Like a smoke alarm. It goes off on its own when something happens, and you can also press the test button yourself.',
+ warn:'Keep passwords and tokens out of the workflow file. Store them in the repository secrets settings.',
+ cols:[{k:'ev',l:'⚡ Events that start it'},{k:'run',l:'▶️ Runs in the Actions tab'}],
+ init:()=>({ev:[],run:[]}),
+ steps:[
+  {b:'Trigger on push',c:'on: push',o:[],n:'Every push starts the workflow.',st:S=>{S.ev=['push']}},
+  {b:'Trigger on pull request',c:'on: [push, pull_request]',o:[],n:'A workflow can start on more than one event.',need:S=>S.ev.includes('push'),why:'Add the push trigger first (step 1).',st:S=>{S.ev=['push','pull_request']}},
+  {b:'Push a commit',c:'git push origin main',o:['To origin','   main -> main'],n:'The push starts run #1.',need:S=>S.ev.includes('push'),why:'Add the push trigger first (step 1).',st:S=>{S.run.push('run #1 (push)')}},
+  {b:'Someone opens a pull request',web:true,c:null,o:[],n:'The pull request starts run #2.',need:S=>S.ev.includes('pull_request'),why:'Add the pull request trigger first (step 2).',st:S=>{S.run.push('run #2 (pull request)')}},
+  {b:'Add a manual trigger',c:'on: [push, pull_request, workflow_dispatch]',o:[],n:'Now a Run workflow button appears in the Actions tab.',st:S=>{S.ev=['push','pull_request','workflow_dispatch']}},
+  {b:'Press Run workflow',web:true,c:null,o:[],n:'You started run #3 by hand.',need:S=>S.ev.includes('workflow_dispatch'),why:'Add the manual trigger first (step 5).',st:S=>{S.run.push('run #3 (manual)')}}],
+ sq:[{l:'Push trigger',on:S=>S.ev.includes('push')},{l:'Pull request trigger',on:S=>S.ev.includes('pull_request')},{l:'Run by push',on:S=>S.run.some(r=>r.includes('push'))},{l:'Run by hand',on:S=>S.run.some(r=>r.includes('manual'))}]}],
+summary:[
+ 'CI runs your tests on every push, on a clean computer, so mistakes are found early.',
+ 'A workflow is a YAML file in .github/workflows/. It has triggers (on:), jobs and steps.',
+ 'Green means the run passed. Red means it failed, so open the logs and fix the problem.',
+ 'workflow_dispatch lets you start a workflow by hand. Keep secrets out of the file.']};
+
+function h(t,p,...k){const e=document.createElement(t);if(p!=null&&(typeof p!=='object'||p.nodeType||Array.isArray(p))){k.unshift(p);p=null}
+ if(p)for(const a in p){const v=p[a];if(a==='class')e.className=v;else if(a==='text')e.textContent=v;else if(a==='style')e.style.cssText=v;else if(a.slice(0,2)==='on')e.addEventListener(a.slice(2),v);else e.setAttribute(a,v)}
+ k.flat(9).forEach(c=>c!=null&&c!==false&&e.append(c.nodeType?c:document.createTextNode(c)));return e}
+const $=s=>document.querySelector(s);
+
+/* ===== lab engine: explain, try with squares, step-by-step tracer ===== */
+const V={file:'notes.txt',msg:'add notes',repo:'homework',branch:'math-notes'},DEF=Object.assign({},V);
+const INP={file:{l:'File name',ok:v=>/^[^\s\/"\\]+$/.test(v),m:'No spaces, quotes or / in the name'},
+ msg:{l:'Commit message',ok:v=>v.trim()!==''&&!/["\\]/.test(v),m:'Write a message, with no quotation marks'},
+ repo:{l:'Project name',ok:v=>/^[^\s\/"\\]+$/.test(v),m:'No spaces, quotes or / in the name'},
+ branch:{l:'Branch name',ok:v=>/^[^\s\/"\\]+$/.test(v)&&v!=='main',m:'No spaces, quotes or /, and not main'}};
+const SYNC=[],SUBS=[],STOP=[],SQC=['#8db9c2','#d9bd84','#9fbf9a','#cf9a9a','#b4a7cf','#c9b79c'];
+const fill=s=>typeof s==='string'?s.replace(/\{(file|msg|repo|branch)\}/g,(m,k)=>V[k]):s;
+const cpS=o=>JSON.parse(JSON.stringify(o));
+const add=(a,x)=>{if(!a.includes(x))a.push(x)};
+const URL_=()=>'https://github.com/your-name/'+V.repo+'.git';
+const B=(t,f,dis)=>{const b=h('button',{class:'cb',onclick:f},t);b.disabled=!!dis;return b};
+function resetKeys(keys){keys.forEach(k=>V[k]=DEF[k]);SYNC.forEach(o=>{o.i.value=V[o.k]});SUBS.forEach(f=>f())}
+function inputsFor(keys){const w=h('div',{class:'btns'});
+ keys.forEach(k=>{const err=h('div',{class:'err'}),i=h('input',{type:'text',maxlength:'30',dir:'ltr',autocomplete:'off',spellcheck:'false'});i.value=V[k];
+  i.addEventListener('input',()=>{const v=i.value;if(INP[k].ok(v)){V[k]=v;err.textContent='';SYNC.forEach(o=>{if(o.i!==i)o.i.value=V[o.k]});SUBS.forEach(f=>f())}else err.textContent=INP[k].m});
+  i.addEventListener('blur',()=>{i.value=V[k];err.textContent=''});
+  SYNC.push({k,i});w.append(h('div',{class:'ins'},h('label',null,INP[k].l,i,err)))});
+ return w}
+function termEl(lines){const d=h('div',{class:'term'});lines.forEach(l=>{if(l.startsWith('$ '))d.append(h('div',null,h('span',{class:'dim',text:'$ '}),h('span',{class:'t-ac',text:l.slice(2)})));else if(l.startsWith('# '))d.append(h('div',{class:'dim',text:l}));else d.append(h('div',{class:/^\+/.test(l)?'o-g':/^-/.test(l)?'o-r':'',text:l||' '}))});if(!lines.length)d.append(h('div',{class:'dim',text:'$ _'}));return d}
+const cls=t=>{let x=0;for(const ch of t)x=(x*31+ch.charCodeAt(0))%6;return 'c'+x};
+function board(T,S,P){const b=h('div',{class:'cols'});
+ T.cols.forEach((c,i)=>{if(i)b.append(h('span',{class:'mu',style:'align-self:center',text:'→'}));
+  const box=h('div',{class:'bxc'},h('small',fill(c.l)));
+  if(!S[c.k].length)box.append(h('div',{class:'em',text:'empty'}));
+  S[c.k].forEach(t=>{const fresh=P&&!(P[c.k]||[]).includes(t);box.append(h('div',{class:'it '+cls(t)+(fresh?' fl':'')},t))});
+  b.append(box)});
+ return b}
+function stepOut(s,S){const c=s.c?fill(typeof s.c==='function'?s.c():s.c):null;const o=(typeof s.o==='function'?s.o(S):(s.o||[])).map(fill);return{c,o,n:fill(s.n),web:!!s.web}}
+function runSteps(T,done){const S=T.init(),outs=[];let last=null;
+ for(const i of done){const s=T.steps[i];last=stepOut(s,S);outs.push(last);s.st(S)}
+ return{S,outs,last}}
+function tryW(T,keys){const box=h('div',{class:'card st'});
+ box.append(h('div',{class:'ttl'},h('span',{class:'tag',text:'🧪'}),h('b','Try it yourself')));
+ if(keys.length)box.append(inputsFor(keys));
+ const dyn=h('div');box.append(dyn);
+ let done=[],err='';
+ function draw(){const r=runSteps(T,done);dyn.textContent='';
+  dyn.append(h('div',{class:'sqs'},T.sq.map((q,i)=>{const on=q.on(r.S);return h('div',{class:'sq',style:on?'background:'+SQC[i%6]:''},h('b',String(i+1)),h('span',fill(q.l)),h('span',on?'✅':'⬜'))})));
+  dyn.append(termEl(r.last?(r.last.c?['$ '+r.last.c].concat(r.last.o):['# '+(r.last.web?'🌐 ':'✏️ ')+r.last.n]):[]));
+  dyn.append(h('div',{class:'say',text:err||(r.last?r.last.n:'Press a button. Nothing happens on its own.')}));
+  err='';
+  const bs=h('div',{class:'btns'});
+  T.steps.forEach((s,i)=>bs.append(h('button',{class:'cb'+(done[done.length-1]===i?' on':''),onclick:()=>{const q=runSteps(T,done);if(done.includes(i))err='Already done. Press Reset to start again.';else if(s.need&&!s.need(q.S))err=s.why;else done.push(i);draw()}},fill(s.b))));
+  bs.append(B('🔄 Reset',()=>{done=[];err='';if(keys.length)resetKeys(keys);else draw()}));
+  dyn.append(bs)}
+ SUBS.push(draw);draw();return box}
+function traceW(T,keys){const box=h('div',{class:'card st'});
+ box.append(h('div',{class:'ttl'},h('span',{class:'tag',text:'👣'}),h('b','Follow the steps')));
+ if(keys.length)box.append(inputsFor(keys));
+ const dyn=h('div');box.append(dyn);
+ let n=0,tm=null,snaps=[],st=[];
+ const stop=()=>{if(tm){clearInterval(tm);tm=null}};STOP.push(stop);
+ function build(){const S=T.init();snaps=[cpS(S)];st=[];T.steps.forEach(s=>{const x=stepOut(s,S);s.st(S);snaps.push(cpS(S));st.push(x)})}
+ function draw(){dyn.textContent='';const N=st.length;
+  dyn.append(h('div',{class:'cmds'},st.map((x,i)=>h('div',{class:'cl'+(i===n-1?' cur':i<n-1?' done':'')},h('i',i===n-1?'▶':''),x.c?h('span',{text:'$ '+x.c}):h('span',{class:'dim',text:'# '+(x.web?'🌐 ':'✏️ ')+x.n})))));
+  const L=[];st.slice(0,n).forEach(x=>{if(x.c)L.push('$ '+x.c);L.push(...x.o)});
+  dyn.append(termEl(L));
+  dyn.append(board(T,snaps[n],n?snaps[n-1]:null));
+  dyn.append(h('div',{class:'say',text:n?st[n-1].n:'Press Step to begin.'}));
+  const bs=h('div',{class:'btns'});
+  bs.append(B('◀ Back',()=>{stop();n--;draw()},n===0));
+  bs.append(B('Step ▶',()=>{stop();n++;draw()},n>=N));
+  bs.append(B(tm?'⏸ Pause':'▶ Auto-play',()=>{if(tm)stop();else{if(n>=N)n=0;tm=setInterval(()=>{if(n<N){n++;draw()}else{stop();draw()}},1800)}draw()},false));
+  bs.append(B('🔄 Reset',()=>{stop();n=0;if(keys.length)resetKeys(keys);else rebuild()},false));
+  bs.append(h('span',{class:'mu',text:n+' / '+N}));
+  dyn.append(bs)}
+ function rebuild(){stop();n=0;build();draw()}
+ SUBS.push(rebuild);rebuild();return box}
+/* ===== slides (layout from Git Part 1) ===== */
+const SL=[];let cur=0,STU='';
+function slide(crumb,f){const w=h('div',{class:'wrap'}),el=h('section',{class:'slide'},w);if(crumb)w.append(h('div',{class:'head'},h('span',{class:'crumb',text:crumb}),h('img',{class:'logo',src:LOGO,alt:'Logharitm'})));f(w);SL.push(el);$('#deck').append(el)}
+function go(i){if(i<0||i>=SL.length)return;STOP.forEach(f=>f());SL[cur].classList.remove('on');cur=i;const e=SL[i];e.scrollTop=0;e.querySelectorAll('.st').forEach((x,k)=>x.style.setProperty('--i',Math.min(k,14)));e.classList.add('on');
+ $('#bar i').style.width=((i+1)/SL.length*100)+'%';$('#cnt').textContent=(i+1)+' / '+SL.length;$('#nx').disabled=i===SL.length-1;$('#pv').disabled=i===0}
+const qh=()=>QUIZ+(STU?'?name='+encodeURIComponent(STU):'');
+function buildDeck(){
+ slide(null,w=>{const hi=h('div',{class:'hi st'}),i=h('input',{type:'text',maxlength:'20',placeholder:'Your name',autocomplete:'off',dir:'auto'});
+  i.addEventListener('input',()=>{STU=i.value.trim().slice(0,20);hi.textContent=STU?'Hi, '+STU+' 👋':'';document.querySelectorAll('a.qz').forEach(a=>a.href=qh())});
+  w.append(h('div',{class:'hero'},h('img',{class:'logo st',src:LOGO,alt:'Logharitm'}),h('h1',{class:'st',text:C.title}),h('p',{class:'mu st',text:C.sub}),h('p',{class:'st',text:C.intro}),
+   h('ul',{class:'topics'},C.topics.map((t,k)=>h('li',{class:'st'},h('span',{class:'n',text:k+1}),h('span',t.title)))),
+   h('div',{class:'st'},h('label',null,'Your name (optional): '),i),hi))});
+ C.topics.forEach((t,k)=>{const tg='Topic '+(k+1)+' of '+C.topics.length;
+  slide(tg,w=>{w.append(h('h2',{class:'st',text:(k+1)+') '+t.title}));
+   t.points.forEach(p=>w.append(h('div',{class:'pt st'},h('div',{class:'ic',text:p[0]}),h('div',{style:'flex:1;min-width:0'},h('div',fill(p[1])),p[2]&&h('div',{class:'term'},p[2].map(c=>h('div',null,h('span',{class:'dim',text:'$ '}),h('span',{class:'t-ac',text:c}))))))));
+   w.append(h('div',{class:'card st'},h('div',{class:'ttl'},h('span',{class:'tag',text:'🏠💻'}),h('b','Real-life example')),h('p',fill(t.example))));
+   if(t.warn)w.append(h('div',{class:'warn st',text:'⚠️ '+t.warn}))});
+  slide(tg+' · 🧪',w=>{w.append(h('h2',{class:'st',text:'🧪 '+t.title}),h('p',{class:'mu st',text:'Press a button. Nothing happens on its own.'}),tryW(t,t.keys||[]))});
+  slide(tg+' · 👣',w=>{w.append(h('h2',{class:'st',text:'👣 '+t.title+': step by step'}),h('p',{class:'mu st',text:'Press Step and watch the items move between the boxes.'}),traceW(t,t.keys||[]))})});
+ slide('Summary',w=>w.append(h('h2',{class:'st',text:'Summary ✅'}),...C.summary.map(x=>h('div',{class:'pt st card'},h('div',{class:'ic',text:'✅'}),h('div',fill(x))))));
+ slide('Quiz',w=>w.append(h('div',{class:'hero',style:'padding-top:30px'},h('h2',{class:'st',text:'Ready to test yourself?'}),h('a',{class:'go qz st',href:qh(),text:'Start the quiz 🎮'}))));
+}
+$('#nx').onclick=()=>go(cur+1);$('#pv').onclick=()=>go(cur-1);
+const ty=e=>e.target&&e.target.tagName==='INPUT';
+document.addEventListener('keydown',e=>{if(ty(e)||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1)});
+let sx=0,sy=0,ok=0;document.addEventListener('touchstart',e=>{ok=!ty(e)&&!e.target.closest('.term,.cmds');sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{if(!ok)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>1.5*Math.abs(dy))go(cur+(dx>0?-1:1))},{passive:true});
+buildDeck();go(0);
+
+</script></body></html>

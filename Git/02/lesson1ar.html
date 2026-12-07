@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>التراجع والـ tags في Git | لوغاريتم</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<title>Git الجزء 1: التراجع عن الغلطات | لوغاريتم</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <style>:root{--bg:#f3efe6;--card:#fbf9f4;--tx:#2e3440;--mu:#6b7280;--ac:#3f7f8c;--go:#c99a3f;--code:#2b313c;--ln:rgba(46,52,64,.14);--gr:#4f8a5b;--rd:#b95c5c;
 --c0:#8db9c2;--c1:#d9bd84;--c2:#9fbf9a;--c3:#cf9a9a;--c4:#b4a7cf;--c5:#c9b79c;--ink:#262b33}
 @media (prefers-color-scheme:dark){:root{--bg:#1c2128;--card:#252b34;--tx:#dde2ea;--mu:#98a2b3;--ac:#7fb8c4;--go:#d9b36c;--code:#161b22;--ln:rgba(221,226,234,.16);--gr:#8fbf8f;--rd:#e08a8a}}
@@ -746,7 +746,7 @@ function Tracer(T,box){
     h('div',{class:'colbox'},cols,h('div',{class:'win'},h('div',{class:'tb'},h('i'),h('i'),h('i'),h('span','Terminal')),term))));
   build()}
 /* ===== lesson content: undo + tags ===== */
-const LESSON={title:'Git: التراجع عن الغلطات والـ tags',sub:'ازاي ترجع في أي غلطة، وتحط علامة على النسخ المهمة'};
+const LESSON={title:'Git الجزء 1: التراجع عن الغلطات',sub:'ازاي ترجع ملف، وتصلّح آخر commit، وترجع commits لورا'};
 const ib=(e,t,x)=>h('div',{class:'ib'+(x?' '+x:'')},h('span',e),t);
 const ar=(c,t)=>h('div',null,h('div',{class:'ar '+(c||'')}),t?h('div',{class:'lb',style:'text-align:center',text:t}):null);
 const sel3=x=>x.n.f.map((f,i)=>(i+1)+' '+f);
@@ -755,6 +755,7 @@ const hs=(S,k)=>{const c=commitsAsc(S)[k];return c?uniq(S,c):''};
 const ed=(x,f)=>({label:'✏️ عدّل '+f,act:'edit',f});
 const W_HARD='التغييرات اللي في الـ working tree بتضيع.';
 
+const TBASE=0,TALL=5;
 const TOPICS=[
 { // ---------- 1 restore
   short:'git restore و git restore --staged',title:'git restore: رجّع ملف',
@@ -811,52 +812,12 @@ const TOPICS=[
     {c:'git status -s',note:'M أحمر: التغييرات في الـ working tree بس.'},
     {c:'git reset --hard HEAD~1',warn:1,note:'⚠️ main رجعت لـ commit تاني، والتغييرات اتمسحت من كل المناطق.'},
     {c:'git log --oneline',note:'الـ commits اللي اتشالت بقت باهتة: مبقوش في الـ branch.'}]}}},
-{ // ---------- 4 revert
-  short:'git revert',title:'git revert: commit بيلغي commit',
-  scen:'chain3',inputs:['file','msg'],def:1,sel:null,sq:selC,home:homeViews.branch,sqv:sqViews.branch,
-  ill:()=>h('div',{class:'ill'},ib('📄','C3'),ar('g','revert'),ib('↩️','Revert C3')),
-  pts:[
-    {ic:'↩️',t:'git revert بيعمل commit جديد بيلغي تأثير commit قديم. التاريخ بيفضل زي ما هو.',code:['git revert --no-edit HEAD']},
-    {ic:'🤐',t:'--no-edit: من غير ما يفتح الـ editor عشان الرسالة.'},
-    {ic:'🏷️',t:'رسالة الـ commit الجديد: Revert ثم اسم الـ commit القديم.'},
-    {ic:'⚖️',t:'الفرق عن reset: reset بيرجّع الـ branch لورا. revert بيضيف commit جديد فوق.'},
-    {ic:'🎯',t:'تقدر تعمل revert لأي commit قديم، بالـ hash بتاعه.',code:['git revert --no-edit 1a2b3c4']}],
-  buttons:x=>{const f=x.n.f[0];return[{cmd:'git log --oneline'},{cmd:'git revert --no-edit HEAD'},{cmd:'git revert --no-edit '+hs(x.S,x.sel)},{cmd:'git status -s'},ed(x,f),{cmd:'git add '+f},{cmd:'git commit -m "'+x.n.msg+'"'}]},
-  tr:{scen:'chain3',inputs:['file'],steps:n=>[
-    {c:'git log --oneline',note:'3 commits. هنلغي تأثير آخر واحد.'},
-    {c:'git revert --no-edit HEAD',note:'اتضاف commit جديد فوق. الـ commit القديم لسه موجود.'},
-    {c:'git log --oneline',note:'التاريخ كامل: القديم + commit الإلغاء.'},
-    {c:s=>'git revert --no-edit '+hs(s,1),note:'revert لـ commit تاني أقدم، بالـ hash بتاعه.'},
-    {c:'git log --oneline',note:'commit إلغاء تاني اتضاف. مفيش حاجة اتمسحت.'}]}},
-{ // ---------- 5 tags
-  short:'الـ tags: git tag و git tag -a و git tag -d',title:'الـ tags: علامة على commit مهم',
-  scen:'chain3',inputs:['tag','tm'],def:2,sel:selC,sq:selC,home:homeViews.branch,sqv:sqViews.branch,
-  ill:()=>h('div',{class:'ill'},ib('📄','C2'),h('div',{style:'text-align:center'},h('span',{class:'hd'},'🏷️ v1.0'),ib('📄','C3'))),
-  pts:[
-    {ic:'🏷️',t:'الـ tag اسم ثابت بتحطه على commit مهم، زي إصدار v1.0.',code:['git tag v1.0']},
-    {ic:'📋',t:'git tag لوحدها بتعرض كل الـ tags.',code:['git tag']},
-    {ic:'📝',t:'annotated tag: فيه رسالة وصاحب وتاريخ.',code:['git tag -a v1.0 -m "first release"']},
-    {ic:'👁️',t:'git show بيعرض تفاصيل الـ tag والـ commit.',code:['git show v1.0']},
-    {ic:'⏳',t:'عايز tag على commit قديم؟ اكتب الـ hash بعد الاسم.',code:['git tag v0.1 1a2b3c4']},
-    {ic:'👀',t:'الـ tag بيظهر بين الأقواس في git log --oneline.',code:['git log --oneline']},
-    {ic:'🧹',t:'git tag -d بيمسح الـ tag بس. الـ commit بيفضل موجود.',code:['git tag -d v1.0']}],
-  buttons:x=>{const t=x.n.tag;return[{cmd:'git tag '+t},{cmd:'git tag -a '+t+' -m "'+x.n.tm+'"'},{cmd:'git tag'},{cmd:'git show '+t},
-    {cmd:'git tag '+t+' '+hs(x.S,x.mode==='sq'||x.sel!=null?x.sel:2)},{cmd:'git log --oneline'},{cmd:'git tag -d '+t}]},
-  tr:{scen:'chain3',inputs:['tag','tm'],steps:n=>[
-    {c:'git tag draft',note:'lightweight tag: اسم بس، على آخر commit.'},
-    {c:'git tag',note:'قايمة الـ tags.'},
-    {c:'git tag -a '+n.tag+' -m "'+n.tm+'"',note:'annotated tag: فيه رسالة وصاحب وتاريخ.'},
-    {c:'git log --oneline',note:'الـ tags ظاهرة بين الأقواس جنب الـ commit.'},
-    {c:'git show '+n.tag,note:'تفاصيل الـ tag (Tagger و Date) وبعدها الـ commit.'},
-    {c:s=>'git tag old '+hs(s,0),note:'tag على commit قديم بالـ hash.'},
-    {c:'git tag -d draft',note:'draft اتمسح. الـ commit فضل زي ما هو.'},
-    {c:'git log --oneline',note:'الـ tags الباقية بس هي اللي ظاهرة.'}]}}];
+];
 const SUMMARY=[
  'git restore --staged بيشيل الملف من الـ staging بأمان. git restore بيمسح تعديلات الـ working tree ⚠️.',
  'git commit --amend بيصلّح آخر commit، بس بيغيّر الـ hash.',
  'git reset بيرجّع الـ branch لورا: --soft يسيب الـ staging، و --mixed يسيب الـ working tree، و --hard بيمسح الاتنين ⚠️.',
- 'git revert بيعمل commit جديد بيلغي commit قديم. التاريخ بيفضل كامل.',
- 'git tag بيحط علامة على commit: lightweight أو annotated (-a). و -d بيمسحها.'];
+];
 /* ===== build the deck ===== */
 function ptEl(p){
   if(p.warn){const d=h('div',{class:'wcard st'},h('b','⚠️'),h('div',{style:'flex:1;min-width:0'},h('div',{text:p.warn})));
@@ -866,7 +827,7 @@ function ptEl(p){
   if(p.sym){const g=h('div',{class:'term',style:'white-space:normal'});
     p.sym.forEach(([s,x])=>g.append(h('div',{class:'ln'},h('span',{class:'o-y',text:s.padEnd(3,' ').replace(/ /g,' ')}),h('span',{class:'t-mu',dir:'rtl',text:' '+x}))));b.append(g)}
   d.append(b);return d}
-const quizHref=()=>'quiz-undo-tags.html'+(STU?'?name='+encodeURIComponent(STU):'');
+const quizHref=()=>'quiz1ar.html'+(STU?'?name='+encodeURIComponent(STU):'');
 // 1. title
 addSlide(null,w=>{
   const hi=h('div',{class:'hi st'}),a0=[];
@@ -875,13 +836,13 @@ addSlide(null,w=>{
     document.querySelectorAll('a.qz').forEach(a=>a.href=quizHref())});
   w.append(h('div',{class:'hero'},h('img',{class:'logo st',src:LOGO,alt:'لوغاريتم'}),h('h1',{class:'st',text:LESSON.title}),
     h('p',{class:'mu st',text:LESSON.sub}),h('p',{class:'st',style:'margin-bottom:0',text:'هنشرح الموضوعات دي:'}),
-    h('ul',{class:'topics'},TOPICS.map((T,i)=>h('li',{class:'st'},h('span',{class:'n',text:i+1}),h('span',{text:T.short})))),
+    h('ul',{class:'topics'},TOPICS.map((T,i)=>h('li',{class:'st'},h('span',{class:'n',text:TBASE+i+1}),h('span',{text:T.short})))),
     h('div',{class:'nm st'},h('label',{text:'اسمك (اختياري):'}),inp),hi))});
 // 2. topics
 TOPICS.forEach((T,ti)=>{
-  const tag='الموضوع '+(ti+1)+' من '+TOPICS.length;
+  const tag='الموضوع '+(TBASE+ti+1)+' من '+TALL;
   addSlide(tag,w=>{
-    w.append(h('h2',{class:'st',text:ti+1+'. '+T.title}),h('div',{class:'st'},T.ill()),...T.pts.map(ptEl));
+    w.append(h('h2',{class:'st',text:(TBASE+ti+1)+'. '+T.title}),h('div',{class:'st'},T.ill()),...T.pts.map(ptEl));
     const a=h('div',{class:'card lab st'}),b=h('div',{class:'card lab st'});w.append(a,b);Lab(T,'home',a);Lab(T,'tech',b)});
   addSlide(tag+' · 🧪',w=>{
     w.append(h('h2',{class:'st',text:'🧪 جرّب بنفسك بمربعات'}),h('p',{class:'mu st',text:'اضغط على مربع عشان تختاره، وبعدين اضغط على زر. مفيش حاجة بتحصل لوحدها.'}));

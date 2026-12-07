@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Git Part 2: branch, HEAD, and diff | Logharitm</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3efe6;--card:#fbf9f4;--tx:#2e3440;--mu:#6b7280;--ac:#3f7f8c;--go:#c99a3f;--code:#2b313c;--ln:rgba(46,52,64,.16);--gr:#4f8a5b;--rd:#b95c5c;--c0:#8db9c2;--c1:#d9bd84;--c2:#9fbf9a;--ink:#262b33}
+@media (prefers-color-scheme:dark){:root{--bg:#1c2128;--card:#252b34;--tx:#dde2ea;--mu:#98a2b3;--ac:#7fb8c4;--go:#d9b36c;--code:#161b22;--ln:rgba(221,226,234,.18);--gr:#8fbf8f;--rd:#e08a8a}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.6 Inter,system-ui,sans-serif}
+button,input{font:inherit}
+.slide{position:absolute;inset:0;overflow-y:auto;display:none;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 110px max(14px,env(safe-area-inset-left))}
+.slide.on{display:block}
+.wrap{max-width:820px;margin:0 auto}
+.head{display:flex;justify-content:space-between;align-items:center}
+.crumb{font-size:13px;color:var(--mu)}
+.logo{width:40px;height:40px;border-radius:10px}
+h1{font-size:clamp(24px,6vw,36px);margin:.2em 0}h2{font-size:clamp(20px,4.6vw,27px);margin:.2em 0}
+.mu{color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:12px 0}
+.pt{display:flex;gap:10px;margin:8px 0}.pt .ic{font-size:22px;flex:none}
+.hero{text-align:center}.hero .logo{width:min(46vw,170px);height:auto;border-radius:26%;box-shadow:0 8px 30px rgba(0,0,0,.25);animation:float 4s ease-in-out infinite}
+.topics{list-style:none;padding:0;max-width:520px;margin:10px auto;text-align:left}
+.topics li{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:6px 12px;margin:6px 0;display:flex;gap:10px}
+.topics .n{width:26px;height:26px;border-radius:50%;background:var(--go);color:#1c2128;display:grid;place-items:center;font-weight:700;flex:none}
+input[type=text]{background:var(--bg);color:var(--tx);border:1.5px solid var(--ln);border-radius:10px;padding:6px 10px;min-width:0}
+.hi{font-size:20px;color:var(--ac);font-weight:700;min-height:32px}
+#nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--ln);padding:8px 12px max(8px,env(safe-area-inset-bottom));z-index:5}
+#bar{height:4px;background:var(--ln);border-radius:4px;overflow:hidden;margin-bottom:8px}#bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .3s}
+#nav .row{display:flex;justify-content:space-between;align-items:center;max-width:820px;margin:0 auto}
+.nb{background:var(--ac);color:#fff;border:0;border-radius:12px;padding:8px 18px;font-weight:700;min-width:96px;cursor:pointer}.nb:disabled{opacity:.35}.nb.alt{background:none;color:var(--ac);border:1.5px solid var(--ac)}
+.go{display:inline-block;background:var(--go);color:#1c2128;font-weight:700;text-decoration:none;border-radius:14px;padding:12px 28px;font-size:20px;margin:14px 0}
+.slide.on .st{animation:rise .5s both;animation-delay:calc(var(--i,0)*70ms)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes float{50%{transform:translateY(-8px)}}@keyframes hop{50%{transform:translateY(-6px)}}@keyframes pop{from{transform:scale(.7);opacity:.2}to{transform:none;opacity:1}}
+.term{background:var(--code);color:#dde2ea;direction:ltr;text-align:left;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:10px 12px;border-radius:10px;overflow-x:auto;white-space:pre;margin:6px 0;min-height:44px}
+.t-ac{color:#7fb8c4}.t-go{color:#d9b36c}.t-gr{color:#a3c9a0}.t-mu{color:#a9b1bd}.dim{color:#7d8795}.o-g{color:#8fbf8f}.o-r{color:#e08a8a}.o-y{color:#d9b36c}.o-c{color:#7fb8c4}.o-b{font-weight:700}
+.ttl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tag{background:var(--ac);color:#fff;border-radius:99px;padding:0 8px;font-size:13px}
+.rs{background:none;color:var(--ac);border:1.5px solid var(--ac);border-radius:9px;padding:4px 12px;cursor:pointer;margin-inline-start:auto}
+.ins{margin:6px 0}.ins label{display:flex;flex-direction:column;font-size:12px;color:var(--mu);width:170px}.ins input{direction:ltr;text-align:left}.err{color:var(--rd);font-size:12px;min-height:16px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;direction:ltr;margin:8px 0}
+.cb{background:var(--code);color:#dde2ea;border:2px solid transparent;border-radius:9px;padding:6px 10px;font:12.5px ui-monospace,Menlo,monospace;cursor:pointer;text-align:left}.cb.on{border-color:var(--go)}.ab{background:var(--c0);color:var(--ink);font:600 13px Inter,sans-serif}
+.say{border-left:4px solid var(--go);background:var(--bg);border-radius:8px;padding:6px 12px;margin:8px 0;min-height:48px}
+.warn{border:2px solid var(--rd);border-radius:12px;padding:6px 12px;margin:8px 0;color:var(--rd)}
+.stage{direction:ltr;overflow-x:auto;padding:4px 0}.track{display:flex;width:fit-content;margin:0 auto}
+.col{width:132px;display:flex;flex-direction:column;align-items:center;position:relative}
+.col+.col::before{content:"";position:absolute;top:91px;right:50%;width:100%;border-top:4px dotted var(--mu)}
+.slot{height:50px;display:flex;align-items:flex-end}
+.photo{width:84px;height:84px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink);font:12px/1.3 ui-monospace,Menlo,monospace;z-index:1}.photo b{font:700 22px Inter,sans-serif}.photo.here{box-shadow:0 0 0 5px var(--go)}
+.c0{background:var(--c0)}.c1{background:var(--c1)}.c2{background:var(--c2)}
+.labels{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:10px;min-height:96px}
+.flag{background:var(--card);border:2px solid var(--gr);color:var(--gr);border-radius:8px;padding:0 10px;font:600 13px ui-monospace,Menlo,monospace}.flag.mine{background:var(--go);border-color:var(--go);color:#1c2128}
+.pin{display:flex;flex-direction:column;align-items:center;font:700 12px ui-monospace,monospace;color:#1c2128;animation:hop 1.5s ease-in-out infinite}.pin i{font-style:normal;font-size:26px;line-height:1}.pin span{background:var(--go);border-radius:6px;padding:0 6px}.land{animation:pop .45s,hop 1.5s .45s infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.cols{display:flex;gap:8px;direction:ltr;align-items:stretch;margin:6px 0}.bxc{flex:1;min-width:0;border:2px dashed var(--mu);border-radius:12px;padding:6px;min-height:100px;display:flex;flex-direction:column;gap:5px;align-items:flex-start}.bxc>small{color:var(--mu);font-size:11px;line-height:1.2}
+.it{border-radius:8px;padding:3px 8px;font:13px/1.25 ui-monospace,Menlo,monospace;color:var(--ink);max-width:100%;overflow-wrap:anywhere}.fl{animation:flash .9s}.em{color:var(--mu);font-size:12px}
+@keyframes flash{0%{box-shadow:0 0 0 0 var(--go);transform:scale(1.15)}100%{box-shadow:0 0 0 12px transparent;transform:none}}
+.cmds{direction:ltr;text-align:left;font:13px ui-monospace,Menlo,monospace;background:var(--code);color:#dde2ea;border-radius:10px;padding:6px 0;margin:6px 0}.cl{padding:2px 12px;display:flex;gap:8px;opacity:.55;border-left:3px solid transparent}.cl.cur{opacity:1;background:rgba(217,179,108,.2);border-left-color:var(--go)}.cl.done{opacity:.85}.cl i{font-style:normal;width:16px;color:var(--go)}
+details{border:1px solid var(--ln);border-radius:10px;margin:6px 0;background:var(--bg)}details>summary{cursor:pointer;padding:6px 12px;list-style:none;font-weight:700;display:flex;gap:8px;align-items:center}details>summary::-webkit-details-marker{display:none}details>summary::before{content:"\25B6";font-size:12px;color:var(--ac);transition:transform .2s}details[open]>summary::before{transform:rotate(90deg)}details>div{padding:0 12px 10px}
+.sqc{width:116px;display:flex;flex-direction:column;align-items:center;gap:4px}.cb:disabled{opacity:.4}
+@media (max-width:560px){.it{font-size:12px;padding:2px 6px}.bxc{padding:4px}.cols{gap:5px}}
+</style></head><body>
+<div id="deck"></div><div id="nav"><div id="bar"><i></i></div><div class="row"><button class="nb alt" id="pv">Previous</button><span id="cnt" class="mu"></span><button class="nb" id="nx">Next</button></div></div>
+<script>
+const LOGO="data:image/jpeg;base64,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";
+function h(t,p,...k){const e=document.createElement(t);if(p!=null&&(typeof p!=='object'||p.nodeType||Array.isArray(p))){k.unshift(p);p=null}
+ if(p)for(const a in p){const v=p[a];if(a==='class')e.className=v;else if(a==='text')e.textContent=v;else if(a==='style')e.style.cssText=v;else if(a.slice(0,2)==='on')e.addEventListener(a.slice(2),v);else e.setAttribute(a,v)}
+ k.flat(9).forEach(c=>c!=null&&c!==false&&e.append(c.nodeType?c:document.createTextNode(c)));return e}
+const $=s=>document.querySelector(s),enc=new TextEncoder();
+function sha1(m){const H=[0x67452301,0xEFCDAB89,0x98BADCFE,0x10325476,0xC3D2E1F0],l=m.length,pl=((l+9+63)>>6)<<6,b=new Uint8Array(pl);b.set(m);b[l]=128;
+ const dv=new DataView(b.buffer);dv.setUint32(pl-4,(l*8)>>>0);dv.setUint32(pl-8,Math.floor(l*8/4294967296));const w=[];
+ for(let i=0;i<pl;i+=64){for(let t=0;t<16;t++)w[t]=dv.getUint32(i+t*4);for(let t=16;t<80;t++){const x=w[t-3]^w[t-8]^w[t-14]^w[t-16];w[t]=((x<<1)|(x>>>31))>>>0}
+  let a=H[0],b2=H[1],c=H[2],d=H[3],e=H[4];
+  for(let t=0;t<80;t++){let f,k;if(t<20){f=(b2&c)|(~b2&d);k=0x5A827999}else if(t<40){f=b2^c^d;k=0x6ED9EBA1}else if(t<60){f=(b2&c)|(b2&d)|(c&d);k=0x8F1BBCDC}else{f=b2^c^d;k=0xCA62C1D6}
+   const x=((((a<<5)|(a>>>27))+f+e+k+w[t])>>>0);e=d;d=c;c=((b2<<30)|(b2>>>2))>>>0;b2=a;a=x}
+  H[0]=(H[0]+a)>>>0;H[1]=(H[1]+b2)>>>0;H[2]=(H[2]+c)>>>0;H[3]=(H[3]+d)>>>0;H[4]=(H[4]+e)>>>0}
+ return H.map(x=>x.toString(16).padStart(8,'0')).join('')}
+const blob=l=>{const b=enc.encode(l.map(x=>x+'\n').join(''));return sha1(new Uint8Array([...enc.encode('blob '+b.length+'\0'),...b]))};
+/* highlighter + terminal printing (DOM only) */
+function hl(cmd){const f=document.createDocumentFragment(),p=cmd.match(/"[^"]*"|\S+/g)||[];
+ p.forEach((x,i)=>{let c='mu';if(x[0]==='"')c='gr';else if(p[0]==='git'&&i<2)c='ac';else if(x[0]==='-')c='go';if(i)f.append(' ');f.append(h('span',{class:'t-'+c,text:x}))});return f}
+function show(term,cmd,out,ap){if(!ap)term.textContent='';term.append(h('div',null,h('span',{class:'dim',text:'$ '}),hl(cmd)));
+ out.forEach(l=>{const d=h('div',{text:Array.isArray(l)?null:(l||' ')});if(Array.isArray(l))l.forEach(([t,c])=>d.append(h('span',{class:c?'o-'+c:'',text:t})));
+  else{const c=l[0]==='+'&&l[1]!=='+'?'g':l[0]==='-'&&l[1]!=='-'?'r':l.startsWith('@@')?'c':/^(diff|commit)/.test(l)?'b':'';if(c)d.className='o-'+c}term.append(d)});
+ if(!out.length)term.append(h('div',{class:'dim',text:'(no output)'}))}
+function mkIn(label,val,ok,onOk){const err=h('div',{class:'err'}),i=h('input',{type:'text',dir:'ltr',value:val,maxlength:'30',autocomplete:'off',spellcheck:'false'});
+ i.addEventListener('input',()=>{const v=i.value.trim(),e=ok(v);err.textContent=e;if(!e)onOk(v)});i.addEventListener('blur',()=>{err.textContent=''});return h('div',{class:'ins'},h('label',null,label,i,err))}
+/* ===== Lab 4: branch / HEAD / switch ===== */
+function Lab4(box,op){op=op||{};
+ const C=['add notes.txt','add math.txt','update notes.txt'],X=['a1b2c3d','e4f5a6b','9c8d7e6'],K=['c0','c1','c2'];let fb=op.fb||'feature',S,prev,on,last,hist=[],upd;
+ const at=()=>S.head.b?S.br[S.head.b]:S.head.d;
+ const dec=i=>{const p=[];if(S.head.b){if(S.br[S.head.b]===i)p.push('HEAD -> '+S.head.b)}else if(S.head.d===i)p.push('HEAD');Object.keys(S.br).sort().forEach(b=>{if(S.br[b]===i&&b!==S.head.b)p.push(b)});return p.length?' ('+p.join(', ')+')':''};
+ const stage=h('div',{class:'stage'}),btns=h('div',{class:'btns'}),term=h('div',{class:'term'}),say=h('div',{class:'say'}),wr=h('div');
+ function reset(){S={br:{main:2,[fb]:1},head:{b:'main'}};prev=null;hist=[];on=-1;last=null;draw()}
+ function run(cmd,i){hist.push(cmd);const t=cmd.split(' '),o=[];let s='';
+  if(t[1]==='log'){const all=t.includes('--all'),set=new Set();(all?[...Object.values(S.br),S.head.d].filter(v=>v!=null):[at()]).forEach(c=>{for(let k=c;k>=0;k--)set.add(k)});
+   [...set].sort((a,b)=>b-a).forEach(k=>o.push([[X[k],'y'],[dec(k),'y'],[' '+C[k],'']]));s=all?'--all shows the commits of all branches. Newest on top.':'One line per commit, newest on top. The pin appears in parentheses as HEAD.'}
+  else if(t[2]==='--detach'){const k=X.indexOf(t[3]);if(S.head.d===k)o.push('HEAD is now at '+X[k]+' '+C[k]);else{prev=S.head.b?{b:S.head.b}:{d:S.head.d};S.head={d:k};o.push('HEAD is now at '+X[k]+' '+C[k])}s='The pin dropped onto the photo itself, with no flag. This is called a detached HEAD.'}
+  else if(t[2]==='-'){if(!prev){o.push('fatal: invalid reference: @{-1}');s='There is no previous place to go back to.'}else{const p=S.head;S.head=prev;prev=p;o.push(S.head.b?"Switched to branch '"+S.head.b+"'":'HEAD is now at '+X[S.head.d]+' '+C[S.head.d]);s='The pin went back to where it was.'}}
+  else{const b=t[2];if(S.head.b===b){o.push("Already on '"+b+"'");s='The pin is already on the '+b+'.'}else{prev=S.head.b?{b:S.head.b}:{d:S.head.d};S.head={b};o.push("Switched to branch '"+b+"'");s='The pin moved to the '+b+' flag. The '+b+' flag is on C'+(S.br[b]+1)+'.'}}
+  last={cmd,o,s};on=i;draw()}
+ function snap(){const k=at(),fs=k?['notes.txt','math.txt']:['notes.txt'];return{lab:S.head.b?'⎇ '+S.head.b:'HEAD detached',wf:fs.map(f=>({k:f+(f[0]==='n'?k:''),t:f+(f[0]==='n'&&k===2?' (v2)':''),c:f[0]==='n'?'c0':'c1'})),st:[],repo:C.map((m,i)=>({k:'r'+i+dec(i),t:X[i]+' '+m+dec(i),c:K[i]}))}}
+ function draw(){const here=at();stage.textContent='';
+  stage.append(h('div',{class:'track'},C.map((m,i)=>{const slot=h('div',{class:'slot'}),lb=h('div',{class:'labels'});
+   if(!S.head.b&&S.head.d===i)slot.append(h('div',{class:'pin land'},h('i','📍'),h('span','HEAD')));
+   Object.keys(S.br).sort().filter(b=>S.br[b]===i).forEach(b=>{const me=S.head.b===b;if(me)lb.append(h('div',{class:'pin land'},h('i','📍'),h('span','HEAD')));lb.append(h('div',{class:'flag'+(me?' mine':'')},b))});
+   return h('div',{class:'col'},slot,h('div',{class:'photo '+K[i]+(here===i?' here':'')},h('b','C'+(i+1)),X[i]),lb)})));
+  btns.textContent='';['git switch '+fb,'git switch main','git switch -','git switch --detach '+X[0],'git switch --detach '+X[1],'git log --oneline','git log --oneline --all'].forEach((c,i)=>btns.append(h('button',{class:'cb'+(on===i?' on':''),onclick:()=>run(c,i)},hl(c))));
+  if(last)show(term,last.cmd,last.o);else{term.textContent='';term.append(h('div',{class:'dim',text:'$ _'}))}
+  say.textContent=last?last.s:'The pin 📍 is on the main flag, and main is standing on C3. Press a command and watch the pin move.';
+  wr.textContent='';if(!S.head.b)wr.append(h('div',{class:'warn',text:'⚠️ The pin is not holding a flag. Go back with git switch main before you continue working.'}));if(upd)upd(hist,last,snap())}
+ box.append(h('div',{class:'ttl'},h('span',{class:'tag'},op.demo?'🧪':'🏠💻'),h('b','The photos, the flag, and the pin'),h('button',{class:'rs',onclick:reset},'🔄 Start over')),
+  mkIn('Second branch name',fb,v=>!v?'Write a name':!/^[A-Za-z0-9._-]+$/.test(v)||v[0]==='-'?'English letters, numbers, and - _ . only':v==='main'?'main already exists':'',v=>{fb=v;reset()}),
+  stage,btns,term,say,wr);if(op.demo){upd=Ex(box);term.style.display='none'}reset();return{run:c=>run(c,-1),snap,out:()=>last}}
+/* ===== Lab 5: diff / show / config ===== */
+function Lab5(box,op){op=op||{};
+ const F='notes.txt';let S,msg=op.msg||'update notes',on,last,hist=[],upd;
+ const cnt=(a,b)=>b===1?''+a:a+','+b,s7=x=>x?x.slice(0,7):'0000000';
+ function fd(o,n){const r=[],p=(()=>{let i=0;while(o&&i<o.length&&i<n.length&&o[i]===n[i])i++;return i})(),ol=o||[],ns=n.length-p,os=ol.length-p,cb=Math.min(3,p),st=p-cb,oc=cb+os,nc=cb+ns;
+  r.push('diff --git a/'+F+' b/'+F);if(!o)r.push('new file mode 100644');r.push('index '+s7(o&&blob(o))+'..'+s7(blob(n))+(o?' 100644':''),o?'--- a/'+F:'--- /dev/null','+++ b/'+F);
+  r.push('@@ -'+cnt(oc?st+1:st,oc)+' +'+cnt(nc?st+1:st,nc)+' @@');for(let i=st;i<p;i++)r.push(' '+ol[i]);for(let i=p;i<p+os;i++)r.push('-'+ol[i]);for(let i=p;i<p+ns;i++)r.push('+'+n[i]);return r}
+ const same=(a,b)=>a.join('\n')===b.join('\n');
+ const term=h('div',{class:'term'}),say=h('div',{class:'say'}),btns=h('div',{class:'btns'}),st=h('div',{class:'term',style:'min-height:0'});
+ function reset(){S={wt:['line 1'],ix:['line 1'],hd:['line 1'],cs:[{id:sha1(enc.encode('first')),m:'add notes',o:null,n:['line 1']}]};hist=[];on=-1;last=null;draw()}
+ function run(cmd,i){if(cmd!=='edit')hist.push(cmd);const o=[];let s='';
+  if(cmd==='edit'){S.wt.push('line '+(S.wt.length+1));s='The file was changed in the working tree only. It has not gone to the staging area yet.';last={cmd:'# Edited '+F,o,s}}
+  else if(cmd==='git diff'){if(!same(S.ix,S.wt))o.push(...fd(S.ix,S.wt));s=o.length?'The line with + was added. This is the difference between the working tree and the staging area.':'Empty: there is no difference between the working tree and the staging area.'}
+  else if(cmd==='git add '+F){S.ix=S.wt.slice();s='The change went to the staging area.'}
+  else if(cmd==='git diff --staged'){if(!same(S.hd,S.ix))o.push(...fd(S.hd,S.ix));s=o.length?'This is the difference between the staging area and the last commit, meaning what will go into the next commit.':'Empty: nothing is in the staging area.'}
+  else if(cmd.startsWith('git commit')){if(same(S.ix,S.hd)){o.push('On branch main');if(!same(S.wt,S.ix))o.push('Changes not staged for commit:','  (use "git add <file>..." to update what will be committed)','  (use "git restore <file>..." to discard changes in working directory)','\tmodified:   '+F,'','no changes added to commit (use "git add" and/or "git commit -a")');else o.push('nothing to commit, working tree clean');s='Nothing is in the staging area, so there is no commit.'}
+   else{const id=sha1(enc.encode(msg+S.cs.length));const ins=S.ix.length-S.hd.length;S.cs.push({id,m:msg,o:S.hd.slice(),n:S.ix.slice()});S.hd=S.ix.slice();o.push('[main '+id.slice(0,7)+'] '+msg,' 1 file changed, '+ins+' insertion'+(ins>1?'s':'')+'(+)');s='A new commit was saved.'}}
+  else if(cmd==='git show'){const c=S.cs[S.cs.length-1];o.push('commit '+c.id,'Author: Student <student@example.com>','Date:   Sun Dec 6 10:00:00 2026 +0200','','    '+c.m,'',...fd(c.o,c.n));s='git show displays the last commit and its changes.'}
+  else{s='No output: the setting was saved. It decides which program Git opens when it needs text from you.'}
+  if(cmd!=='edit')last={cmd,o,s};on=i;draw()}
+ const sqs=h('div',{class:'stage'});function snap(){const d1=!same(S.wt,S.ix),d2=!same(S.ix,S.hd);return{lab:'⎇ main',wf:[{k:'w'+S.wt.length+d1,t:F+(d1?' ✏️':''),c:'c0'}],st:d2?[{k:'s'+S.ix.length,t:F+' (M)',c:'c0'}]:[],repo:S.cs.slice().reverse().map(c=>({k:c.id,t:c.id.slice(0,7)+' '+c.m,c:'c2'}))}}
+ function draw(){if(op.demo){sqs.textContent='';sqs.append(h('div',{class:'track'},[['Working tree',S.wt],['Staging',S.ix],['Commit',S.hd]].map((a,i)=>h('div',{class:'sqc'},h('div',{class:'photo c'+i},h('b',''+(i+1)),a[0],a[1].length+' lines')))))}btns.textContent='';[['✏️ Edit '+F,'edit'],['git diff'],['git add '+F],['git diff --staged'],['git commit -m "'+msg+'"'],['git show'],['git config --global core.editor "code --wait"']].forEach((b,i)=>{const c=b[1]||b[0],e=h('button',{class:'cb'+(i?'':' ab')+(on===i?' on':'')},i&&c!=='edit'?hl(b[0]):b[0]);e.addEventListener('click',()=>run(c,i));btns.append(e)});
+  if(last&&last.cmd[0]!=='#')show(term,last.cmd,last.o);else if(last){term.textContent='';term.append(h('div',{class:'dim',text:last.cmd}))}else{term.textContent='';term.append(h('div',{class:'dim',text:'$ _'}))}
+  say.textContent=last?last.s:'Start with ✏️Edit the file, then try git diff.';if(upd)upd(hist,last,snap())}
+ box.append(h('div',{class:'ttl'},h('span',{class:'tag'},op.demo?'🧪':'🏠💻'),h('b','Compare before you save'),h('button',{class:'rs',onclick:reset},'🔄 Start over')),
+  mkIn('Commit message',msg,v=>!v?'Write a message':v.length>40?'Too long (40 characters max)':/["\\]/.test(v)?'No quotation marks':'',v=>{msg=v;draw()}),sqs,btns,term,say);if(op.demo){upd=Ex(box);term.style.display='none'}reset();return{run:c=>run(c,-1),snap,out:()=>last}}
+/* ===== state boxes, demo extras, tracer ===== */
+const STOP=[];
+function Bx(el){let old={};return sn=>{const cur={};el.textContent='';[['Working folder',sn.wf],['Staging area',sn.st],['Repository',sn.repo]].forEach(([t,L],i)=>{const c=h('div',{class:'bxc'},h('small',t+(i===2&&sn.lab?'  '+sn.lab:'')));L.forEach(x=>{cur[x.k]=1;c.append(h('div',{class:'it '+x.c+(old[x.k]?'':' fl')},x.t))});if(!L.length)c.append(h('div',{class:'em',text:'empty'}));el.append(c)});old=cur}}
+function Ex(box){const mk=t=>{const b=h('div',{class:'term'});box.append(h('details',null,h('summary',t),h('div',null,b)));return b},c=mk('Commands'),o=mk('Output'),s=h('div',{class:'cols'}),bx=Bx(s);box.append(h('details',null,h('summary','State'),h('div',null,s)));
+ return(hist,last,sn)=>{c.textContent='';hist.forEach(x=>c.append(h('div',null,h('span',{class:'dim',text:'$ '}),hl(x))));if(!hist.length)c.append(h('div',{class:'dim',text:'(no commands yet)'}));
+  o.textContent='';if(last&&last.cmd[0]!=='#')show(o,last.cmd,last.o);else o.append(h('div',{class:'dim',text:'(no output)'}));bx(sn)}}
+const vFb=v=>!v?'Write a name':!/^[A-Za-z0-9._-]+$/.test(v)||v[0]==='-'?'English letters, numbers, and - _ . only':v==='main'?'main already exists':'';
+const vMsg=v=>!v?'Write a message':v.length>40?'Too long (40 characters max)':/["\\]/.test(v)?'No quotation marks':'';
+const TR4={key:'fb',lbl:'Second branch name',v:vFb,mk:n=>Lab4(h('div'),{fb:n.fb}),steps:n=>[
+ {c:'git log --oneline',s:'3 commits. (HEAD -> main) means the pin is on the main flag.'},
+ {c:'git switch --detach a1b2c3d',s:'The pin dropped onto C1 with no flag: detached HEAD.'},
+ {c:'git log --oneline',s:'We only see C1, because the rest come after the pin.'},
+ {c:'git switch -',s:'The - sign took us back to the previous place: main.'},
+ {c:'git switch '+n.fb,s:'The pin went to the '+n.fb+' flag, which is standing on C2.'},
+ {c:'git log --oneline --all',s:'--all shows the commits of all branches.'},
+ {c:'git switch main',s:'We went back to main.'}]};
+const TR5={key:'msg',lbl:'Commit message',v:vMsg,mk:n=>Lab5(h('div'),{msg:n.msg}),steps:n=>[
+ {c:'edit',s:'We edited the file. The change is in the working folder only.'},
+ {c:'git diff',s:'The difference appeared: + means a new line.'},
+ {c:'git add notes.txt',s:'git add notes.txt ← the change went to the staging area.'},
+ {c:'git diff',s:'Empty: there is no difference between the working folder and the staging area.'},
+ {c:'git diff --staged',s:'Here is the difference: the staging area versus the last commit.'},
+ {c:'git commit -m "'+n.msg+'"',s:'A new commit was saved, and the staging area is empty.'},
+ {c:'git show',s:'git show displays this commit and its changes.'}]};
+function Tracer(box,T){const n={fb:'feature',msg:'update notes'};let lab,st,sn,i=0,tm=null;
+ const cmds=h('div',{class:'cmds'}),say=h('div',{class:'say'}),term=h('div',{class:'term',style:'max-height:230px;overflow:auto'}),cols=h('div',{class:'cols'}),cnt=h('span',{class:'mu',style:'margin-inline-start:auto'}),bx=Bx(cols);
+ const B=(t,f)=>h('button',{class:'cb',onclick:f},t),bb=B('◀ Back',()=>{stop();if(i>0){i--;draw()}}),bs=B('Step ▶',()=>{stop();step()}),ba=B('▶ Auto-play',()=>tm?stop():auto()),br=B('🔄 Reset',()=>{stop();build()});
+ function stop(){if(tm){clearInterval(tm);tm=null}ba.textContent='▶ Auto-play'}STOP.push(stop);
+ function step(){if(i<st.length){i++;draw()}else stop()}
+ function auto(){if(i>=st.length){i=0;draw()}ba.textContent='⏸ Pause';tm=setInterval(()=>{if(i>=st.length)stop();else{i++;draw();if(i>=st.length)stop()}},1700)}
+ function build(){stop();lab=T.mk(n);st=T.steps(n);sn=[{s:lab.snap(),t:[]}];st.forEach(x=>{lab.run(x.c);const l=lab.out();sn.push({s:lab.snap(),t:sn[sn.length-1].t.concat([l])})});i=0;draw()}
+ function draw(){cmds.textContent='';st.forEach((x,k)=>cmds.append(h('div',{class:'cl'+(k===i-1?' cur':k<i-1?' done':'')},h('i',k===i-1?'▶':''),x.c==='edit'?h('span',{class:'dim',text:'# Edit notes.txt'}):hl(x.c))));
+  term.textContent='';sn[i].t.forEach(l=>{if(l.cmd[0]==='#')term.append(h('div',{class:'dim',text:l.cmd}));else show(term,l.cmd,l.o,1)});if(!i)term.append(h('div',{class:'dim',text:'$ _'}));term.scrollTop=1e9;
+  bx(sn[i].s);say.textContent=i?st[i-1].s:'Press Step to begin.';cnt.textContent='Step '+i+' / '+st.length;bb.disabled=!i;bs.disabled=i>=st.length}
+ box.append(mkIn(T.lbl,n[T.key],T.v,v=>{n[T.key]=v;build()}),cmds,say,h('div',{class:'btns',style:'align-items:center'},bb,bs,ba,br,cnt),term,h('small',{class:'mu',text:'Files: Working folder → Staging area → Repository'}),cols);build()}
+/* ===== slides ===== */
+const SL=[];let cur=0;
+function slide(crumb,f){const w=h('div',{class:'wrap'}),el=h('section',{class:'slide'},w);if(crumb)w.append(h('div',{class:'head'},h('span',{class:'crumb',text:crumb}),h('img',{class:'logo',src:LOGO,alt:'Logharitm'})));f(w);SL.push(el);$('#deck').append(el)}
+function go(i){if(i<0||i>=SL.length)return;STOP.forEach(f=>f());SL[cur].classList.remove('on');cur=i;const e=SL[i];e.scrollTop=0;e.querySelectorAll('.st').forEach((x,k)=>x.style.setProperty('--i',Math.min(k,14)));e.classList.add('on');
+ $('#bar i').style.width=((i+1)/SL.length*100)+'%';$('#cnt').textContent=(i+1)+' / '+SL.length;$('#nx').disabled=i===SL.length-1;$('#pv').disabled=i===0}
+const pt=p=>h('div',{class:'pt st'},h('div',{class:'ic',text:p[0]}),h('div',{style:'flex:1;min-width:0'},h('div',p[1]),p[2]&&h('div',{class:'term'},p[2].map(c=>h('div',null,h('span',{class:'dim',text:'$ '}),hl(c))))));
+const TOP=[['Branch, HEAD, and git switch','4. Branch, HEAD, and git switch',[
+ ['📸','Commits are photos one after another on a timeline. Each commit remembers the photo before it.'],
+ ['🚩','A branch is a small flag standing on its latest photo. The first flag is called main.'],
+ ['📍','HEAD is a pin that says "I am standing here right now". The pin sits on a flag.'],
+ ['🚪','git switch moves the pin to another flag. The - sign takes it back to where it was.',['git switch feature','git switch -']],
+ ['🕰️','--detach makes the pin land on an old photo with no flag. This is called a detached HEAD.',['git switch --detach a1b2c3d']],
+ ['📜','git log --oneline shows one line per commit. --all shows all branches.',['git log --oneline --all']]],Lab4,TR4],
+ ['git diff, git show, and git config','5. git diff, git show, and git config',[
+ ['🔴','git diff compares the working tree with the staging area, meaning what you have not added yet.',['git diff']],
+ ['🟢','git diff --staged compares the staging area with the last commit, meaning what will go into the next commit.',['git diff --staged']],
+ ['➕','In the output: a line with + was added, and a line with - was removed.'],
+ ['👁️','git show displays the last commit and the changes in it.',['git show']],
+ ['⚙️','git config sets up Git settings. This one decides which program Git opens when it needs text from you. --wait makes Git wait until you close the file.',['git config --global core.editor "code --wait"']]],Lab5,TR5]];
+const SUM=['A branch is a flag on the last commit, and HEAD is an "I am here" pin.','git switch moves the pin, - brings it back, and --detach drops it on a commit with no flag.','git log --oneline --all shows all the commits of all branches.','git diff compares working ↔ staging, --staged compares staging ↔ commit, and git show displays the last commit.'];
+let STU='';const qh=()=>'quiz2en.html'+(STU?'?name='+encodeURIComponent(STU):'');
+slide(null,w=>{const hi=h('div',{class:'hi st'}),i=h('input',{type:'text',maxlength:'20',placeholder:'Your name',autocomplete:'off',dir:'auto'});
+ i.addEventListener('input',()=>{STU=i.value.trim().slice(0,20);hi.textContent=STU?'Hi, '+STU+' 👋':'';document.querySelectorAll('a.qz').forEach(a=>a.href=qh())});
+ w.append(h('div',{class:'hero'},h('img',{class:'logo st',src:LOGO,alt:'Logharitm'}),h('h1',{class:'st',text:'Git Part 2'}),h('p',{class:'mu st',text:'Branch and HEAD, then comparing changes'}),h('p',{class:'st',text:'We will cover these two topics:'}),
+  h('ul',{class:'topics'},TOP.map((t,k)=>h('li',{class:'st'},h('span',{class:'n',text:k+4}),h('span',t[0])))),
+  h('div',{class:'st'},h('label','Your name (optional): '),i),hi))});
+TOP.forEach((t,k)=>{const tg='Topic '+(k+1)+' of '+TOP.length,card=(w,f)=>{const c=h('div',{class:'card st'});w.append(c);f(c)};
+ slide(tg,w=>{w.append(h('h2',{class:'st',text:t[1]}),...t[2].map(pt));card(w,c=>t[3](c))});
+ slide(tg+' · 🧪',w=>{w.append(h('h2',{class:'st',text:'🧪 Try it yourself with squares'}),h('p',{class:'mu st',text:'Press a button. Nothing happens on its own.'}));card(w,c=>t[3](c,{demo:1}))});
+ slide(tg+' · 👣',w=>{w.append(h('h2',{class:'st',text:'👣 Follow the commands step by step'}),h('p',{class:'mu st',text:'Press Step and watch the files move between the three areas.'}));card(w,c=>Tracer(c,t[4]))})});
+slide('Summary',w=>w.append(h('h2',{class:'st',text:'Summary ✅'}),...SUM.map(x=>h('div',{class:'pt st card'},h('div',{class:'ic',text:'✅'}),h('div',x)))));
+slide('Quiz',w=>w.append(h('div',{class:'hero',style:'padding-top:30px'},h('h2',{class:'st',text:'Ready to test yourself?'}),h('a',{class:'go qz st',href:qh(),text:'Start the quiz 🎮'}))));
+$('#nx').onclick=()=>go(cur+1);$('#pv').onclick=()=>go(cur-1);
+const ty=e=>e.target&&e.target.tagName==='INPUT';
+document.addEventListener('keydown',e=>{if(ty(e)||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1)});
+let sx=0,sy=0,ok=0;document.addEventListener('touchstart',e=>{ok=!ty(e)&&!e.target.closest('.term,.stage');sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{if(!ok)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>1.5*Math.abs(dy))go(cur+(dx>0?-1:1))},{passive:true});
+go(0);
+</script></body></html>

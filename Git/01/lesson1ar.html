@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Git الجزء 1: status و commit و objects | لوغاريتم</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3efe6;--card:#fbf9f4;--tx:#2e3440;--mu:#6b7280;--ac:#3f7f8c;--go:#c99a3f;--code:#2b313c;--ln:rgba(46,52,64,.16);--gr:#4f8a5b;--rd:#b95c5c;--c0:#8db9c2;--c1:#d9bd84;--c2:#9fbf9a;--ink:#262b33}
+@media (prefers-color-scheme:dark){:root{--bg:#1c2128;--card:#252b34;--tx:#dde2ea;--mu:#98a2b3;--ac:#7fb8c4;--go:#d9b36c;--code:#161b22;--ln:rgba(221,226,234,.18);--gr:#8fbf8f;--rd:#e08a8a}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.6 Cairo,system-ui,sans-serif}
+button,input{font:inherit}
+.slide{position:absolute;inset:0;overflow-y:auto;display:none;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 110px max(14px,env(safe-area-inset-left))}
+.slide.on{display:block}
+.wrap{max-width:820px;margin:0 auto}
+.head{display:flex;justify-content:space-between;align-items:center}
+.crumb{font-size:13px;color:var(--mu)}
+.logo{width:40px;height:40px;border-radius:10px}
+h1{font-size:clamp(24px,6vw,36px);margin:.2em 0}h2{font-size:clamp(20px,4.6vw,27px);margin:.2em 0}
+.mu{color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:12px 0}
+.pt{display:flex;gap:10px;margin:8px 0}.pt .ic{font-size:22px;flex:none}
+.hero{text-align:center}.hero .logo{width:min(46vw,170px);height:auto;border-radius:26%;box-shadow:0 8px 30px rgba(0,0,0,.25);animation:float 4s ease-in-out infinite}
+.topics{list-style:none;padding:0;max-width:520px;margin:10px auto;text-align:right}
+.topics li{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:6px 12px;margin:6px 0;display:flex;gap:10px}
+.topics .n{width:26px;height:26px;border-radius:50%;background:var(--go);color:#1c2128;display:grid;place-items:center;font-weight:700;flex:none}
+input[type=text]{background:var(--bg);color:var(--tx);border:1.5px solid var(--ln);border-radius:10px;padding:6px 10px;min-width:0}
+.hi{font-size:20px;color:var(--ac);font-weight:700;min-height:32px}
+#nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--ln);padding:8px 12px max(8px,env(safe-area-inset-bottom));z-index:5}
+#bar{height:4px;background:var(--ln);border-radius:4px;overflow:hidden;margin-bottom:8px}#bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .3s}
+#nav .row{display:flex;justify-content:space-between;align-items:center;max-width:820px;margin:0 auto}
+.nb{background:var(--ac);color:#fff;border:0;border-radius:12px;padding:8px 18px;font-weight:700;min-width:96px;cursor:pointer}.nb:disabled{opacity:.35}.nb.alt{background:none;color:var(--ac);border:1.5px solid var(--ac)}
+.go{display:inline-block;background:var(--go);color:#1c2128;font-weight:700;text-decoration:none;border-radius:14px;padding:12px 28px;font-size:20px;margin:14px 0}
+.slide.on .st{animation:rise .5s both;animation-delay:calc(var(--i,0)*70ms)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes float{50%{transform:translateY(-8px)}}@keyframes hop{50%{transform:translateY(-6px)}}@keyframes pop{from{transform:scale(.7);opacity:.2}to{transform:none;opacity:1}}
+.term{background:var(--code);color:#dde2ea;direction:ltr;text-align:left;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:10px 12px;border-radius:10px;overflow-x:auto;white-space:pre;margin:6px 0;min-height:44px}
+.t-ac{color:#7fb8c4}.t-go{color:#d9b36c}.t-gr{color:#a3c9a0}.t-mu{color:#a9b1bd}.dim{color:#7d8795}.o-g{color:#8fbf8f}.o-r{color:#e08a8a}.o-y{color:#d9b36c}.o-c{color:#7fb8c4}.o-b{font-weight:700}
+.ttl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tag{background:var(--ac);color:#fff;border-radius:99px;padding:0 8px;font-size:13px}
+.rs{background:none;color:var(--ac);border:1.5px solid var(--ac);border-radius:9px;padding:4px 12px;cursor:pointer;margin-inline-start:auto}
+.ins{margin:6px 0}.ins label{display:flex;flex-direction:column;font-size:12px;color:var(--mu);width:170px}.ins input{direction:ltr;text-align:left}.err{color:var(--rd);font-size:12px;min-height:16px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;direction:ltr;margin:8px 0}
+.cb{background:var(--code);color:#dde2ea;border:2px solid transparent;border-radius:9px;padding:6px 10px;font:12.5px ui-monospace,Menlo,monospace;cursor:pointer;text-align:left}.cb.on{border-color:var(--go)}.ab{background:var(--c0);color:var(--ink);font:600 13px Cairo,sans-serif}
+.say{border-right:4px solid var(--go);background:var(--bg);border-radius:8px;padding:6px 12px;margin:8px 0;min-height:48px}
+.warn{border:2px solid var(--rd);border-radius:12px;padding:6px 12px;margin:8px 0;color:var(--rd)}
+.stage{direction:ltr;overflow-x:auto;padding:4px 0}.track{display:flex;width:fit-content;margin:0 auto}
+.col{width:132px;display:flex;flex-direction:column;align-items:center;position:relative}
+.col+.col::before{content:"";position:absolute;top:91px;right:50%;width:100%;border-top:4px dotted var(--mu)}
+.slot{height:50px;display:flex;align-items:flex-end}
+.photo{width:84px;height:84px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink);font:12px/1.3 ui-monospace,Menlo,monospace;z-index:1}.photo b{font:700 22px Cairo,sans-serif}.photo.here{box-shadow:0 0 0 5px var(--go)}
+.c0{background:var(--c0)}.c1{background:var(--c1)}.c2{background:var(--c2)}
+.labels{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:10px;min-height:96px}
+.flag{background:var(--card);border:2px solid var(--gr);color:var(--gr);border-radius:8px;padding:0 10px;font:600 13px ui-monospace,Menlo,monospace}.flag.mine{background:var(--go);border-color:var(--go);color:#1c2128}
+.pin{display:flex;flex-direction:column;align-items:center;font:700 12px ui-monospace,monospace;color:#1c2128;animation:hop 1.5s ease-in-out infinite}.pin i{font-style:normal;font-size:26px;line-height:1}.pin span{background:var(--go);border-radius:6px;padding:0 6px}.land{animation:pop .45s,hop 1.5s .45s infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.cols{display:flex;gap:8px;direction:ltr;align-items:stretch;margin:6px 0}.bxc{flex:1;min-width:0;border:2px dashed var(--mu);border-radius:12px;padding:6px;min-height:100px;display:flex;flex-direction:column;gap:5px;align-items:flex-start}.bxc>small{color:var(--mu);font-size:11px;line-height:1.2}
+.it{border-radius:8px;padding:3px 8px;font:13px/1.25 ui-monospace,Menlo,monospace;color:var(--ink);max-width:100%;overflow-wrap:anywhere}.fl{animation:flash .9s}.em{color:var(--mu);font-size:12px}
+@keyframes flash{0%{box-shadow:0 0 0 0 var(--go);transform:scale(1.15)}100%{box-shadow:0 0 0 12px transparent;transform:none}}
+.cmds{direction:ltr;text-align:left;font:13px ui-monospace,Menlo,monospace;background:var(--code);color:#dde2ea;border-radius:10px;padding:6px 0;margin:6px 0}.cl{padding:2px 12px;display:flex;gap:8px;opacity:.55;border-left:3px solid transparent}.cl.cur{opacity:1;background:rgba(217,179,108,.2);border-left-color:var(--go)}.cl.done{opacity:.85}.cl i{font-style:normal;width:16px;color:var(--go)}
+details{border:1px solid var(--ln);border-radius:10px;margin:6px 0;background:var(--bg)}details>summary{cursor:pointer;padding:6px 12px;list-style:none;font-weight:700;display:flex;gap:8px;align-items:center}details>summary::-webkit-details-marker{display:none}details>summary::before{content:"\25B6";font-size:12px;color:var(--ac);transition:transform .2s}details[open]>summary::before{transform:rotate(90deg)}details>div{padding:0 12px 10px}
+.sqc{width:116px;display:flex;flex-direction:column;align-items:center;gap:4px}.cb:disabled{opacity:.4}
+@media (max-width:560px){.it{font-size:12px;padding:2px 6px}.bxc{padding:4px}.cols{gap:5px}}
+.c3{background:#cf9a9a}.c4{background:#b4a7cf}.c5{background:#c9b79c}.chain{direction:ltr;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.sqs{display:flex;gap:10px;direction:ltr;flex-wrap:wrap;width:fit-content;max-width:100%;margin-right:auto}.sq{width:92px;min-height:92px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;border:3px solid transparent;cursor:pointer;color:var(--ink);text-align:center;font:12px/1.2 ui-monospace,Menlo,monospace}.sq b{font:700 20px Cairo,sans-serif}.sq.s-ut{border-style:dashed;border-color:var(--mu)}.sq.s-un{border-color:#c46f6f}.sq.s-st{border-color:#5f9f6b}.sq.s-cl{border-color:var(--ac)}.sq.s-del{opacity:.55;text-decoration:line-through}.sq.cur{outline:3px solid var(--go);outline-offset:2px}.mk{font-size:11px}
+.sel{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mu);margin:6px 0}.sel button{background:var(--bg);color:var(--tx);border:2px solid var(--ln);border-radius:9px;padding:2px 10px;direction:ltr;font:13px monospace;cursor:pointer}.sel button.on{border-color:var(--go)}
+</style></head><body>
+<div id="deck"></div><div id="nav"><div id="bar"><i></i></div><div class="row"><button class="nb" id="nx">التالي</button><span id="cnt" class="mu"></span><button class="nb alt" id="pv">السابق</button></div></div>
+<script>
+const LOGO="data:image/jpeg;base64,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";
+function h(t,p,...k){const e=document.createElement(t);if(p!=null&&(typeof p!=='object'||p.nodeType||Array.isArray(p))){k.unshift(p);p=null}
+ if(p)for(const a in p){const v=p[a];if(a==='class')e.className=v;else if(a==='text')e.textContent=v;else if(a==='style')e.style.cssText=v;else if(a.slice(0,2)==='on')e.addEventListener(a.slice(2),v);else e.setAttribute(a,v)}
+ k.flat(9).forEach(c=>c!=null&&c!==false&&e.append(c.nodeType?c:document.createTextNode(c)));return e}
+const $=s=>document.querySelector(s),enc=new TextEncoder();
+function sha1(m){const H=[0x67452301,0xEFCDAB89,0x98BADCFE,0x10325476,0xC3D2E1F0],l=m.length,pl=((l+9+63)>>6)<<6,b=new Uint8Array(pl);b.set(m);b[l]=128;
+ const dv=new DataView(b.buffer);dv.setUint32(pl-4,(l*8)>>>0);dv.setUint32(pl-8,Math.floor(l*8/4294967296));const w=[];
+ for(let i=0;i<pl;i+=64){for(let t=0;t<16;t++)w[t]=dv.getUint32(i+t*4);for(let t=16;t<80;t++){const x=w[t-3]^w[t-8]^w[t-14]^w[t-16];w[t]=((x<<1)|(x>>>31))>>>0}
+  let a=H[0],b2=H[1],c=H[2],d=H[3],e=H[4];
+  for(let t=0;t<80;t++){let f,k;if(t<20){f=(b2&c)|(~b2&d);k=0x5A827999}else if(t<40){f=b2^c^d;k=0x6ED9EBA1}else if(t<60){f=(b2&c)|(b2&d)|(c&d);k=0x8F1BBCDC}else{f=b2^c^d;k=0xCA62C1D6}
+   const x=((((a<<5)|(a>>>27))+f+e+k+w[t])>>>0);e=d;d=c;c=((b2<<30)|(b2>>>2))>>>0;b2=a;a=x}
+  H[0]=(H[0]+a)>>>0;H[1]=(H[1]+b2)>>>0;H[2]=(H[2]+c)>>>0;H[3]=(H[3]+d)>>>0;H[4]=(H[4]+e)>>>0}
+ return H.map(x=>x.toString(16).padStart(8,'0')).join('')}
+const blob=l=>{const b=enc.encode(l.map(x=>x+'\n').join(''));return sha1(new Uint8Array([...enc.encode('blob '+b.length+'\0'),...b]))};
+/* highlighter + terminal printing (DOM only) */
+function hl(cmd){const f=document.createDocumentFragment(),p=cmd.match(/"[^"]*"|\S+/g)||[];
+ p.forEach((x,i)=>{let c='mu';if(x[0]==='"')c='gr';else if(p[0]==='git'&&i<2)c='ac';else if(x[0]==='-')c='go';if(i)f.append(' ');f.append(h('span',{class:'t-'+c,text:x}))});return f}
+function show(term,cmd,out,ap){if(!ap)term.textContent='';term.append(h('div',null,h('span',{class:'dim',text:'$ '}),hl(cmd)));
+ out.forEach(l=>{const d=h('div',{text:Array.isArray(l)?null:(l||' ')});if(Array.isArray(l))l.forEach(([t,c])=>d.append(h('span',{class:c?'o-'+c:'',text:t})));
+  else{const c=l[0]==='+'&&l[1]!=='+'?'g':l[0]==='-'&&l[1]!=='-'?'r':l.startsWith('@@')?'c':/^(diff|commit)/.test(l)?'b':'';if(c)d.className='o-'+c}term.append(d)});
+ if(!out.length)term.append(h('div',{class:'dim',text:'(مفيش output)'}))}
+function mkIn(label,val,ok,onOk){const err=h('div',{class:'err'}),i=h('input',{type:'text',dir:'ltr',value:val,maxlength:'30',autocomplete:'off',spellcheck:'false'});
+ i.addEventListener('input',()=>{const v=i.value.trim(),e=ok(v);err.textContent=e;if(!e)onOk(v)});i.addEventListener('blur',()=>{err.textContent=''});return h('div',{class:'ins'},h('label',null,label,i,err))}
+/* ===== state boxes, demo extras, tracer ===== */
+const STOP=[];
+function Bx(el,tt){tt=tt||['Working folder','Staging area','Repository'];let old={};return sn=>{const cur={};el.textContent='';[[tt[0],sn.wf],[tt[1],sn.st],[tt[2],sn.repo]].forEach(([t,L],i)=>{const c=h('div',{class:'bxc'},h('small',t+(i===2&&sn.lab?'  '+sn.lab:'')));L.forEach(x=>{cur[x.k]=1;c.append(h('div',{class:'it '+x.c+(old[x.k]?'':' fl')},x.t))});if(!L.length)c.append(h('div',{class:'em',text:'empty'}));el.append(c)});old=cur}}
+function Ex(box){const mk=t=>{const b=h('div',{class:'term'});box.append(h('details',null,h('summary',t),h('div',null,b)));return b},c=mk('Commands'),o=mk('Output'),s=h('div',{class:'cols'}),bx=Bx(s);box.append(h('details',null,h('summary','State'),h('div',null,s)));
+ return(hist,last,sn)=>{c.textContent='';hist.forEach(x=>c.append(h('div',null,h('span',{class:'dim',text:'$ '}),hl(x))));if(!hist.length)c.append(h('div',{class:'dim',text:'(لسه ما نفذتش أوامر)'}));
+  o.textContent='';if(last&&last.cmd[0]!=='#')show(o,last.cmd,last.o);else o.append(h('div',{class:'dim',text:'(مفيش output)'}));bx(sn)}}
+const vMsg=v=>!v?'اكتب رسالة':v.length>40?'طويلة (40 حرف بالكتير)':/["\\]/.test(v)?'من غير علامات تنصيص':'';
+function Tracer(box,T){const n={f:'notes.txt',msg:'add homework notes'};let lab,st,sn,i=0,tm=null;
+ const cmds=h('div',{class:'cmds'}),say=h('div',{class:'say'}),term=h('div',{class:'term',style:'max-height:230px;overflow:auto'}),cols=h('div',{class:'cols'}),cnt=h('span',{class:'mu',style:'margin-inline-start:auto'}),bx=Bx(cols);
+ const B=(t,f)=>h('button',{class:'cb',onclick:f},t),bb=B('◀ Back',()=>{stop();if(i>0){i--;draw()}}),bs=B('Step ▶',()=>{stop();step()}),ba=B('▶ تشغيل تلقائي',()=>tm?stop():auto()),br=B('🔄 Reset',()=>{stop();build()});
+ function stop(){if(tm){clearInterval(tm);tm=null}ba.textContent='▶ تشغيل تلقائي'}STOP.push(stop);
+ function step(){if(i<st.length){i++;draw()}else stop()}
+ function auto(){if(i>=st.length){i=0;draw()}ba.textContent='⏸ إيقاف مؤقت';tm=setInterval(()=>{if(i>=st.length)stop();else{i++;draw();if(i>=st.length)stop()}},1700)}
+ function build(){stop();lab=T.mk(n);st=T.steps(n);sn=[{s:lab.snap(),t:[]}];st.forEach(x=>{if(typeof x.c==='function')x.c=x.c(lab);lab.run(x.c);const l=lab.out();sn.push({s:lab.snap(),t:sn[sn.length-1].t.concat([l])})});i=0;draw()}
+ function draw(){cmds.textContent='';st.forEach((x,k)=>cmds.append(h('div',{class:'cl'+(k===i-1?' cur':k<i-1?' done':'')},h('i',k===i-1?'▶':''),x.l?h('span',{class:'dim',text:'# '+x.l}):hl(x.c))));
+  term.textContent='';sn[i].t.forEach(l=>{if(l.cmd[0]==='#')term.append(h('div',{class:'dim',text:l.cmd}));else show(term,l.cmd,l.o,1)});if(!i)term.append(h('div',{class:'dim',text:'$ _'}));term.scrollTop=1e9;
+  bx(sn[i].s);say.textContent=i?st[i-1].s:'اضغط Step عشان نبدأ.';cnt.textContent='خطوة '+i+' / '+st.length;bb.disabled=!i;bs.disabled=i>=st.length}
+ box.append(...T.ins.map(([k,l,vf])=>mkIn(l,n[k],v=>vf(v),v=>{n[k]=v;build()})),cmds,say,h('div',{class:'btns',style:'align-items:center'},bb,bs,ba,br,cnt),term,h('small',{class:'mu',text:'Files: Working folder → Staging area → Repository'}),cols);build()}
+/* ===== slides ===== */
+const SL=[];let cur=0;
+function slide(crumb,f){const w=h('div',{class:'wrap'}),el=h('section',{class:'slide'},w);if(crumb)w.append(h('div',{class:'head'},h('span',{class:'crumb',text:crumb}),h('img',{class:'logo',src:LOGO,alt:'لوغاريتم'})));f(w);SL.push(el);$('#deck').append(el)}
+function go(i){if(i<0||i>=SL.length)return;STOP.forEach(f=>f());SL[cur].classList.remove('on');cur=i;const e=SL[i];e.scrollTop=0;e.querySelectorAll('.st').forEach((x,k)=>x.style.setProperty('--i',Math.min(k,14)));e.classList.add('on');
+ $('#bar i').style.width=((i+1)/SL.length*100)+'%';$('#cnt').textContent=(i+1)+' / '+SL.length;$('#nx').disabled=i===SL.length-1;$('#pv').disabled=i===0}
+const pt=p=>h('div',{class:'pt st'},h('div',{class:'ic',text:p[0]}),h('div',{style:'flex:1;min-width:0'},h('div',p[1]),p[2]&&h('div',{class:'term'},p[2].map(c=>h('div',null,h('span',{class:'dim',text:'$ '}),hl(c))))));
+/* ===== fake Git engine (simulation only) ===== */
+const cat=(...a)=>{const r=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let o=0;a.forEach(x=>{r.set(x,o);o+=x.length});return r};
+const hb=x=>Uint8Array.from({length:20},(_,i)=>parseInt(x.substr(i*2,2),16));
+const oid=(t,b)=>sha1(cat(enc.encode(t+' '+b.length+'\0'),b)),lb=l=>enc.encode(l.map(x=>x+'\n').join('')),sh=x=>x.slice(0,7);
+const DY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],T0=Date.UTC(2026,11,6,8,0,0)/1000,AU='Student <student@example.com>';
+function fdate(t){const d=new Date((t+7200)*1000),p=x=>String(x).padStart(2,'0');return DY[d.getUTCDay()]+' '+MO[d.getUTCMonth()]+' '+d.getUTCDate()+' '+p(d.getUTCHours())+':'+p(d.getUTCMinutes())+':'+p(d.getUTCSeconds())+' '+d.getUTCFullYear()+' +0200'}
+const nr=()=>({wt:{},ix:{},ob:{},cs:[]});
+const pb=(R,l)=>{const x=oid('blob',lb(l));R.ob[x]={t:'b',l:l.slice()};return x};
+const ptr=(R,e)=>{const ns=Object.keys(e).sort(),x=oid('tree',cat(...ns.map(n=>cat(enc.encode('100644 '+n+'\0'),hb(e[n])))));R.ob[x]={t:'t',e:{...e}};return x};
+const pcm=(R,tr,par,m)=>{const t=T0+(R.cs.length+1)*300,b='tree '+tr+'\n'+(par?'parent '+par+'\n':'')+'author '+AU+' '+t+' +0200\ncommitter '+AU+' '+t+' +0200\n\n'+m+'\n',x=oid('commit',enc.encode(b));R.ob[x]={t:'c',b};R.cs.push({id:x,m,tr,t});return x};
+const hd=R=>R.cs.length?R.cs[R.cs.length-1].id:null,ht=R=>R.cs.length?R.ob[R.cs[R.cs.length-1].tr].e:{};
+const uq=(R,x)=>{for(let k=4;k<40;k++)if(Object.keys(R.ob).filter(y=>y.startsWith(x.slice(0,k))).length===1)return x.slice(0,k);return x};
+function chg(R){const H=ht(R),st=[],un=[],ut=[];[...new Set([...Object.keys(R.ix),...Object.keys(H)])].sort().forEach(n=>{const i=R.ix[n],q=H[n];if(i&&!q)st.push([n,'A']);else if(!i&&q)st.push([n,'D']);else if(i!==q)st.push([n,'M'])});
+ Object.keys(R.ix).sort().forEach(n=>{const w=R.wt[n];if(!w)un.push([n,'D']);else if(oid('blob',lb(w))!==R.ix[n])un.push([n,'M'])});Object.keys(R.wt).sort().forEach(n=>{if(!(n in R.ix))ut.push(n)});return{st,un,ut}}
+const LB={A:'new file:   ',M:'modified:   ',D:'deleted:    '};
+function sL(R){const{st,un,ut}=chg(R),o=['On branch main'],nc=!hd(R);if(nc)o.push('','No commits yet');
+ if(st.length){o.push('','Changes to be committed:',nc?'  (use "git rm --cached <file>..." to unstage)':'  (use "git restore --staged <file>..." to unstage)');st.forEach(([n,c])=>o.push([['\t'+LB[c]+n,'g']]))}
+ if(un.length){o.push('','Changes not staged for commit:',un.some(x=>x[1]==='D')?'  (use "git add/rm <file>..." to update what will be committed)':'  (use "git add <file>..." to update what will be committed)','  (use "git restore <file>..." to discard changes in working directory)');un.forEach(([n,c])=>o.push([['\t'+LB[c]+n,'r']]))}
+ if(ut.length){o.push('','Untracked files:','  (use "git add <file>..." to include in what will be committed)');ut.forEach(n=>o.push([['\t'+n,'r']]))}
+ if(!st.length&&!un.length&&!ut.length){if(nc)o.push('');o.push(nc?'nothing to commit (create/copy files and use "git add" to track)':'nothing to commit, working tree clean')}
+ else{o.push('');if(!st.length)o.push(un.length?'no changes added to commit (use "git add" and/or "git commit -a")':'nothing added to commit but untracked files present (use "git add" to track)')}
+ if(!nc&&o[1]==='')o.splice(1,1);return o}
+function sS(R){const{st,un,ut}=chg(R),m={};st.forEach(([n,c])=>(m[n]=m[n]||{x:' ',y:' '}).x=c);un.forEach(([n,c])=>(m[n]=m[n]||{x:' ',y:' '}).y=c);
+ const o=Object.keys(m).sort().map(n=>[[m[n].x,m[n].x===' '?'':'g'],[m[n].y,m[n].y===' '?'':'r'],[' '+n,'']]);ut.forEach(n=>o.push([['??','r'],[' '+n,'']]));return o}
+function cst(a,b){let p=0;while(p<a.length&&p<b.length&&a[p]===b[p])p++;let s=0;while(s<a.length-p&&s<b.length-p&&a[a.length-1-s]===b[b.length-1-s])s++;return[b.length-p-s,a.length-p-s]}
+function runC(R,cmd){const t=(cmd.match(/"[^"]*"|\S+/g)||[]).map(x=>x[0]==='"'?x.slice(1,-1):x);
+ if(t[0]==='ls')return[[...new Set(Object.keys(R.ob).map(x=>x.slice(0,2)))].sort().concat(['info','pack']).join('  ')];
+ if(t[0]!=='git')return[t[0]+': command not found'];const c=t[1],a=t.slice(2);
+ if(c==='status')return a[0]==='-s'?sS(R):sL(R);
+ if(c==='add'){if(!a.length)return['Nothing specified, nothing added.',"hint: Maybe you wanted to say 'git add .'?"];const ns=a[0]==='.'?[...new Set([...Object.keys(R.wt),...Object.keys(R.ix)])]:[a[0]];
+  if(a[0]!=='.'&&!(a[0] in R.wt)&&!(a[0] in R.ix))return["fatal: pathspec '"+a[0]+"' did not match any files"];ns.forEach(n=>{if(R.wt[n])R.ix[n]=pb(R,R.wt[n]);else delete R.ix[n]});return[]}
+ if(c==='commit'){const mi=a.indexOf('-m');if(mi<0||!a[mi+1])return['Aborting commit due to empty commit message.'];const{st}=chg(R);if(!st.length)return sL(R);
+  const par=hd(R),H=ht(R),id=pcm(R,ptr(R,R.ix),par,a[mi+1]);let ins=0,del=0;st.forEach(([n])=>{const[i,d]=cst(H[n]?R.ob[H[n]].l:[],R.ix[n]?R.ob[R.ix[n]].l:[]);ins+=i;del+=d});
+  let s=' '+st.length+' file'+(st.length>1?'s':'')+' changed';if(ins)s+=', '+ins+' insertion'+(ins>1?'s':'')+'(+)';if(del)s+=', '+del+' deletion'+(del>1?'s':'')+'(-)';
+  const o=['[main '+(par?'':'(root-commit) ')+sh(id)+'] '+a[mi+1],s];st.forEach(([n,k])=>{if(k==='A')o.push(' create mode 100644 '+n);if(k==='D')o.push(' delete mode 100644 '+n)});return o}
+ if(c==='log'){if(!R.cs.length)return["fatal: your current branch 'main' does not have any commits yet"];const o=[];R.cs.slice().reverse().forEach((x,i)=>{if(i)o.push('');o.push([['commit '+x.id,'y'],...(i?[]:[[' (','y'],['HEAD -> ','c'],['main','g'],[')','y']])]);o.push('Author: '+AU,'Date:   '+fdate(x.t),'','    '+x.m)});return o}
+ if(c==='cat-file'){const k=Object.keys(R.ob).filter(x=>a[1]&&/^[0-9a-f]{4,40}$/.test(a[1])&&x.startsWith(a[1]));if(a[0]!=='-p'||k.length!==1)return['fatal: Not a valid object name '+(a[1]||'')];const x=R.ob[k[0]];
+  return x.t==='b'?x.l.slice():x.t==='t'?Object.keys(x.e).sort().map(n=>'100644 blob '+x.e[n]+'\t'+n):x.b.replace(/\n$/,'').split('\n')}
+ return["git: '"+c+"' is not a git command. See 'git --help'."]}
+function exl(cmd,o){const t=cmd.split(' '),c=t[1],f=o[0]&&(typeof o[0]==='string'?o[0]:o[0].map(x=>x[0]).join(''))||'';
+ if(t[0]==='ls')return 'دي فولدرات الـ objects. اسم كل فولدر هو أول حرفين من الـ hash.';if(/^(fatal|error)/.test(f))return '⚠️ الأمر ماتنفذش — اقرا رسالة الخطأ.';
+ return({status:t[2]==='-s'?'نفس الحالة بشكل مختصر: العمود الأول للـ staging والتاني للـ working folder.':'git status بيقارن المناطق التلاتة ويقولك فين الاختلاف.',add:t[2]==='.'?'كل التغييرات راحت للـ staging area.':'الملف راح للـ staging area.',commit:f[0]==='['?'الـ staging اتصوّر واتحفظ كـ commit جديد.':'مفيش حاجة في الـ staging، فمفيش commit.',log:'بيعرض الـ commits من الأحدث للأقدم.','cat-file':'بيطبع محتوى الـ object اللي الـ hash بتاعه كتبناه.'})[c]||''}
+/* ===== Lab (topics 1-3): home/tech card, demo squares, headless for tracer ===== */
+const DEF=()=>({f:['notes.txt','math.txt','plan.txt'],msg:'add homework notes'});
+const vF=(v,nm)=>!v?'اكتب اسم':/[\/\s]/.test(v)?'اسم الملف من غير مسافات أو /':v.length>20?'الاسم طويل (20 حرف بالكتير)':nm&&nm.f.slice(1).includes(v)?'الاسم ده مستخدم':'';
+function Lab(box,op){op=op||{};const nm=op.names||DEF(),T=op.t,K=op.scen||({1:'status',2:'commit',3:'objects'})[T];let R,sel=0,so=2,on=-1,last=null,hist=[],upd;
+ const COL=f=>'c'+(nm.f.indexOf(f)<0?5:nm.f.indexOf(f)),U=x=>uq(R,x);
+ const act=(a,f)=>{if(a==='create'){if(!R.wt[f])R.wt[f]=['line 1']}else if(a==='edit'){if(!R.wt[f])return 0;R.wt[f].push('line '+(R.wt[f].length+1))}else if(a==='delete'){if(!R.wt[f])return 0;delete R.wt[f]}return 1};
+ function build(){R=nr();const[a,b,c]=nm.f,r=x=>runC(R,x);if(K==='status'){act('create',a);act('create',b);r('git add .');r('git commit -m "first"');act('create',c)}else if(K==='commit')[a,b,c].forEach(f=>act('create',f));else if(K==='objects'){act('create',a);act('create',b);r('git add .');r('git commit -m "first"')}hist=[];on=-1;last=null;sel=0}
+ const L={create:'عملنا ملف ',edit:'عدّلنا ',delete:'مسحنا '};
+ function run(cmd,i){if(L[cmd]){act(cmd,nm.f[sel]);last={cmd:'# '+L[cmd]+nm.f[sel],o:[],s:cmd==='edit'?'الملف اتعدل في الـ working folder بس. لسه ما راحش للـ staging.':cmd==='delete'?'الملف اتمسح من الـ working folder.':'ملف جديد ظهر في الـ working folder.'}}
+  else{hist.push(cmd);const o=runC(R,cmd);last={cmd,o,s:exl(cmd,o)}}on=i;draw()}
+ function snap(){const{st,un,ut}=chg(R),H=ht(R),f=x=>(R.wt[x]||[]).length;return{lab:'⎇ main',wf:un.map(([x,c])=>({k:'w'+x+c+f(x),t:x+(c==='D'?' 🗑':' ✏️'),c:COL(x)})).concat(ut.map(x=>({k:'w'+x+'u'+f(x),t:x+' 🆕',c:COL(x)}))),
+  st:st.map(([x,c])=>({k:'s'+x+c+R.ix[x],t:x+' ('+c+')',c:COL(x)})),repo:Object.keys(H).sort().map(x=>({k:'r'+x+H[x],t:x+' · '+sh(H[x]),c:COL(x)})).concat(R.cs.slice().reverse().map(x=>({k:x.id,t:sh(x.id)+' '+x.m,c:'c4'})))}}
+ const fst=n=>{const{st,un,ut}=chg(R);if(!R.wt[n])return(R.ix[n]||ht(R)[n])?'D ':'  ';if(ut.includes(n))return'??';return((st.find(a=>a[0]===n)||[])[1]||' ')+((un.find(a=>a[0]===n)||[])[1]||' ')};
+ const view=h('div'),hv=h('div',{class:'cols'}),hbx=Bx(hv,['🖥️ المكتب = working folder','🧺 الصينية = staging area','📒 الألبوم = repository']),btns=h('div',{class:'btns'}),term=h('div',{class:'term'}),say=h('div',{class:'say'}),selR=h('div',{class:'sel'});
+ function draw(){view.textContent='';const hc=hd(R),H=ht(R);
+  if(op.demo&&T<3)view.append(h('div',{class:'sqs'},nm.f.map((n,i)=>{const c=fst(n),cl=!R.wt[n]?'s-del':c==='??'?'s-ut':c[1]!==' '?'s-un':c[0]!==' '?'s-st':'s-cl';return h('div',{class:'sq c'+i+' '+cl+(sel===i?' cur':''),onclick:()=>{sel=i;draw()}},h('b',''+(i+1)),n,h('span',{class:'mk'},c==='  '?'✓ clean':'«'+c.replace(/ /g,'·')+'»'))})));
+  else if(op.demo)view.append(h('div',{class:'sqs'},hc?[['blob','📄',H[nm.f[0]]],['tree','🗂️',R.cs[R.cs.length-1].tr],['commit','📌',hc]].map(([t,e,x],i)=>h('div',{class:'sq '+['c0','c1','c4'][i]+(so===i?' cur':''),onclick:()=>{so=i;draw()}},h('b',''+(i+1)),e+' '+t,h('span',{class:'mk'},sh(x)))):h('p',{class:'mu',text:'لسه مفيش commit.'})));
+  else if(T<3){view.append(hv);hbx(snap())}
+  else{const ch=(t,c)=>h('div',{class:'it '+c},t),ar=h('div',{class:'mu',text:'⬇ بيشاور على'});view.append(hc?h('div',{class:'chain'},ch('📌 commit '+sh(hc)+' — "'+R.cs[R.cs.length-1].m+'"','c1'),ar,ch('🗂️ tree '+sh(R.cs[R.cs.length-1].tr),'c0'),h('div',{class:'mu',text:'⬇ بيشاور على'}),h('div',{style:'display:flex;gap:6px;flex-wrap:wrap'},Object.keys(H).sort().map(n=>ch('📄 '+n+' → blob '+sh(H[n]),COL(n))))):h('p',{class:'mu',text:'لسه مفيش commit.'}))}
+  selR.textContent='';if(T<3&&!op.demo){selR.append(h('span','اختار الملف:'),...nm.f.map((n,i)=>h('button',{class:i===sel?'on':'',onclick:()=>{sel=i;on=-1;draw()}},n)))}selR.style.display=T<3&&!op.demo?'':'none';
+  const f=nm.f[T<3?sel:0],m='git commit -m "'+nm.msg+'"',cf=hc?[['git cat-file -p '+U(hc)],['git cat-file -p '+U(R.cs[R.cs.length-1].tr)],['git cat-file -p '+U(H[nm.f[0]])]]:[];
+  const B=T===1?[['✏️ عدّل '+f,'edit'],['🗑 امسح '+f,'delete'],['git status'],['git status -s'],['git add '+f],['git add .']]:T===2?[['✏️ عدّل '+f,'edit'],['git add '+f],['git add .'],[m],['git log']]:[['✏️ عدّل '+f,'edit'],['git add '+f],[m],['git log'],['ls .git/objects/'],...(op.demo?cf.slice(so,so+1):cf)];
+  btns.textContent='';B.forEach((b,i)=>{const c=b[1]||b[0],e=h('button',{class:'cb'+(b[1]?' ab':'')+(on===i?' on':'')},b[1]?b[0]:hl(b[0]));e.addEventListener('click',()=>run(c,i));btns.append(e)});
+  if(last&&last.cmd[0]!=='#')show(term,last.cmd,last.o);else{term.textContent='';term.append(h('div',{class:'dim',text:last?last.cmd:'$ _'}))}
+  say.textContent=last?last.s:'اضغط على زر. مفيش حاجة بتحصل لوحدها.';if(upd)upd(hist,last,snap())}
+ const ins=[mkIn('اسم الملف',nm.f[0],v=>vF(v,nm),v=>{nm.f[0]=v;build();draw()})];if(T>1)ins.push(mkIn('رسالة الـ commit',nm.msg,vMsg,v=>{nm.msg=v;draw()}));
+ box.append(h('div',{class:'ttl'},h('span',{class:'tag'},op.demo?'🧪':'🏠💻'),h('b',op.demo?'جرّب بنفسك':'المكتب والصينية والألبوم'),h('button',{class:'rs',onclick:()=>{Object.assign(nm,DEF());ins.forEach((d,k)=>d.querySelector('input').value=k?nm.msg:nm.f[0]);build();draw()}},'🔄 من الأول')),...ins,selR,view,btns,term,say);
+ if(op.demo){upd=Ex(box);term.style.display='none'}build();draw();
+ return{run:c=>run(c,-1),snap,out:()=>last,h:k=>U(k==='c'?hd(R):k==='t'?R.cs[R.cs.length-1].tr:ht(R)[nm.f[0]])}}
+const TRM=(t,sc)=>n=>Lab(h('div'),{t,scen:sc,names:{f:[n.f,'math.txt','plan.txt'],msg:n.msg}});
+const FI=['f','اسم الملف',vF],MI=['msg','رسالة الـ commit',vMsg];
+const TR1={ins:[FI],mk:TRM(1,'empty'),steps:n=>[
+ {c:'create',l:'عملنا ملف '+n.f,s:'ملف جديد ظهر في الـ working folder.'},
+ {c:'git status',s:'الملف أحمر تحت Untracked: Git لسه مش عارفه.'},
+ {c:'git add '+n.f,s:'git add '+n.f+' ← الملف راح للـ staging area.'},
+ {c:'git status -s',s:'A في العمود الأول (أخضر): ملف جديد في الـ staging.'},
+ {c:'edit',l:'عدّلنا '+n.f+' تاني',s:'الملف اتعدل بعد الـ add، فالـ working folder بقى مختلف عن الـ staging.'},
+ {c:'git status -s',s:'AM: الـ A أخضر (staging) والـ M أحمر (working folder).'}]};
+const TR2={ins:[FI,MI],mk:TRM(2,'empty'),steps:n=>[
+ {c:'create',l:'عملنا ملف '+n.f,s:'ملف جديد في الـ working folder.'},
+ {c:'git status -s',s:'?? يعني Git لسه ما يعرفوش.'},
+ {c:'git add '+n.f,s:'git add '+n.f+' ← الملف راح للـ staging area.'},
+ {c:'git commit -m "'+n.msg+'"',s:'أول commit اتعمل. لاحظ (root-commit): ده أول واحد.'},
+ {c:'edit',l:'عدّلنا '+n.f,s:'تعديل جديد في الـ working folder.'},
+ {c:'git add .',s:'git add . ← كل التغييرات راحت للـ staging area.'},
+ {c:'git commit -m "update '+n.f+'"',s:'commit تاني. الأول فضل محفوظ زي ما هو.'},
+ {c:'git log',s:'الـ commit الأحدث فوق، والأقدم تحت.'}]};
+const TR3={ins:[FI,MI],mk:TRM(3,'empty'),steps:n=>[
+ {c:'create',l:'عملنا ملف '+n.f,s:'ملف جديد في الـ working folder.'},
+ {c:'git add '+n.f,s:'git add عمل blob جديد (محتوى الملف) جوه .git/objects/.'},
+ {c:'ls .git/objects/',s:'فولدر واحد: ده الـ blob. اسمه أول حرفين من الـ hash.'},
+ {c:'git commit -m "'+n.msg+'"',s:'الـ commit عمل tree و commit كمان.'},
+ {c:'ls .git/objects/',s:'دلوقتي 3 فولدرات: blob و tree و commit.'},
+ {c:'git log',s:'من هنا بناخد الـ hash بتاع الـ commit.'},
+ {c:l=>'git cat-file -p '+l.h('c'),s:'الـ commit بيشاور على tree. (ومفيش parent لأنه الأول.)'},
+ {c:l=>'git cat-file -p '+l.h('t'),s:'الـ tree بيشاور على الملف وعلى الـ blob بتاعه.'},
+ {c:l=>'git cat-file -p '+l.h('b'),s:'الـ blob هو محتوى الملف نفسه.'}]};
+const TOP=[['git status و git status -s','1. git status والمناطق التلاتة',[
+ ['🗺️','Git عنده 3 مناطق: الـ working folder (الفولدر)، وبعدين الـ staging area، وبعدين الـ repository (الـ commits).'],
+ ['🔎','git status بيقارن المناطق دي ببعض ويقولك فين الفرق.',['git status']],
+ ['🔴','أحمر: الـ working folder مختلف عن الـ staging. يعني تغييرات لسه ما جهزتهاش.'],
+ ['🟢','أخضر: الـ staging مختلف عن الـ repository. يعني تغييرات جاهزة للـ commit الجاي.'],
+ ['➡️','git add بينقل الملف للـ staging. (هنشرحه في الموضوع الجاي.)'],
+ ['⚡','git status -s نفس الحالة بس مختصرة. العمود الأول للـ staging، والتاني للـ working folder.',['git status -s']],
+ ['🔤','الرموز: ?? يعني Git لسه ما يعرفوش. A ملف جديد في الـ staging. M ملف اتعدل. D ملف اتمسح.']],(c,o)=>Lab(c,{...o,t:1}),TR1],
+ ['git add و git commit و git log','2. git add و git commit و git log',[
+ ['🧺','git add بينقل ملف للـ staging.',['git add notes.txt']],
+ ['📦','git add . بينقل كل الملفات المتغيرة مرة واحدة.',['git add .']],
+ ['📸','git commit -m بياخد صورة من الـ staging ويحفظها. الرسالة بتوصف التغيير.',['git commit -m "first"']],
+ ['📜','git log بيعرض الـ commits من الأحدث للأقدم. كل commit له hash، وكاتب، وتاريخ، ورسالة.',['git log']],
+ ['🔑','الـ hash هو بصمة الـ commit. مفيش commitين ليهم نفس الـ hash.']],(c,o)=>Lab(c,{...o,t:2}),TR2],
+ ['أنواع الـ objects: blob و tree و commit','3. الـ objects: blob و tree و commit',[
+ ['🗄️','Git بيخزن كل حاجة جوه فولدر .git/objects/. تقدر تشوف الفولدرات كده:',['ls .git/objects/']],
+ ['📄','blob = محتوى ملف.'],['🗂️','tree = بيشاور على الملفات الحالية والـ blobs بتاعتها.'],['📌','commit = بيشاور على الـ tree الحالي.'],
+ ['🔍','هات الـ hash من git log، وبعدين اقرا الـ object بأول 4 حروف منه. كل أمر في سطر:',['git log','git cat-file -p 1a2b','git cat-file -p 3c4d','git cat-file -p 5e6f']],
+ ['⛓️','لو بصيت على commit تاني هتلاقي فيه سطر parent. ده بيشاور على الـ commit اللي قبله.']],(c,o)=>Lab(c,{...o,t:3}),TR3]];
+const SUM=['git status بيقارن المناطق التلاتة. أحمر = working folder ≠ staging، وأخضر = staging ≠ repository.','git add بيجهز، و git commit -m بيحفظ صورة، و git log بيعرض التاريخ.','الـ objects تلاتة: blob للمحتوى، و tree للملفات، و commit بيشاور على الـ tree.'];
+let STU='';const qh=()=>'quiz1ar.html'+(STU?'?name='+encodeURIComponent(STU):'');
+slide(null,w=>{const hi=h('div',{class:'hi st'}),i=h('input',{type:'text',maxlength:'20',placeholder:'اسمك',autocomplete:'off',dir:'auto'});
+ i.addEventListener('input',()=>{STU=i.value.trim().slice(0,20);hi.textContent=STU?'أهلاً يا '+STU+' 👋':'';document.querySelectorAll('a.qz').forEach(a=>a.href=qh())});
+ w.append(h('div',{class:'hero'},h('img',{class:'logo st',src:LOGO,alt:'لوغاريتم'}),h('h1',{class:'st',text:'Git الجزء 1'}),h('p',{class:'mu st',text:'المناطق التلاتة، الـ commits، والـ objects'}),h('p',{class:'st',text:'هنشرح التلات مواضيع دول:'}),
+  h('ul',{class:'topics'},TOP.map((t,k)=>h('li',{class:'st'},h('span',{class:'n',text:k+1}),h('span',t[0])))),
+  h('div',{class:'st'},h('label','اسمك (اختياري): '),i),hi))});
+TOP.forEach((t,k)=>{const tg='الموضوع '+(k+1)+' من '+TOP.length,card=(w,f)=>{const c=h('div',{class:'card st'});w.append(c);f(c)};
+ slide(tg,w=>{w.append(h('h2',{class:'st',text:t[1]}),...t[2].map(pt));card(w,c=>t[3](c))});
+ slide(tg+' · 🧪',w=>{w.append(h('h2',{class:'st',text:'🧪 جرّب بنفسك بمربعات'}),h('p',{class:'mu st',text:'اضغط على زر. مفيش حاجة بتحصل لوحدها.'}));card(w,c=>t[3](c,{demo:1}))});
+ slide(tg+' · 👣',w=>{w.append(h('h2',{class:'st',text:'👣 تتبّع الأوامر خطوة خطوة'}),h('p',{class:'mu st',text:'اضغط Step وشوف الملفات بتتنقل بين المناطق التلاتة.'}));card(w,c=>Tracer(c,t[4]))})});
+slide('الخلاصة',w=>w.append(h('h2',{class:'st',text:'الخلاصة ✅'}),...SUM.map(x=>h('div',{class:'pt st card'},h('div',{class:'ic',text:'✅'}),h('div',x)))));
+slide('الكويز',w=>w.append(h('div',{class:'hero',style:'padding-top:30px'},h('h2',{class:'st',text:'جاهز تختبر نفسك؟'}),h('a',{class:'go qz st',href:qh(),text:'ابدأ الكويز 🎮'}))));
+$('#nx').onclick=()=>go(cur+1);$('#pv').onclick=()=>go(cur-1);
+const ty=e=>e.target&&e.target.tagName==='INPUT';
+document.addEventListener('keydown',e=>{if(ty(e)||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1)});
+let sx=0,sy=0,ok=0;document.addEventListener('touchstart',e=>{ok=!ty(e)&&!e.target.closest('.term,.stage');sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{if(!ok)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>1.5*Math.abs(dy))go(cur+(dx>0?1:-1))},{passive:true});
+go(0);
+</script></body></html>

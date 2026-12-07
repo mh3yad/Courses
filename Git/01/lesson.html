@@ -153,6 +153,12 @@ details>div{padding:0 12px 10px}
 .two .win,.two .repo{flex:1 1 240px}
 
 @media (max-width:560px){.ar{width:30px}.ib{min-width:70px;padding:6px 8px}.ill{gap:4px}}
+
+.col:nth-child(3){flex:1.8}
+.cmrow{display:flex;flex-wrap:wrap;gap:3px;align-items:center;font-family:monospace;font-size:11px;line-height:1.3;color:var(--mu);width:100%;padding:2px 0}
+.cmrow .cmt{flex:1 1 100%;color:var(--tx)}
+
+.cols .cmrow{border-bottom:1px dotted var(--ln);padding-bottom:4px}
 </style></head><body>
 <div id="deck"></div><div id="nav"><div id="bar"><i></i></div><div class="row"><button class="nb" id="nx">التالي</button><span id="cnt"></span><button class="nb alt" id="pv">السابق</button></div></div>
 <script>
@@ -554,12 +560,24 @@ function explain(cmd,out){
   if(c==='config')return 'مفيش output معناها الإعداد اتحفظ.';
   return ''}
 
+
+/* ===== 3 boxes: working tree / staging / branch (branch = hash + message + files only) ===== */
+function filesOfCommit(S,c){const p=S.commits[c].parent,A=treeOf(S,p),B=treeOf(S,c);
+  return [...new Set([...Object.keys(A),...Object.keys(B)])].sort().filter(n=>A[n]!==B[n])}
+function boxesInto(el,S){
+  const ch=changes(S),col=(t,items)=>{const c=h('div',{class:'col'},h('small',t));items.forEach(x=>c.append(x));if(!items.length)c.append(h('div',{class:'em',text:'فاضي'}));return c};
+  const w=ch.un.map(([f,c])=>h('div',{class:'it '+COLORS(f)},f+(c==='D'?' 🗑':' ✏️'))).concat(ch.ut.map(f=>h('div',{class:'it '+COLORS(f)},f+' 🆕')));
+  const s=ch.st.map(([f,c])=>h('div',{class:'it '+COLORS(f)},f+' ('+c+')'));
+  const r=commitsAsc(S).reverse().map(c=>h('div',{class:'cmrow'},h('span',{class:'cmt',text:short(c)+' '+S.commits[c].msg.split('\n')[0]}),
+    filesOfCommit(S,c).map(f=>h('span',{class:'it '+COLORS(f),style:'font-size:11px;padding:0 5px'},f))));
+  el.textContent='';el.append(col('🖥️ Working tree',w),col('🧺 Staging area',s),col('📒 Branch',r))}
+
 /* ===== the Lab component (🏠 home / 💻 tech / 🧪 squares) ===== */
 function Lab(T,mode,box){
   const n=NAMES0();let S,last=null,hist=[],active=-1,sel=T.def||0;
   const view=h('div',{class:'view'}),btns=h('div',{class:'btns'}),res=h('div',{class:'res'}),selRow=h('div',{class:'sel'});
   const ctx=()=>({n,sel,S,mode,last,setSel:i=>{sel=i;active=-1;draw()}});
-  const inputs=h('div',{class:'ins'});
+  const inputs=h('div',{class:'ins'}),boxes=(mode==='tech'||mode==='sq')?h('div',{class:'cols'}):null,bw=boxes&&h('div',{style:'margin-top:8px'},h('small',{class:'mu',text:'📍 الحالة دلوقتي'}),boxes);
   const onIn=k=>{if(k==='msg')draw();else reset()};
   T.inputs.forEach(k=>inputs.append(mkInput(k,n,onIn)));
   function lst(){return mode==='sq'?T.sq(ctx()):(T.sel?T.sel(ctx()):null)}
@@ -577,30 +595,24 @@ function Lab(T,mode,box){
     if(last){const tm=h('div',{class:'term'});tm.append(cmdLine(last.cmd||last.label,last.cmd?'$ ':'# '));
       if(last.out.length)outLines(tm,last.out);else if(last.cmd)tm.append(h('div',{class:'ln dim',text:'(مفيش output)'}));
       res.append(tm,h('div',{class:'note',text:last.note}))}
+    if(boxes)boxesInto(boxes,S);
     if(mode==='sq')side()}
   function click(b){
     if(b.cmd){const out=run(S,b.cmd);hist.push(b.cmd);last={cmd:b.cmd,out,note:explain(b.cmd,out)}}
     else{const ok=act(S,b.act,b.f);last={label:b.label,out:[],note:ok?(b.act==='edit'?'الملف اتعدل في الـ working folder بس. لسه ما راحش للـ staging.':'الملف اتمسح من الـ working folder.'):'الملف مش موجود.'}}
     draw()}
   let det;
-  function side(){if(!det)return;const[cm,ot,sts]=det;cm.textContent='';ot.textContent='';sts.textContent='';
+  function side(){if(!det)return;const[cm,ot]=det;cm.textContent='';ot.textContent='';
     hist.forEach(c=>cm.append(cmdLine(c)));if(!hist.length)cm.append(h('div',{class:'ln dim',text:'(لسه ما نفذتش أوامر)'}));
     if(last)outLines(ot,last.out);if(!last||!last.out.length)ot.append(h('div',{class:'ln dim',text:'(مفيش output)'}));
-    const ch=changes(S),tp=headC(S)?treeOf(S,headC(S)):{};
-    const li=t=>h('li',null,t);
-    sts.append(li('🖥️ الـ working folder: '+(Object.keys(S.files).sort().join('، ')||'فاضي')),
-      li('🧺 الـ staging: '+(ch.st.map(a=>a[0]+' ('+a[1]+')').join('، ')||'مفيش تغييرات متجهزة')),
-      li('✏️ تغييرات لسه ما اتضافتش: '+(ch.un.map(a=>a[0]).concat(ch.ut).join('، ')||'مفيش')),
-      li('📒 الـ commits: '+(commitsAsc(S).map(c=>short(c)).join(' ← ')||'مفيش'+' (لسه)')),
-      li('📍 HEAD: '+(S.head.b?'على branch '+S.head.b:'detached على '+short(S.head.d))))}
+  }
   function reset(){S=scen(T.scen,n);last=null;hist=[];active=-1;sel=T.def||0;
     inputs.querySelectorAll('label').forEach(l=>l.reset&&l.reset());draw()}
   const ico={home:'🏠',tech:'💻',sq:'🧪'}[mode],ttl={home:'مثال من الحياة',tech:'مثال تقني',sq:'جرّب بنفسك بمربعات'}[mode];
   box.append(h('div',{class:'ttl'},h('span',{class:'tag'},ico),h('b',ttl),h('button',{class:'rs',style:'margin-inline-start:auto',onclick:()=>{Object.assign(n,NAMES0());reset()}},'🔄 من الأول')),
-    inputs,selRow,view,btns,res);
-  if(mode==='sq'){const mkd=(t)=>{const d=h('div',{class:'term'});return d};
-    const cm=h('div',{class:'term'}),ot=h('div',{class:'term'}),sts=h('ul',{class:'stl'});det=[cm,ot,sts];
-    box.append(h('details',null,h('summary','Commands'),h('div',null,cm)),h('details',null,h('summary','Output'),h('div',null,ot)),h('details',null,h('summary','State'),h('div',null,sts)))}
+    inputs,selRow,view,btns,res,...(mode==='tech'?[bw]:[]));
+  if(mode==='sq'){const cm=h('div',{class:'term'}),ot=h('div',{class:'term'});det=[cm,ot];
+    box.append(h('details',null,h('summary','Commands'),h('div',null,cm)),h('details',null,h('summary','Output'),h('div',null,ot)),bw)}
   reset()}
 /* ===== Command tracer (👣) ===== */
 function colsOf(S){
@@ -788,7 +800,7 @@ function ptEl(p){
   const d=h('div',{class:'pt st'},h('div',{class:'ic',text:p.ic}));const b=h('div',{style:'flex:1;min-width:0'},h('div',{text:p.t}));
   if(p.code){const t=h('div',{class:'term'});p.code.forEach(c=>t.append(cmdLine(c)));if(p.out)outLines(t,p.out);b.append(t)}
   if(p.sym){const g=h('div',{class:'term',style:'white-space:normal'});
-    p.sym.forEach(([s,x])=>g.append(h('div',{class:'ln'},h('span',{class:'o-y',text:s.padEnd(3,' ').replace(/ /g,' ')}),h('span',{class:'t-mu',dir:'rtl',text:' '+x}))));b.append(g)}
+    p.sym.forEach(([s,x])=>g.append(h('div',{class:'ln'},h('span',{class:'o-y',text:s.padEnd(3,' ').replace(/ /g,' ')}),h('span',{class:'t-mu',dir:'rtl',text:' '+x}))));b.append(g)}
   d.append(b);return d}
 const quizHref=()=>'quiz.html'+(STU?'?name='+encodeURIComponent(STU):'');
 // 1. title

@@ -211,6 +211,10 @@ details>div{padding:0 12px 10px}
 .zones>.zn:nth-child(1){border-color:#a98458}
 .zones>.zn:nth-child(2){border-color:var(--ac)}
 .zones>.zn:nth-child(3){border-color:var(--go)}
+.zones{width:100%;flex-wrap:nowrap;gap:8px!important}
+.zones>.zn{flex:1 1 0;min-width:0;padding:8px}
+.zones>.zn:nth-child(3){flex:1.6 1 0}
+.pr.ghost .cd.r{color:var(--rd)}
 /* nice borders for commands, everywhere */
 .cb,.ab{border-radius:11px;border-width:2px;border-style:solid;box-shadow:0 2px 0 rgba(0,0,0,.22);transition:transform .15s,box-shadow .15s}
 .cb:hover,.ab:hover{transform:translateY(-1px)}
@@ -634,10 +638,10 @@ const homeViews={
   files(S,box,x){
     const{st,un,ut}=changes(S);
     const pr=(id,f,cls,tag)=>{const[em,nm]=prodOf(x.n,f);
-      return h('div',{class:'pr '+pc(x.n,f)+(cls||''),'data-id':id,'data-p':f},h('span',{class:'pe',text:em}),h('span',{class:'pn',text:nm}),tag&&h('span',{class:'pm',text:tag}))};
-    const shelf=Object.keys(S.files).sort().map(n=>{const mod=un.some(a=>a[0]===n&&a[1]==='M'),nw=ut.includes(n);return pr('s:'+n,n,'',mod?'✏️ changed':nw?'🆕 new':'')});
-    un.filter(a=>a[1]==='D').forEach(a=>shelf.push(pr('s:'+a[0],a[0],' ghost','gone')));
-    const cart=st.map(([n,c])=>pr('c:'+n,n,'',''));
+      return h('div',{class:'pr '+pc(x.n,f)+(cls||''),'data-id':id,'data-p':f},h('span',{class:'pe',text:em}),h('span',{class:'pn',text:nm}),tag&&h('span',{class:'cd '+tag[1],style:'margin:0',text:tag[0]}))};
+    const shelf=Object.keys(S.files).sort().map(n=>{const mod=un.some(a=>a[0]===n&&a[1]==='M'),nw=ut.includes(n);return pr('s:'+n,n,'',mod?['M','r']:nw?['??','r']:null)});
+    un.filter(a=>a[1]==='D').forEach(a=>shelf.push(pr('s:'+a[0],a[0],' ghost',['D','r'])));
+    const cart=st.map(([n,c])=>pr('c:'+n,n,'',[c,'g']));
     const car=commitsAsc(S).map(c=>{const tg=tagsOf(S,c).map(t=>' 🏷️'+t).join(''),hd=headC(S)===c?' 🔖':'';
       return h('div',{class:'bag'},h('div',{class:'bt',text:'🛍️ '+short(c)+' '+S.commits[c].msg.split('\n')[0]+tg+hd}),filesOfCommit(S,c).map(f=>pr('k:'+c+':'+f,f,'','')))});
     box.textContent='';
@@ -754,7 +758,7 @@ function boxesInto(el,S,home,n){
 function areaOf(b){
   if(!b.cmd)return 'wt';
   const t=tok(b.cmd),c=t[1],a=t.slice(2);
-  if(c==='add')return 'st';
+  if(c==='add')return 'wt';
   if(c==='restore')return a.includes('--staged')?'st':'wt';
   if(['commit','reset','revert','switch'].includes(c))return 'br';
   if(c==='tag')return a.length?'br':'ot';
@@ -775,9 +779,10 @@ function Lab(T,mode,box){
     selRow.style.display=L&&mode!=='sq'?'':'none';
     btns.textContent='';
     const G={wt:[],st:[],br:[],ot:[]};
+    const mkb=(b,i,ar)=>{const ak=' a-'+ar,bt=b.cmd?h('button',{class:'cb'+ak+(b.warn?' warn':'')+(i===active?' on':'')},b.warn?'⚠️ ':null,hl(b.cmd)):h('button',{class:'ab'+ak+(b.del?' dl':'')+(i===active?' on':'')},hlbl(b));
+      bt.addEventListener('click',()=>{active=i;click(b)});return bt};
     T.buttons(x).forEach((b,i)=>{
-      const ak=' a-'+areaOf(b),bt=b.cmd?h('button',{class:'cb'+ak+(b.warn?' warn':'')+(i===active?' on':'')},b.warn?'⚠️ ':null,hl(b.cmd)):h('button',{class:'ab'+ak+(b.del?' dl':'')+(i===active?' on':'')},hlbl(b));
-      bt.addEventListener('click',()=>{active=i;click(b)});G[areaOf(b)].push(bt)});
+      G[areaOf(b)].push(mkb(b,i,areaOf(b)))});
     const home=mode==='home',TT={wt:['shelves',home?'Shelf':'Working tree'],st:['cart',home?'Shopping cart':'Staging area'],br:['car',home?'My car':'Branch']};
     const left=h('div'),right=h('div');
     ['wt','st','br'].forEach(k=>{if(G[k].length)left.append(h('div',{class:'bg'},h('div',{class:'bgt'},icon(TT[k][0]),TT[k][1]),h('div',{class:'bgb'},G[k])))});
@@ -804,7 +809,7 @@ function Lab(T,mode,box){
     inputs.querySelectorAll('label').forEach(l=>l.reset&&l.reset());draw()}
   const ico={home:'🏠',tech:'💻',sq:'🧪'}[mode],ttl={home:'Real-life example: the supermarket',tech:'Technical example',sq:'Try it yourself with squares'}[mode];
   box.append(h('div',{class:'ttl'},h('span',{class:'tag'},ico),h('b',ttl),h('button',{class:'rs',style:'margin-inline-start:auto',onclick:()=>{Object.assign(n,NAMES0(mode==='home'));reset()}},'🔄 Start over')),
-    inputs,selRow,view,h('div',{class:'try',text:{home:'👇 Try the commands: click one and watch the products move.',tech:'👇 Try the commands: click one and watch the terminal and the repo page.',sq:'👇 Try the commands: click a square, then click a command.'}[mode]}),h('hr',{class:'hl'}),btns,h('hr',{class:'hl'}),res,...(mode==='sq'?[]:[bw]));
+    inputs,selRow,view,h('div',{class:'try',text:{home:'👇 Try the commands: click one and watch the products move.',tech:'👇 Try the commands: click one and watch the terminal and the repo page.',sq:'👇 Try the commands: click a square, then click a command.'}[mode]}),h('hr',{class:'hl'}),btns,h('hr',{class:'hl'}),res,...(mode==='sq'||mode==='home'?[]:[bw]));
   if(mode==='sq'){const cm=h('div',{class:'term'}),ot=h('div',{class:'term'});det=[cm,ot];
     box.append(h('details',null,h('summary','Commands'),h('div',null,cm)),h('details',null,h('summary','Output'),h('div',null,ot)),bw)}
   reset()}

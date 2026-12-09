@@ -171,14 +171,14 @@ details>div{padding:0 12px 10px}
 .zone>small{display:flex;align-items:center;gap:6px;font-size:12px}
 .zn{min-width:130px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;max-width:100%}
 .zn>small{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mu);line-height:1.2}
-.board{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;min-height:64px;padding:8px 8px 4px;background:var(--bg);border:1px solid var(--ln);border-bottom:9px solid #a98458;border-radius:8px 8px 0 0}
-.cartbox,.carbox{position:relative;display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;min-height:64px;min-width:130px;padding:8px;margin-bottom:14px;border:3px solid var(--mu)}
+.board{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;min-height:64px;padding:8px 8px 4px;background:var(--bg);border:1px solid var(--ln);border-bottom:9px solid #a98458;border-radius:8px 8px 0 0}
+.cartbox,.carbox{position:relative;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;min-height:64px;min-width:130px;padding:8px;margin-bottom:14px;border:3px solid var(--mu)}
 .cartbox{border-top:0;border-radius:0 0 22px 22px;background:var(--bg)}
 .carbox{flex-direction:column;align-items:stretch;border-radius:24px 24px 10px 10px;background:var(--bg)}
 .cartbox::before,.cartbox::after,.carbox::before,.carbox::after{content:'';position:absolute;bottom:-14px;width:14px;height:14px;border-radius:50%;background:var(--mu)}
 .cartbox::before,.carbox::before{left:18px}.cartbox::after,.carbox::after{right:18px}
-.bag{display:flex;flex-wrap:wrap;gap:4px;align-items:center;border-bottom:1px dotted var(--ln);padding-bottom:4px}
-.bag:last-child{border-bottom:0}
+.bag{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-bottom:1px dotted var(--ln);padding-bottom:10px;margin-bottom:10px}
+.bag:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
 .bag .bt{flex:1 1 100%;font-family:monospace;font-size:11px;color:var(--mu);line-height:1.3;word-break:break-all}
 .pr{position:relative;display:flex;flex-direction:column;align-items:center;border-radius:10px;padding:3px 8px;color:var(--ink);min-width:58px;line-height:1.15}
 .pr .pe{font-size:24px}.pr .pn{font-size:11px;font-weight:700}.pr .pm{font-size:11px}
@@ -194,6 +194,23 @@ details>div{padding:0 12px 10px}
 .cd{font-family:ui-monospace,Menlo,monospace;font-weight:700;margin-inline-start:6px}
 .cd.r{color:#a33a3a}.cd.g{color:#2f6f3e}
 .cmrow .it.fch{font-size:11px;padding:0 5px}
+.cartbox{background:rgba(63,127,140,.18);border-color:var(--ac)}
+.cartbox::before,.cartbox::after{background:var(--ac)}
+.carbox{background:rgba(201,154,63,.20);border-color:var(--go)}
+.carbox::before,.carbox::after{background:var(--go)}
+.col.hshelf,.col.hcart,.col.hcar{gap:12px}
+.col.hcart{background:rgba(63,127,140,.18);border:2px solid var(--ac)}
+.col.hcar{background:rgba(201,154,63,.20);border:2px solid var(--go)}
+.col.hcar .cmrow{gap:8px;padding:6px 0}
+.board{background:rgba(169,132,88,.16);border:3px solid #a98458;border-bottom-width:10px;border-radius:14px 14px 0 0;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.cartbox{border-width:4px;border-top-width:0;border-style:solid;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.carbox{border-width:4px;border-style:solid;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.col.hshelf{background:rgba(169,132,88,.16);border:3px solid #a98458;border-radius:14px}
+.col.hcart,.col.hcar{border-width:3px;border-radius:14px;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.zones>.zn{border:3px solid var(--ln);border-radius:18px;padding:10px 12px;background:var(--card);box-shadow:0 3px 0 rgba(0,0,0,.14)}
+.zones>.zn:nth-child(1){border-color:#a98458}
+.zones>.zn:nth-child(2){border-color:var(--ac)}
+.zones>.zn:nth-child(3){border-color:var(--go)}
 /* nice borders for commands, everywhere */
 .cb,.ab{border-radius:11px;border-width:2px;border-style:solid;box-shadow:0 2px 0 rgba(0,0,0,.22);transition:transform .15s,box-shadow .15s}
 .cb:hover,.ab:hover{transform:translateY(-1px)}
@@ -725,12 +742,12 @@ function wtList(S){
   return names.map(n=>{const u=ch.un.find(a=>a[0]===n);return{n,code:ch.ut.includes(n)?'??':(u?u[1]:'')}})}
 function boxesInto(el,S,home,n){
   const nm=f=>home?prodOf(n,f).join(' '):f,cl=f=>home?pc(n,f):COLORS(f);
-  const ch=changes(S),col=(t,items)=>{const c=h('div',{class:'col'},h('small',t));items.forEach(x=>c.append(x));if(!items.length)c.append(h('div',{class:'em',text:'empty'}));return c};
+  const ch=changes(S),col=(t,items,k)=>{const c=h('div',{class:'col'+(k?' '+k:'')},h('small',t));items.forEach(x=>c.append(x));if(!items.length)c.append(h('div',{class:'em',text:'empty'}));return c};
   const w=wtList(S).map(o=>h('div',{class:'it '+cl(o.n)},nm(o.n),o.code&&codeSpan(o.code,'r')));
   const s=ch.st.map(([f,c])=>h('div',{class:'it '+cl(f)},nm(f),codeSpan(c,'g')));
   const hc=headC(S),r=(hc?reach(S,hc):[]).map(c=>h('div',{class:'cmrow'},h('span',{class:'cmt',text:short(c)+' '+S.commits[c].msg.split('\n')[0]}),
     filesOfCommit(S,c).map(f=>h('span',{class:'it fch '+cl(f)},nm(f)))));
-  el.textContent='';el.append(col(home?'🗄️ Shelf (Working tree)':'🖥️ Working tree',w),col(home?'🛒 Cart (Staging area)':'🧺 Staging area',s),col(home?'🚗 My car (Branch)':'📒 Branch',r))}
+  el.textContent='';el.append(col(home?'🗄️ Shelf (Working tree)':'🖥️ Working tree',w,home&&'hshelf'),col(home?'🛒 Cart (Staging area)':'🧺 Staging area',s,home&&'hcart'),col(home?'🚗 My car (Branch)':'📒 Branch',r,home&&'hcar'))}
 
 /* ===== the Lab component (🏠 home / 💻 tech / 🧪 squares) ===== */
 /* which area does a command work on? wt = working tree, st = staging area, br = branch, ot = no area (look around) */

@@ -166,6 +166,71 @@ details>div{padding:0 12px 10px}
 .cmrow .cmt{flex:1 1 100%;color:var(--tx)}
 
 .cols .cmrow{border-bottom:1px dotted var(--ln);padding-bottom:4px}
+.ico{display:inline-flex;width:30px;height:30px;border-radius:9px;align-items:center;justify-content:center;background:var(--bg);border:1px solid var(--ln);color:var(--ac);flex:none}
+.ico svg{width:20px;height:20px;display:block}
+.zone>small{display:flex;align-items:center;gap:6px;font-size:12px}
+.zn{min-width:130px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;max-width:100%}
+.zn>small{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mu);line-height:1.2}
+.board{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;min-height:64px;padding:8px 8px 4px;background:var(--bg);border:1px solid var(--ln);border-bottom:9px solid #a98458;border-radius:8px 8px 0 0}
+.cartbox,.carbox{position:relative;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;min-height:64px;min-width:130px;padding:8px;margin-bottom:14px;border:3px solid var(--mu)}
+.cartbox{border-top:0;border-radius:0 0 22px 22px;background:var(--bg)}
+.carbox{flex-direction:column;align-items:stretch;border-radius:24px 24px 10px 10px;background:var(--bg)}
+.cartbox::before,.cartbox::after,.carbox::before,.carbox::after{content:'';position:absolute;bottom:-14px;width:14px;height:14px;border-radius:50%;background:var(--mu)}
+.cartbox::before,.carbox::before{left:18px}.cartbox::after,.carbox::after{right:18px}
+.bag{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-bottom:1px dotted var(--ln);padding-bottom:10px;margin-bottom:10px}
+.bag:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.bag .bt{flex:1 1 100%;font-family:monospace;font-size:11px;color:var(--mu);line-height:1.3;word-break:break-all}
+.pr{position:relative;display:flex;flex-direction:column;align-items:center;border-radius:10px;padding:3px 8px;color:var(--ink);min-width:58px;line-height:1.15}
+.pr .pe{font-size:24px}.pr .pn{font-size:11px;font-weight:700}.pr .pm{font-size:11px}
+.pr.ghost{background:transparent;border:1.5px dashed var(--mu);color:var(--mu)}
+.bag .pr{min-width:46px;padding:2px 6px}.bag .pr .pe{font-size:18px}
+.bcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 12px;direction:ltr;margin:8px 0;align-items:start}
+@media (max-width:560px){.bcols{grid-template-columns:minmax(0,1fr)}}
+.bg{margin-bottom:8px}
+.bgt{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--mu);margin-bottom:4px}
+.bgt .ico{width:24px;height:24px;border-radius:7px}.bgt .ico svg{width:16px;height:16px}
+.bgb{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.bgb button{max-width:100%;text-align:left}
+.cd{font-family:ui-monospace,Menlo,monospace;font-weight:700;margin-inline-start:6px}
+.cd.r{color:#a33a3a}.cd.g{color:#2f6f3e}
+.cmrow .it.fch{font-size:11px;padding:0 5px}
+.cartbox{background:rgba(63,127,140,.18);border-color:var(--ac)}
+.cartbox::before,.cartbox::after{background:var(--ac)}
+.carbox{background:rgba(201,154,63,.20);border-color:var(--go)}
+.carbox::before,.carbox::after{background:var(--go)}
+.col.hshelf,.col.hcart,.col.hcar{gap:12px}
+.col.hcart{background:rgba(63,127,140,.18);border:2px solid var(--ac)}
+.col.hcar{background:rgba(201,154,63,.20);border:2px solid var(--go)}
+.col.hcar .cmrow{gap:8px;padding:6px 0}
+.board{background:rgba(169,132,88,.16);border:3px solid #a98458;border-bottom-width:10px;border-radius:14px 14px 0 0;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.cartbox{border-width:4px;border-top-width:0;border-style:solid;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.carbox{border-width:4px;border-style:solid;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.col.hshelf{background:rgba(169,132,88,.16);border:3px solid #a98458;border-radius:14px}
+.col.hcart,.col.hcar{border-width:3px;border-radius:14px;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.zones>.zn{border:3px solid var(--ln);border-radius:18px;padding:10px 12px;background:var(--card);box-shadow:0 3px 0 rgba(0,0,0,.14)}
+.zones>.zn:nth-child(1){border-color:#a98458}
+.zones>.zn:nth-child(2){border-color:var(--ac)}
+.zones>.zn:nth-child(3){border-color:var(--go)}
+.zones{width:100%;flex-wrap:nowrap;gap:8px!important}
+.zones>.zn{flex:1 1 0;min-width:0;padding:8px}
+.zones>.zn:nth-child(3){flex:1.6 1 0}
+.pr.ghost .cd.r{color:var(--rd)}
+/* nice borders for commands, everywhere */
+.cb,.ab{border-radius:11px;border-width:2px;border-style:solid;box-shadow:0 2px 0 rgba(0,0,0,.22);transition:transform .15s,box-shadow .15s}
+.cb:hover,.ab:hover{transform:translateY(-1px)}
+.cb.a-wt,.ab.a-wt{border-color:var(--ac)}
+.cb.a-st,.ab.a-st{border-color:var(--gr)}
+.cb.a-br,.ab.a-br{border-color:var(--go)}
+.cb.a-ot,.ab.a-ot{border-color:var(--mu)}
+.cb.warn{border-style:dashed;border-color:#e08a8a}
+.cb.on,.ab.on{box-shadow:0 0 0 3px rgba(201,154,63,.55)}
+.pt .term{border:2px solid var(--ac)}
+.wcard .term{border:2px solid var(--rd)}
+.res .term,details .term{border:2px solid rgba(127,184,196,.55)}
+.tr .cmds{border:2px solid var(--ac)}
+.bcols{border:2.5px solid var(--ac);border-radius:16px;padding:12px 12px 4px;background:var(--bg);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.hl{border:0;border-top:2px solid var(--go);margin:10px 0;opacity:.8}
+.try{font-weight:700;font-size:14px;color:var(--ac);margin:10px 0 2px}
 </style></head><body>
 <div id="deck"></div><div id="nav"><div id="bar"><i></i></div><div class="row"><button class="nb alt" id="pv">Previous</button><span id="cnt" class="mu"></span><button class="nb" id="nx">Next</button></div></div>
 <script>
@@ -448,7 +513,7 @@ function h(tag,p,...kids){const e=document.createElement(tag);
     if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k==='style')e.style.cssText=v;
     else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)}
   kids.flat(9).forEach(c=>{if(c==null||c===false)return;e.append(c.nodeType?c:document.createTextNode(String(c)))});return e}
-const NAMES0=()=>({f:['notes.txt','math.txt','plan.txt'],msg:'add homework notes',br:'feature',tag:'v1.0',tm:'first release'});
+const NAMES0=home=>home?({f:['milk','bread','apples'],msg:'buy groceries',br:'feature',tag:'v1.0',tm:'first release'}):({f:['notes.txt','math.txt','plan.txt'],msg:'add homework notes',br:'feature',tag:'v1.0',tm:'first release'});
 const COLORS=n=>{const i=NAMES0().f.indexOf(n);return 'c'+(i<0?5:i)};
 let STU='';                       // student name (memory only)
 const timers=new Set();           // running auto-play timers (stopped on slide change)
@@ -477,9 +542,9 @@ function outLines(el,lines){
 /* editable inputs: file / msg / branch */
 function validate(kind,v,n){
   if(!v)return 'Type something first';
-  if(kind==='file'){if(/[\/\s]/.test(v))return 'File name cannot have spaces or /';
+  if(kind==='file'){if(/[\/\s]/.test(v))return 'Name cannot have spaces or /';
     if(v.length>20)return 'Name is too long (20 characters max)';
-    if(n.f.slice(1).includes(v))return 'This name is already used by another file'}
+    if(n.f.slice(1).includes(v))return 'This name is already used'}
   if(kind==='br'){if(/\s/.test(v))return 'Branch name cannot have spaces';
     if(!/^[A-Za-z0-9._-]+$/.test(v)||v[0]==='-')return 'Only English letters, numbers, and - _ . are allowed';
     if(v.length>20)return 'Name is too long (20 characters max)';if(v==='main')return 'main already exists'}
@@ -487,13 +552,13 @@ function validate(kind,v,n){
   if(kind==='msg'||kind==='tm'){if(v.length>40)return 'Message is too long (40 characters max)';if(/["\\]/.test(v))return 'No quote marks"'}
   return ''}
 const INLBL={file:'File name',msg:'commit message',br:'branch name',tag:'tag name',tm:'tag message'};
-function mkInput(kind,names,onOk){
+function mkInput(kind,names,onOk,lbl){
   const get=()=>kind==='file'?names.f[0]:names[kind],set=v=>{if(kind==='file')names.f[0]=v;else names[kind]=v};
   const err=h('div',{class:'err'}),orig=get();
-  const inp=h('input',{type:'text',dir:'ltr',class:kind==='msg'||kind==='tm'?'msg':'',value:orig,maxlength:'40',autocomplete:'off',spellcheck:'false','aria-label':INLBL[kind]});
+  const inp=h('input',{type:'text',dir:'ltr',class:kind==='msg'||kind==='tm'?'msg':'',value:orig,maxlength:'40',autocomplete:'off',spellcheck:'false','aria-label':lbl||INLBL[kind]});
   inp.addEventListener('input',()=>{const v=inp.value.trim(),e=validate(kind,v,names);err.textContent=e;if(!e&&v!==get()){set(v);onOk(kind)}});
   inp.addEventListener('blur',()=>{inp.value=get();err.textContent=''});
-  const box=h('label',null,INLBL[kind],inp,err);box.reset=()=>{inp.value=get();err.textContent=''};return box}
+  const box=h('label',null,lbl||INLBL[kind],inp,err);box.reset=()=>{inp.value=get();err.textContent=''};return box}
 
 /* ===== slide deck shell ===== */
 const SL=[];let cur=0;
@@ -547,20 +612,44 @@ function fileState(S,n){ // -s style code for one file
 /* ===== views ===== */
 function seen(box,keys){const old=box._k||{};box._k=keys;return k=>!old[k]}
 function item(txt,cls,fresh){return h('div',{class:'it '+cls+(fresh?' pop':'')},txt)}
+/* supermarket icons: inline SVG built with the DOM (no images, no innerHTML) */
+const ICONS={
+  shelves:[['rect',{x:3,y:3,width:18,height:18,rx:2}],['line',{x1:3,y1:9,x2:21,y2:9}],['line',{x1:3,y1:15,x2:21,y2:15}],['rect',{x:6,y:5,width:4,height:4}],['rect',{x:13,y:11,width:5,height:4}],['rect',{x:6,y:17,width:4,height:4}]],
+  cart:[['path',{d:'M2 3h3l2.5 11h11l2-8H6'}],['circle',{cx:9,cy:19,r:1.6}],['circle',{cx:17,cy:19,r:1.6}]],
+  car:[['path',{d:'M5 17H3v-5l2-5h14l2 5v5h-2'}],['path',{d:'M3 12h18'}],['circle',{cx:7.5,cy:17.5,r:2}],['circle',{cx:16.5,cy:17.5,r:2}]]};
+function icon(k){const NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg');
+  sv.setAttribute('viewBox','0 0 24 24');sv.setAttribute('fill','none');sv.setAttribute('stroke','currentColor');
+  sv.setAttribute('stroke-width','1.8');sv.setAttribute('stroke-linecap','round');sv.setAttribute('stroke-linejoin','round');sv.setAttribute('aria-hidden','true');
+  ICONS[k].forEach(([t,a])=>{const e=document.createElementNS(NS,t);for(const q in a)e.setAttribute(q,a[q]);sv.append(e)});
+  return h('span',{class:'ico'},sv)}
+const PRODS=[['🥛','Milk'],['🍞','Bread'],['🍎','Apples']];
+const prodOf=(n,f)=>[(PRODS[n.f.indexOf(f)]||['📦'])[0],f];
+const pc=(n,f)=>'c'+(n.f.indexOf(f)<0?5:n.f.indexOf(f));
+function capPos(box){const base=box.getBoundingClientRect(),m={};
+  box.querySelectorAll('[data-id]').forEach(e=>{const r=e.getBoundingClientRect();m[e.dataset.id]={x:r.left-base.left,y:r.top-base.top,p:e.dataset.p}});return m}
+// products slide from where they were (shelf -> cart -> car); a product that appears from nowhere pops in
+function flipIn(box){const old=box._pre,now=capPos(box);
+  box.querySelectorAll('[data-id]').forEach(e=>{const id=e.dataset.id,to=now[id];let from=old[id];
+    if(!from){const gone=Object.keys(old).filter(k=>!now[k]&&old[k].p===to.p),any=Object.keys(old).filter(k=>k!==id&&old[k].p===to.p),k=gone[0]||any[0];from=k?old[k]:null}
+    if(from){const dx=from.x-to.x,dy=from.y-to.y;
+      if(Math.abs(dx)+Math.abs(dy)>1)e.animate([{transform:'translate('+dx+'px,'+dy+'px) scale(1.1)',zIndex:5},{transform:'none',zIndex:5}],{duration:900,easing:'ease-in-out'})}
+    else e.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.15)',opacity:1},{transform:'scale(1)'}],{duration:600})})}
 const homeViews={
   files(S,box,x){
-    const{st,un,ut}=changes(S),keys={},cells=[];
-    const fr=seen(box,keys),it=(k,t,c,g)=>{keys[k]=1;return h('div',{class:'it '+c+(g?' ghost':'')+(fr(k)?' pop':'')},t)};
-    const desk=Object.keys(S.files).sort().map(n=>{const mod=un.some(a=>a[0]===n&&a[1]==='M'),nw=ut.includes(n);
-      return it('d'+n+mod+nw,'📄 '+n+(mod?' ✏️':nw?' 🆕':''),COLORS(n))});
-    un.filter(a=>a[1]==='D').forEach(a=>desk.push(it('g'+a[0],'🗑 '+a[0],'c5',1)));
-    const tray=st.map(([n,c])=>it('t'+n+c,'📄 '+n+' ('+c+')',COLORS(n)));
-    const alb=commitsAsc(S).map(c=>{const tg=tagsOf(S,c).map(t=>' 🏷️'+t).join(''),hd=headC(S)===c?' 🔖':'';return it('a'+c+tg+hd,'🖼️ '+short(c)+' '+S.commits[c].msg.split('\n')[0]+tg+hd,'c4')});
+    const{st,un,ut}=changes(S);
+    const pr=(id,f,cls,tag)=>{const[em,nm]=prodOf(x.n,f);
+      return h('div',{class:'pr '+pc(x.n,f)+(cls||''),'data-id':id,'data-p':f},h('span',{class:'pe',text:em}),h('span',{class:'pn',text:nm}),tag&&h('span',{class:'cd '+tag[1],style:'margin:0',text:tag[0]}))};
+    const shelf=Object.keys(S.files).sort().map(n=>{const mod=un.some(a=>a[0]===n&&a[1]==='M'),nw=ut.includes(n);return pr('s:'+n,n,'',mod?['M','r']:nw?['??','r']:null)});
+    un.filter(a=>a[1]==='D').forEach(a=>shelf.push(pr('s:'+a[0],a[0],' ghost',['D','r'])));
+    const cart=st.map(([n,c])=>pr('c:'+n,n,'',[c,'g']));
+    const car=commitsAsc(S).slice().reverse().map(c=>{const tg=tagsOf(S,c).map(t=>' 🏷️'+t).join(''),hd=headC(S)===c?' 🔖':'';
+      return h('div',{class:'bag'},h('div',{class:'bt',text:'🛍️ '+short(c)+' '+S.commits[c].msg.split('\n')[0]+tg+hd}),filesOfCommit(S,c).map(f=>pr('k:'+c+':'+f,f,'','')))});
     box.textContent='';
-    box.append(h('div',{class:'zones',dir:'ltr'},
-      h('div',{class:'zone'},h('small','🖥️ Desk = working folder'),desk),
-      h('div',{class:'zone'},h('small','🧺  = staging area'),tray),
-      h('div',{class:'zone'},h('small','📒 Album = commits'),alb)))},
+    box.append(h('div',{class:'zones',dir:'ltr',style:'align-items:flex-end;gap:14px'},
+      h('div',{class:'zn'},h('small',icon('shelves'),'Shelf = working tree'),h('div',{class:'board'},shelf)),
+      h('div',{class:'zn'},h('small',icon('cart'),'Shopping cart = staging area'),h('div',{class:'cartbox'},cart.length?cart:h('small',{class:'mu',text:'empty cart'}))),
+      h('div',{class:'zn'},h('small',icon('car'),'My car = branch'),h('div',{class:'carbox'},car.length?car:h('small',{class:'mu',text:'no bags yet'})))));
+    if(box._pre){flipIn(box);box._pre=null}},
   objects(S,box,x){
     const hc=headC(S);box.textContent='';if(!hc){box.append(h('p',{class:'mu',text:'No commit yet.'}));return}
     const c=S.commits[hc],t=S.objects[c.tree].e,keys={},fr=seen(box,keys);
@@ -635,45 +724,84 @@ function explain(cmd,out){
   return ''}
 
 
-/* ===== 3 boxes: working tree / staging / branch (branch = hash + message + files only) ===== */
+/* ===== supermarket sentences for the 🏠 card ===== */
+function homeNote(cmd,out){
+  const t=tok(cmd),c=t[1],a=t.slice(2),o0=out[0]&&(typeof out[0]==='string'?out[0]:out[0].map(x=>x[0]).join(''))||'';
+  if(/^(fatal|error)/.test(o0))return null;
+  if(c==='status')return 'Like walking around the shop: what changed on the shelf, and what is in the shopping cart.';
+  if(c==='add')return a[0]==='.'?'You put every changed product into the shopping cart.':'You put the product into the shopping cart.';
+  if(c==='commit'&&a.includes('--amend'))return 'The last bag in your car was replaced with a new one (new hash).';
+  if(c==='commit')return o0.startsWith('[')?'At the cashier you paid: the products moved from the cart to your car.':'The cart is empty, so there is nothing to pay for.';
+  if(c==='restore')return a.includes('--staged')?'The product went back from the cart to the shelf. Your change is still there.':'The product on the shelf is back as it was in your car. Your change is gone.';
+  if(c==='reset')return a.includes('--soft')?'The last bag was taken out of your car. Its products are back in the shopping cart.':a.includes('--hard')?'The last bag was taken out of your car, and its products were thrown away.':'The last bag was taken out of your car. Its products went back to the shelf, not to the cart.';
+  if(c==='log')return 'These are the bags in your car, newest first.';
+  if(c==='revert')return 'A new bag was added to your car. It cancels the products of the old bag. The old bag stays.';
+  if(c==='tag')return !a.length?'These are all the labels (tags) you stuck on bags.':a[0]==='-d'?'The label was taken off the bag. The bag is still in your car.':a.includes('-a')?'A label with a message, an owner and a date was stuck on the bag.':'A label was stuck on the bag.';
+  if(c==='show')return 'Shows one bag and what is inside it.';
+  return null}
+/* ===== 3 boxes: working tree / staging / branch (Git letters; branch = hash + message + files only) ===== */
 function filesOfCommit(S,c){const p=S.commits[c].parent,A=treeOf(S,p),B=treeOf(S,c);
   return [...new Set([...Object.keys(A),...Object.keys(B)])].sort().filter(n=>A[n]!==B[n])}
-function boxesInto(el,S){
-  const ch=changes(S),col=(t,items)=>{const c=h('div',{class:'col'},h('small',t));items.forEach(x=>c.append(x));if(!items.length)c.append(h('div',{class:'em',text:'empty'}));return c};
-  const w=ch.un.map(([f,c])=>h('div',{class:'it '+COLORS(f)},f+(c==='D'?' 🗑':' ✏️'))).concat(ch.ut.map(f=>h('div',{class:'it '+COLORS(f)},f+' 🆕')));
-  const s=ch.st.map(([f,c])=>h('div',{class:'it '+COLORS(f)},f+' ('+c+')'));
-  const r=commitsAsc(S).reverse().map(c=>h('div',{class:'cmrow'},h('span',{class:'cmt',text:short(c)+' '+S.commits[c].msg.split('\n')[0]}),
-    filesOfCommit(S,c).map(f=>h('span',{class:'it '+COLORS(f),style:'font-size:11px;padding:0 5px'},f))));
-  el.textContent='';el.append(col('🖥️ Working tree',w),col('🧺 Staging area',s),col('📒 Branch',r))}
+const codeSpan=(t,c)=>h('span',{class:'cd '+c,text:t});
+// every file in the folder (a deleted file stays listed with D); red code only when it differs from the staging area
+function wtList(S){
+  const ch=changes(S),names=[...new Set([...Object.keys(S.files),...Object.keys(S.index)])].sort();
+  return names.map(n=>{const u=ch.un.find(a=>a[0]===n);return{n,code:ch.ut.includes(n)?'??':(u?u[1]:'')}})}
+function boxesInto(el,S,home,n){
+  const nm=f=>home?prodOf(n,f).join(' '):f,cl=f=>home?pc(n,f):COLORS(f);
+  const ch=changes(S),col=(t,items,k)=>{const c=h('div',{class:'col'+(k?' '+k:'')},h('small',t));items.forEach(x=>c.append(x));if(!items.length)c.append(h('div',{class:'em',text:'empty'}));return c};
+  const w=wtList(S).map(o=>h('div',{class:'it '+cl(o.n)},nm(o.n),o.code&&codeSpan(o.code,'r')));
+  const s=ch.st.map(([f,c])=>h('div',{class:'it '+cl(f)},nm(f),codeSpan(c,'g')));
+  const hc=headC(S),r=(hc?reach(S,hc):[]).map(c=>h('div',{class:'cmrow'},h('span',{class:'cmt',text:short(c)+' '+S.commits[c].msg.split('\n')[0]+tagsOf(S,c).map(t=>' 🏷️'+t).join('')}),
+    filesOfCommit(S,c).map(f=>h('span',{class:'it fch '+cl(f)},nm(f)))));
+  el.textContent='';el.append(col(home?'🗄️ Shelf (Working tree)':'🖥️ Working tree',w,home&&'hshelf'),col(home?'🛒 Cart (Staging area)':'🧺 Staging area',s,home&&'hcart'),col(home?'🚗 My car (Branch)':'📒 Branch',r,home&&'hcar'))}
 
 /* ===== the Lab component (🏠 home / 💻 tech / 🧪 squares) ===== */
+/* which area does a command work on? wt = working tree, st = staging area, br = branch, ot = no area (look around) */
+function areaOf(b){
+  if(!b.cmd)return 'wt';
+  const t=tok(b.cmd),c=t[1],a=t.slice(2);
+  if(c==='add')return 'wt';
+  if(c==='restore')return a.includes('--staged')?'st':'wt';
+  if(['commit','reset','revert','switch'].includes(c))return 'br';
+  if(c==='tag')return a.length?'br':'ot';
+  return 'ot'}
 function Lab(T,mode,box){
-  const n=NAMES0();let S,last=null,hist=[],active=-1,sel=T.def||0;
-  const view=h('div',{class:'view'}),btns=h('div',{class:'btns'}),res=h('div',{class:'res'}),selRow=h('div',{class:'sel'});
+  const n=NAMES0(mode==='home');let S,last=null,hist=[],active=-1,sel=T.def||0;
+  const view=h('div',{class:'view'}),btns=h('div',{class:'bcols'}),res=h('div',{class:'res'}),selRow=h('div',{class:'sel'});
   const ctx=()=>({n,sel,S,mode,last,setSel:i=>{sel=i;active=-1;draw()}});
-  const inputs=h('div',{class:'ins'}),boxes=(mode==='tech'||mode==='sq')?h('div',{class:'cols'}):null,bw=boxes&&h('div',{style:'margin-top:8px'},h('small',{class:'mu',text:'📍 Current state'}),boxes);
+  const inputs=h('div',{class:'ins'}),boxes=h('div',{class:'cols'}),bw=boxes&&h('div',{style:'margin-top:8px'},h('small',{class:'mu',text:'📍 Current state'}),boxes);
   const onIn=k=>{if(k==='msg')draw();else reset()};
-  T.inputs.forEach(k=>inputs.append(mkInput(k,n,onIn)));
+  T.inputs.forEach(k=>inputs.append(mkInput(k,n,onIn,mode==='home'&&k==='file'?'Product name':undefined)));
   function lst(){return mode==='sq'?T.sq(ctx()):(T.sel?T.sel(ctx()):null)}
   function draw(){
     const x=ctx();
     if(mode==='home')T.home(S,view,x);else if(mode==='tech')techView(S,view,x);else T.sqv(S,view,x);
     const L=lst();selRow.textContent='';
-    if(L&&mode!=='sq'){selRow.append(h('span','Pick:'),...L.map((l,i)=>h('button',{class:i===sel?'on':'',onclick:()=>{sel=i;active=-1;draw()}},l)))}
+    if(L&&mode!=='sq'){selRow.append(h('span','Pick:'),...L.map((l,i)=>h('button',{class:i===sel?'on':'',onclick:()=>{sel=i;active=-1;draw()}},mode==='home'&&T.sel===sel3&&PRODS[i]?PRODS[i][0]+' '+n.f[i]:l)))}
     selRow.style.display=L&&mode!=='sq'?'':'none';
     btns.textContent='';
+    const G={wt:[],st:[],br:[],ot:[]};
+    const mkb=(b,i,ar)=>{const ak=' a-'+ar,bt=b.cmd?h('button',{class:'cb'+ak+(b.warn?' warn':'')+(i===active?' on':'')},b.warn?'⚠️ ':null,hl(b.cmd)):h('button',{class:'ab'+ak+(b.del?' dl':'')+(i===active?' on':'')},hlbl(b));
+      bt.addEventListener('click',()=>{active=i;click(b)});return bt};
     T.buttons(x).forEach((b,i)=>{
-      const bt=b.cmd?h('button',{class:'cb'+(b.warn?' warn':'')+(i===active?' on':'')},b.warn?'⚠️ ':null,hl(b.cmd)):h('button',{class:'ab'+(b.del?' dl':'')+(i===active?' on':'')},b.label);
-      bt.addEventListener('click',()=>{active=i;click(b)});btns.append(bt)});
+      G[areaOf(b)].push(mkb(b,i,areaOf(b)))});
+    const home=mode==='home',TT={wt:['shelves',home?'Shelf':'Working tree'],st:['cart',home?'Shopping cart':'Staging area'],br:['car',home?'My car':'Branch']};
+    const left=h('div'),right=h('div');
+    ['wt','st','br'].forEach(k=>{if(G[k].length)left.append(h('div',{class:'bg'},h('div',{class:'bgt'},icon(TT[k][0]),TT[k][1]),h('div',{class:'bgb'},G[k])))});
+    if(G.ot.length)right.append(h('div',{class:'bg'},h('div',{class:'bgt'},h('span',{class:'ico'},'🔎'),'Look around (no area)'),h('div',{class:'bgb'},G.ot)));
+    btns.append(left,right);
     res.textContent='';
     if(last){const tm=h('div',{class:'term'});tm.append(cmdLine(last.cmd||last.label,last.cmd?'$ ':'# '));
       if(last.out.length)outLines(tm,last.out);else if(last.cmd)tm.append(h('div',{class:'ln dim',text:'(no output)'}));
       res.append(tm,h('div',{class:'note',text:last.note}))}
-    if(boxes)boxesInto(boxes,S);
+    if(boxes)boxesInto(boxes,S,mode==='home',n);
     if(mode==='sq')side()}
+  function hlbl(b){return mode==='home'&&b.f?(b.act==='edit'?'✏️ Change ':'🗑 Take away ')+prodOf(n,b.f).join(' '):b.label}
   function click(b){
-    if(b.cmd){const out=run(S,b.cmd);hist.push(b.cmd);last={cmd:b.cmd,out,note:explain(b.cmd,out)+(b.warn&&!/^(fatal|error)/.test(typeof out[0]==='string'?out[0]:'')?' ⚠️ '+b.warn:'')}}
-    else{const ok=act(S,b.act,b.f);last={label:b.label,out:[],note:ok?(b.act==='edit'?'The file was edited in the working folder only. It has not gone to the staging area yet.':'The file was deleted from the working folder.'):'The file does not exist.'}}
+    if(mode==='home')view._pre=capPos(view);
+    if(b.cmd){const out=run(S,b.cmd);hist.push(b.cmd);last={cmd:b.cmd,out,note:(mode==='home'&&homeNote(b.cmd,out)||explain(b.cmd,out))+(b.warn&&!/^(fatal|error)/.test(typeof out[0]==='string'?out[0]:'')?' ⚠️ '+b.warn:'')}}
+    else{const ok=act(S,b.act,b.f);last={label:hlbl(b),out:[],note:ok?(b.act==='edit'?(mode==='home'?'You changed the item on the shelf. It is not in the cart yet.':'The file was edited in the working folder only. It has not gone to the staging area yet.'):(mode==='home'?'You took the product away from the shelf.':'The file was deleted from the working folder.')):'The file does not exist.'}}
     draw()}
   let det;
   function side(){if(!det)return;const[cm,ot]=det;cm.textContent='';ot.textContent='';
@@ -682,9 +810,9 @@ function Lab(T,mode,box){
   }
   function reset(){S=scen(T.scen,n);last=null;hist=[];active=-1;sel=T.def||0;
     inputs.querySelectorAll('label').forEach(l=>l.reset&&l.reset());draw()}
-  const ico={home:'🏠',tech:'💻',sq:'🧪'}[mode],ttl={home:'Real-life example',tech:'Technical example',sq:'Try it yourself with squares'}[mode];
-  box.append(h('div',{class:'ttl'},h('span',{class:'tag'},ico),h('b',ttl),h('button',{class:'rs',style:'margin-inline-start:auto',onclick:()=>{Object.assign(n,NAMES0());reset()}},'🔄 Start over')),
-    inputs,selRow,view,btns,res,...(mode==='tech'?[bw]:[]));
+  const ico={home:'🏠',tech:'💻',sq:'🧪'}[mode],ttl={home:'Real-life example: the supermarket',tech:'Technical example',sq:'Try it yourself with squares'}[mode];
+  box.append(h('div',{class:'ttl'},h('span',{class:'tag'},ico),h('b',ttl),h('button',{class:'rs',style:'margin-inline-start:auto',onclick:()=>{Object.assign(n,NAMES0(mode==='home'));reset()}},'🔄 Start over')),
+    inputs,selRow,view,h('div',{class:'try',text:{home:'👇 Try the commands: click one and watch the products move.',tech:'👇 Try the commands: click one and watch the terminal and the repo page.',sq:'👇 Try the commands: click a square, then click a command.'}[mode]}),h('hr',{class:'hl'}),btns,h('hr',{class:'hl'}),res,...(mode==='sq'||mode==='home'?[]:[bw]));
   if(mode==='sq'){const cm=h('div',{class:'term'}),ot=h('div',{class:'term'});det=[cm,ot];
     box.append(h('details',null,h('summary','Commands'),h('div',null,cm)),h('details',null,h('summary','Output'),h('div',null,ot)),bw)}
   reset()}
@@ -712,13 +840,12 @@ function Tracer(T,box){
   const chip=(id,alt,t,c)=>{const e=h('div',{class:'it '+c,'data-id':id},t);if(alt)e.dataset.alt=alt;return e};
   function column(title,items){const c=h('div',{class:'col'},h('small',title));items.forEach(x=>c.append(x));if(!items.length)c.append(h('div',{class:'em',text:'empty'}));return c}
   function draw(){
-    const S=snaps[i].S,ch=changes(S),w=[],s=[],r=[];
-    ch.un.forEach(([f,c])=>w.push(chip('w:'+f,'s:'+f+',rf:'+f,f+(c==='D'?' 🗑':' ✏️'),COLORS(f))));
-    ch.ut.forEach(f=>w.push(chip('w:'+f,'s:'+f,f+' 🆕',COLORS(f))));
-    ch.st.forEach(([f,c])=>s.push(chip('s:'+f,'w:'+f+',rf:'+f,f+' ('+c+')',COLORS(f))));
-    const t=treeOf(S,headC(S));Object.keys(t).sort().forEach(f=>r.push(chip('rf:'+f,'s:'+f+',w:'+f,f+' · '+short(t[f]),COLORS(f))));
+    const S=snaps[i].S,ch=changes(S),w=[],s=[];
+    wtList(S).forEach(o=>w.push(chip('w:'+o.n,'s:'+o.n,[o.n,o.code&&codeSpan(o.code,'r')],COLORS(o.n))));
+    ch.st.forEach(([f,c])=>s.push(chip('s:'+f,'w:'+f,[f,codeSpan(c,'g')],COLORS(f))));
     const reach_=new Set(commitsAsc(S)),rows=commitsAll(S).reverse().map(c=>{
       const row=h('div',{class:'cmrow'+(reach_.has(c)?'':' orph'),'data-id':'c:'+c},h('span',{class:'cmt',text:short(c)+' '+S.commits[c].msg.split('\n')[0]}));
+      filesOfCommit(S,c).forEach(f=>row.append(chip('cf:'+c+':'+f,'s:'+f,f,'fch '+COLORS(f))));
       if(headC(S)===c)row.append(h('span',{class:'pl hd2','data-id':'ptr:head'},S.head.b?'HEAD → '+S.head.b:'HEAD'));
       Object.keys(S.branches).sort().forEach(b=>{if(S.branches[b]===c&&S.head.b!==b)row.append(h('span',{class:'pl br2','data-id':'br:'+b},b))});
       tagsOf(S,c).forEach(tg=>row.append(h('span',{class:'pl tg','data-id':'tag:'+tg},'🏷️ '+tg)));
@@ -728,8 +855,7 @@ function Tracer(T,box){
       st.a?h('span',{class:'t-dim',text:'# '+st.label}):hl(st.cmd),st.warn&&h('span',{text:' ⚠️'}))));
     term.textContent='';outLines(term,snaps[i].term);if(!snaps[i].term.length)term.append(h('div',{class:'ln dim',text:'$ _'}));term.scrollTop=1e6;
     cols.textContent='';
-    const rc=column('📒 Repository',r);rows.forEach(x=>rc.append(x));
-    cols.append(column('🖥️ Working folder',w),column('🧺 Staging area',s),rc);
+    cols.append(column('🖥️ Working folder',w),column('🧺 Staging area',s),column('📒 Repository',rows));
     // FLIP: slide every element from where it was to where it is now
     const base=cols.getBoundingClientRect(),now={};
     cols.querySelectorAll('[data-id]').forEach(e=>{const b=e.getBoundingClientRect();now[e.dataset.id]={x:b.left-base.left,y:b.top-base.top}});
@@ -755,11 +881,11 @@ const hs=(S,k)=>{const c=commitsAsc(S)[k];return c?uniq(S,c):''};
 const ed=(x,f)=>({label:'✏️ Edit '+f,act:'edit',f});
 const W_HARD='The changes in the working tree will be lost.';
 
-const TBASE=3,TALL=5;
+const TBASE=4,TALL=6;
 const TOPICS=[
 { // ---------- 4 revert
   short:'git revert',title:'git revert: a commit that cancels a commit',
-  scen:'chain3',inputs:['file','msg'],def:1,sel:null,sq:selC,home:homeViews.branch,sqv:sqViews.branch,
+  scen:'chain3',inputs:['file','msg'],def:1,sel:null,sq:selC,home:homeViews.files,sqv:sqViews.branch,
   ill:()=>h('div',{class:'ill'},ib('📄','C3'),ar('g','revert'),ib('↩️','Revert C3')),
   pts:[
     {ic:'↩️',t:'git revert makes a new commit that cancels the effect of an old commit. The history stays as it is.',code:['git revert --no-edit HEAD']},
@@ -776,7 +902,7 @@ const TOPICS=[
     {c:'git log --oneline',note:'Another cancel commit was added. Nothing was deleted.'}]}},
 { // ---------- 5 tags
   short:'tags: git tag, git tag -a and git tag -d',title:'Tags: a mark on an important commit',
-  scen:'chain3',inputs:['tag','tm'],def:2,sel:selC,sq:selC,home:homeViews.branch,sqv:sqViews.branch,
+  scen:'chain3',inputs:['tag','tm'],def:2,sel:selC,sq:selC,home:homeViews.files,sqv:sqViews.branch,
   ill:()=>h('div',{class:'ill'},ib('📄','C2'),h('div',{style:'text-align:center'},h('span',{class:'hd'},'🏷️ v1.0'),ib('📄','C3'))),
   pts:[
     {ic:'🏷️',t:'A tag is a fixed name you put on an important commit, like release v1.0.',code:['git tag v1.0']},
@@ -824,8 +950,11 @@ addSlide(null,w=>{
 TOPICS.forEach((T,ti)=>{
   const tag='Topic '+(TBASE+ti+1)+' of '+TALL;
   addSlide(tag,w=>{
-    w.append(h('h2',{class:'st',text:(TBASE+ti+1)+'. '+T.title}),h('div',{class:'st'},T.ill()),...T.pts.map(ptEl));
-    const a=h('div',{class:'card lab st'}),b=h('div',{class:'card lab st'});w.append(a,b);Lab(T,'home',a);Lab(T,'tech',b)});
+    w.append(h('h2',{class:'st',text:(TBASE+ti+1)+'. '+T.title}),h('div',{class:'st'},T.ill()),...T.pts.map(ptEl),h('p',{class:'try st',text:'👇 Try these commands in the cards below.'}));
+    const a=h('div',{class:'card lab st'});w.append(a);Lab(T,'home',a)});
+  addSlide(tag+' · 💻',w=>{
+    w.append(h('h2',{class:'st',text:'💻 Technical example'}),h('p',{class:'mu st',text:'The same commands with real file names, a terminal, and a repo page.'}));
+    const a=h('div',{class:'card lab st'});w.append(a);Lab(T,'tech',a)});
   addSlide(tag+' · 🧪',w=>{
     w.append(h('h2',{class:'st',text:'🧪 Try it yourself with squares'}),h('p',{class:'mu st',text:'Click a square to select it, then click a button. Nothing happens by itself.'}));
     const a=h('div',{class:'card lab st'});w.append(a);Lab(T,'sq',a)});

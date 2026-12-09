@@ -270,8 +270,9 @@ function fmtDate(ts){const d=new Date((ts+7200)*1000),p=x=>String(x).padStart(2,
 const short=h=>h.slice(0,7);
 const L=(t,c)=>c?[[t,c]]:t;            // an output line: string or [[text,class],...]
 
-function newRepo(){return{files:{},index:{},head:{b:'main'},branches:{main:null},tags:{},commits:{},objects:{},prev:null,n:0}}
+function newRepo(){return{files:{},index:{},head:{b:'main'},branches:{main:null},tags:{},commits:{},objects:{},prev:null,n:0,reflog:[]}}
 const clone=S=>JSON.parse(JSON.stringify(S));
+const rl=(S,h,m)=>{S.reflog.push({h,m})};   // reflog: every move of HEAD
 const linesBody=l=>enc.encode(l.map(x=>x+'\n').join(''));
 const hashLines=l=>oid('blob',linesBody(l));
 function putBlob(S,l){const h=hashLines(l);S.objects[h]={t:'blob',lines:l.slice()};return h}
@@ -286,7 +287,9 @@ const treeOf=(S,c)=>c?S.objects[S.commits[c].tree].e:{};
 function pick(pool,pre){if(!/^[0-9a-f]{4,40}$/i.test(pre))return null;pre=pre.toLowerCase();
   const m=Object.keys(pool).filter(h=>h.startsWith(pre));return m.length===1?m[0]:null}
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
-function rev(S,x){const m=/^(.+)~(\d+)$/.exec(x);
+function rev(S,x){const rm=/^HEAD@\{(\d+)\}$/.exec(x);
+  if(rm){const e=S.reflog[S.reflog.length-1-(+rm[1])];return e?e.h:null}
+  const m=/^(.+)~(\d+)$/.exec(x);
   if(m){let c=rev(S,m[1]);for(let i=0;c&&i<+m[2];i++)c=S.commits[c].parent;return c||null}
   if(x==='HEAD')return headC(S);if(has(S.branches,x))return S.branches[x];if(has(S.tags,x))return S.tags[x].c;return pick(S.commits,x)}
 function uniq(S,h){for(let k=4;k<40;k++){const p=h.slice(0,k);if(Object.keys(S.objects).filter(x=>x.startsWith(p)).length===1)return p}return h}
@@ -410,6 +413,7 @@ function run(S,cmd){
     const msg=mi>=0&&a[mi+1]?a[mi+1]:S.commits[old].msg;
     const par=am?S.commits[old].parent:headC(S),pt=treeOf(S,par),tree=putTree(S,S.index),id=putCommit(S,tree,par,msg,am?S.commits[old].ats||S.commits[old].ts:0);
     if(S.head.b)S.branches[S.head.b]=id;else S.head={d:id};
+    rl(S,id,'commit'+(am?' (amend)':par?'':' (initial)')+': '+msg.split('\n')[0]);
     const d=diffTrees(S,pt,S.index,objL(S),objL(S));
     let s=' '+plural(d.files,'file')+' changed';
     if(d.ins)s+=', '+plural(d.ins,'insertion')+'(+)';if(d.del)s+=', '+plural(d.del,'deletion')+'(-)';
@@ -453,6 +457,7 @@ function run(S,cmd){
     const tc=rev(S,t);if(!tc)return["fatal: ambiguous argument '"+t+"': unknown revision or path not in the working tree.","Use '--' to separate paths from revisions, like this:","'git <command> [<revision>...] -- [<file>...]'"];
     const oldIx=Object.assign({},S.index),T=treeOf(S,tc);
     if(S.head.b)S.branches[S.head.b]=tc;else S.head={d:tc};
+    rl(S,tc,'reset: moving to '+t);
     if(mode!=='soft')S.index=Object.assign({},T);
     if(mode==='hard'){Object.keys(oldIx).concat(Object.keys(T)).forEach(n=>{if(T[n])S.files[n]=S.objects[T[n]].lines.slice();else if(oldIx[n])delete S.files[n]});
       return['HEAD is now at '+short(tc)+' '+S.commits[tc].msg.split('\n')[0]]}
@@ -469,6 +474,7 @@ function run(S,cmd){
     Object.keys(HT).concat(Object.keys(NT)).forEach(n=>{if(NT[n]){S.index[n]=NT[n];S.files[n]=S.objects[NT[n]].lines.slice()}else{delete S.index[n];delete S.files[n]}});
     const par=headC(S),sub=cm.msg.split('\n')[0],msg='Revert "'+sub+'"\n\nThis reverts commit '+tc+'.',id=putCommit(S,putTree(S,NT),par,msg);
     if(S.head.b)S.branches[S.head.b]=id;else S.head={d:id};
+    rl(S,id,'revert: Revert "'+sub+'"');
     const d=diffTrees(S,HT,NT,objL(S),objL(S));
     let s=' '+plural(d.files,'file')+' changed';if(d.ins)s+=', '+plural(d.ins,'insertion')+'(+)';if(d.del)s+=', '+plural(d.del,'deletion')+'(-)';
     const o=['['+(S.head.b||'detached HEAD')+' '+short(id)+'] Revert "'+sub+'"',s];
@@ -484,6 +490,7 @@ function run(S,cmd){
       body='object '+tc+'\ntype commit\ntag '+name+'\ntagger '+AUTH+' '+ts+' +0200\n\n'+msg+'\n',id=oid('tag',enc.encode(body));
       S.objects[id]={t:'tag',body};S.tags[name]={c:tc,ann:id,ts,msg}}
     else S.tags[name]={c:tc,ann:null};return[]}
+  if(c==='reflog')return S.reflog.slice().reverse().map((e,i)=>[[short(e.h),'y'],...decor(S,e.h),[' HEAD@{'+i+'}: '+e.m,'']]);
   if(c==='config')return[];
   return["git: '"+c+"' is not a git command. See 'git --help'."]}
 function doSwitch(S,a){
@@ -503,7 +510,7 @@ function doSwitch(S,a){
   all.forEach(n=>{if(dirty(n))return;if(TT[n]){S.index[n]=TT[n];S.files[n]=S.objects[TT[n]].lines.slice()}else{delete S.index[n];delete S.files[n]}});
   const o=[];
   if(S.head.d)o.push('Previous HEAD position was '+short(S.head.d)+' '+S.commits[S.head.d].msg);
-  S.prev=S.head.b?{b:S.head.b}:{d:S.head.d};S.head=T;
+  const fromN=S.head.b||S.head.d;S.prev=S.head.b?{b:S.head.b}:{d:S.head.d};S.head=T;rl(S,tc,'checkout: moving from '+fromN+' to '+(T.b||tg));
   o.push(T.b?"Switched to branch '"+T.b+"'":'HEAD is now at '+short(tc)+' '+S.commits[tc].msg);
   return o}
 /* ===== UI helpers ===== */
@@ -642,7 +649,7 @@ const homeViews={
     const shelf=Object.keys(S.files).sort().map(n=>{const mod=un.some(a=>a[0]===n&&a[1]==='M'),nw=ut.includes(n);return pr('s:'+n,n,'',mod?['M','r']:nw?['??','r']:null)});
     un.filter(a=>a[1]==='D').forEach(a=>shelf.push(pr('s:'+a[0],a[0],' ghost',['D','r'])));
     const cart=st.map(([n,c])=>pr('c:'+n,n,'',[c,'g']));
-    const car=commitsAsc(S).map(c=>{const tg=tagsOf(S,c).map(t=>' 🏷️'+t).join(''),hd=headC(S)===c?' 🔖':'';
+    const car=commitsAsc(S).slice().reverse().map(c=>{const tg=tagsOf(S,c).map(t=>' 🏷️'+t).join(''),hd=headC(S)===c?' 🔖':'';
       return h('div',{class:'bag'},h('div',{class:'bt',text:'🛍️ '+short(c)+' '+S.commits[c].msg.split('\n')[0]+tg+hd}),filesOfCommit(S,c).map(f=>pr('k:'+c+':'+f,f,'','')))});
     box.textContent='';
     box.append(h('div',{class:'zones',dir:'ltr',style:'align-items:flex-end;gap:14px'},
@@ -720,6 +727,7 @@ function explain(cmd,out){
   if(c==='switch')return o0.startsWith('Switched')?'HEAD went to the branch.':o0.startsWith('HEAD is')?'HEAD is now on an old commit (detached HEAD).':o0.startsWith('Already')?'We are already on this branch.':'HEAD moved.';
   if(c==='diff')return out.length?'A line with + was added, and a line with - was removed.':'There is no difference between these two.';
   if(c==='show')return 'Shows the last commit and the changes in it.';
+  if(c==='reflog')return 'Shows every place HEAD has been, newest first. It also lists commits that are not on the branch any more.';
   if(c==='config')return 'No output means the setting was saved.';
   return ''}
 
@@ -733,6 +741,8 @@ function homeNote(cmd,out){
   if(c==='commit'&&a.includes('--amend'))return 'The last bag in your car was replaced with a new one (new hash).';
   if(c==='commit')return o0.startsWith('[')?'At the cashier you paid: the products moved from the cart to your car.':'The cart is empty, so there is nothing to pay for.';
   if(c==='restore')return a.includes('--staged')?'The product went back from the cart to the shelf. Your change is still there.':'The product on the shelf is back as it was in your car. Your change is gone.';
+  if(c==='reflog')return 'Like the trip diary of your car: every place it has been, even the bags you took out.';
+  if(c==='reset'&&a.some(x=>x.indexOf('@{')>=0))return 'Your car went back to where it was before. The bags are back in your car.';
   if(c==='reset')return a.includes('--soft')?'The last bag was taken out of your car. Its products are back in the shopping cart.':a.includes('--hard')?'The last bag was taken out of your car, and its products were thrown away.':'The last bag was taken out of your car. Its products went back to the shelf, not to the cart.';
   if(c==='log')return 'These are the bags in your car, newest first.';
   return null}
@@ -749,7 +759,7 @@ function boxesInto(el,S,home,n){
   const ch=changes(S),col=(t,items,k)=>{const c=h('div',{class:'col'+(k?' '+k:'')},h('small',t));items.forEach(x=>c.append(x));if(!items.length)c.append(h('div',{class:'em',text:'empty'}));return c};
   const w=wtList(S).map(o=>h('div',{class:'it '+cl(o.n)},nm(o.n),o.code&&codeSpan(o.code,'r')));
   const s=ch.st.map(([f,c])=>h('div',{class:'it '+cl(f)},nm(f),codeSpan(c,'g')));
-  const hc=headC(S),r=(hc?reach(S,hc):[]).map(c=>h('div',{class:'cmrow'},h('span',{class:'cmt',text:short(c)+' '+S.commits[c].msg.split('\n')[0]}),
+  const hc=headC(S),r=(hc?reach(S,hc):[]).map(c=>h('div',{class:'cmrow'},h('span',{class:'cmt',text:short(c)+' '+S.commits[c].msg.split('\n')[0]+tagsOf(S,c).map(t=>' 🏷️'+t).join('')}),
     filesOfCommit(S,c).map(f=>h('span',{class:'it fch '+cl(f)},nm(f)))));
   el.textContent='';el.append(col(home?'🗄️ Shelf (Working tree)':'🖥️ Working tree',w,home&&'hshelf'),col(home?'🛒 Cart (Staging area)':'🧺 Staging area',s,home&&'hcart'),col(home?'🚗 My car (Branch)':'📒 Branch',r,home&&'hcar'))}
 
@@ -878,7 +888,7 @@ const hs=(S,k)=>{const c=commitsAsc(S)[k];return c?uniq(S,c):''};
 const ed=(x,f)=>({label:'✏️ Edit '+f,act:'edit',f});
 const W_HARD='The changes in the working tree will be lost.';
 
-const TBASE=0,TALL=5;
+const TBASE=0,TALL=6;
 const TOPICS=[
 { // ---------- 1 restore
   short:'git restore and git restore --staged',title:'git restore: bring a file back',
@@ -935,11 +945,31 @@ const TOPICS=[
     {c:'git status -s',note:'M red: the changes are in the working tree only.'},
     {c:'git reset --hard HEAD~1',warn:1,note:'⚠️ main moved back to another commit, and the changes were erased from every area.'},
     {c:'git log --oneline',note:'The removed commits are faded now: they are no longer in the branch.'}]}}},
+{ // ---------- 4 reflog
+  short:'git reflog',title:'git reflog: find lost commits',
+  scen:'chain3',inputs:['file','msg'],def:0,sel:null,sq:selC,home:homeViews.files,sqv:sqViews.branch,
+  ill:()=>h('div',{class:'ill'},ib('📌','C3'),ar('r','reset --hard'),ib('📄','C2'),ar('g','HEAD@{1}'),ib('📌','C3')),
+  pts:[
+    {ic:'📜',t:'git reflog shows every place HEAD has been, newest first. It also lists commits that are not on your branch any more.',code:['git reflog']},
+    {ic:'🔢',t:'HEAD@{0} is where HEAD is now. HEAD@{1} is where it was one move before.'},
+    {ic:'🔍',t:'git log shows only the branch. git reflog shows the moves of HEAD, so you can find a commit you removed.'},
+    {warn:'git reset --hard HEAD@{1} sends the branch back to that place. The changes in the working tree will be lost.',code:['git reset --hard HEAD@{1}']},
+    {ic:'💡',t:'The reflog stays on your computer only, and old entries are cleaned after a while.'}],
+  buttons:x=>{const f=x.n.f[0];return[{cmd:'git log --oneline'},{cmd:'git reflog'},{cmd:'git reset --hard HEAD~1',warn:W_HARD},
+    {cmd:'git reset --hard HEAD@{1}',warn:W_HARD},{cmd:'git status -s'},ed(x,f),{cmd:'git add '+f},{cmd:'git commit -m "'+x.n.msg+'"'}]},
+  tr:{scen:'chain3',inputs:['file'],steps:n=>[
+    {c:'git log --oneline',note:'3 commits, and main is on the last one.'},
+    {c:'git reset --hard HEAD~1',warn:1,note:'⚠️ main moved back one commit. The last commit left the branch.'},
+    {c:'git log --oneline',note:'The last commit is not in the log any more.'},
+    {c:'git reflog',note:'But the reflog remembers it. It is HEAD@{1}.'},
+    {c:'git reset --hard HEAD@{1}',warn:1,note:'⚠️ HEAD went back to where it was. The commit is on the branch again.'},
+    {c:'git log --oneline',note:'All 3 commits are back.'}]}},
 ];
 const SUMMARY=[
  'git restore --staged takes the file out of the staging area safely. git restore erases changes in the working tree ⚠️.',
  'git commit --amend fixes the last commit, but it changes the hash.',
  'git reset moves the branch back: --soft keeps the staging area, --mixed keeps the working tree, and --hard erases both ⚠️.',
+ 'git reflog lists every place HEAD has been. It helps you find a lost commit and go back to it.',
 ];
 /* ===== build the deck ===== */
 function ptEl(p){
@@ -966,7 +996,10 @@ TOPICS.forEach((T,ti)=>{
   const tag='Topic '+(TBASE+ti+1)+' of '+TALL;
   addSlide(tag,w=>{
     w.append(h('h2',{class:'st',text:(TBASE+ti+1)+'. '+T.title}),h('div',{class:'st'},T.ill()),...T.pts.map(ptEl),h('p',{class:'try st',text:'👇 Try these commands in the cards below.'}));
-    const a=h('div',{class:'card lab st'}),b=h('div',{class:'card lab st'});w.append(a,b);Lab(T,'home',a);Lab(T,'tech',b)});
+    const a=h('div',{class:'card lab st'});w.append(a);Lab(T,'home',a)});
+  addSlide(tag+' · 💻',w=>{
+    w.append(h('h2',{class:'st',text:'💻 Technical example'}),h('p',{class:'mu st',text:'The same commands with real file names, a terminal, and a repo page.'}));
+    const a=h('div',{class:'card lab st'});w.append(a);Lab(T,'tech',a)});
   addSlide(tag+' · 🧪',w=>{
     w.append(h('h2',{class:'st',text:'🧪 Try it yourself with squares'}),h('p',{class:'mu st',text:'Click a square to select it, then click a button. Nothing happens by itself.'}));
     const a=h('div',{class:'card lab st'});w.append(a);Lab(T,'sq',a)});

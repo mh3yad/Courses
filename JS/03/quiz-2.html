@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>كويز switch | لوغاريتم</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3efe6;--card:#fbf9f4;--text:#2e3440;--muted:#6b7280;--teal:#3f7f8c;--gold:#c99a3f;--code:#2b313c;--line:#8883}
+@media (prefers-color-scheme:dark){:root{--bg:#1c2128;--card:#252b34;--text:#dde2ea;--muted:#98a2b3;--teal:#7fb8c4;--gold:#d9b36c;--code:#161b22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
+#app{position:relative;max-width:640px;margin:0 auto;text-align:center;padding:calc(60px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(30px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.logo{position:absolute;top:calc(10px + env(safe-area-inset-top));left:16px;height:40px;display:flex;align-items:center;padding:0 12px;border-radius:12px;background:var(--teal);color:var(--bg);font-weight:800;font-size:.9rem}
+.logo img{height:40px}
+.logo.big{position:static;width:fit-content;margin:0 auto 12px;height:auto;font-size:2rem;padding:8px 28px;border-radius:22px}
+.logo.big img{height:120px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 10px #0001}
+button,input,.btn{font:inherit;font-weight:600;border-radius:12px;padding:10px 18px}
+button,.btn{border:2px solid var(--teal);background:var(--teal);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-block;margin:4px}
+.btn.alt{background:transparent;color:var(--text)}
+input{border:2px solid var(--line);background:var(--card);color:var(--text);text-align:center;width:min(100%,300px)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ans{margin:0;border:3px solid transparent;color:#fff;min-height:74px;overflow-wrap:anywhere}
+.a0{background:#b5574f}.a1{background:#4a74a8}.a2{background:#a67c2e}.a3{background:#4f8a5f}
+.ans:disabled{opacity:.4;cursor:default}
+.ans.right{opacity:1;border-color:var(--text)}
+.big{font-size:2.4rem;font-weight:800;background:linear-gradient(90deg,var(--teal),var(--gold),var(--teal));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gr 3s linear infinite;overflow-wrap:anywhere}
+@keyframes gr{to{background-position:200% 0}}
+.spark{display:inline-block;animation:sp 1.2s ease-in-out infinite}
+@keyframes sp{50%{transform:scale(1.4) rotate(20deg)}}
+.count{font-size:5rem;font-weight:800;color:var(--teal)}
+.hud{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-weight:600;color:var(--muted)}
+.timer{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}
+.timer i{display:block;height:100%}
+pre{direction:ltr;text-align:left;background:var(--code);color:#dde2ea;border-radius:12px;padding:10px;overflow-x:auto;font:13px/1.7 ui-monospace,Menlo,Consolas,monospace}
+.conf{position:fixed;top:-12px;width:9px;height:14px;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const LOGO = ''; // data:image/png;base64,...
+const M = (q, o, why, code) => ({ type: 'M', q, o, why, code });
+const F = (q, a, why, code) => ({ type: 'F', q, a, why, code });
+const T = (q, a, why, code, cs) => ({ type: 'T', q, a, why, code, cs });
+const sw = (x, a, b) => `let x = ${x};\nswitch (x) {\n  case 1:\n    console.log("A");\n${a ? '    break;\n' : ''}  case 2:\n    console.log("B");\n${b ? '    break;\n' : ''}}`;
+
+/* order: 11 choice, 5 true/false, 5 typed. 7 per topic. */
+const QUESTIONS = [
+  // switch (4)
+  M('switch بنستخدمها علشان إيه؟', ['نختار كود حسب قيمة','نكرر الكود كتير','نعمل متغير جديد','نمسح متغير'], 'switch بتختار حسب القيمة.'),
+  M('هيطبع إيه؟', ['B','A','A و B','ولا حاجة'], 'x = 2 فدخلنا case 2.', sw(2, true, true)),
+  M('switch بيقارن بإيه؟', ['===','==','=','>'], 'نفس القيمة ونفس النوع.'),
+  M('لو مفيش case مناسبة ومفيش default، يحصل إيه؟', ['مفيش كود بيشتغل','أول case تشتغل','آخر case تشتغل','يظهر خطأ'], 'الـ switch بيتعدّى عادي.'),
+  // break (4)
+  M('break بتعمل إيه؟', ['تخرج من الـ switch','تعيد الـ switch','تمسح المتغير','تروح لأول case'], 'break يعني اقف واخرج.'),
+  M('هيطبع إيه؟', ['A و B','A بس','B بس','ولا حاجة'], 'مفيش break بعد case 1 فكمّلنا.', sw(1, false, true)),
+  M('هيطبع إيه؟', ['A بس','A و B','B بس','ولا حاجة'], 'break وقفتنا بعد A.', sw(1, true, true)),
+  M('لو نسينا break، الكود يعمل إيه؟', ['يكمّل على الـ case اللي بعدها','يقف فورًا','يبدأ من الأول','يظهر خطأ'], 'اسمها fall-through.'),
+  // default (3)
+  M('default بتشتغل إمتى؟', ['لما مفيش case مناسبة','قبل كل case دايمًا','لما أول case تناسب','مش بتشتغل أبدًا'], 'هي الاختيار الاحتياطي.'),
+  M('هيطبع إيه؟', ['غلط','واحد','واحد و غلط','ولا حاجة'], '5 مش 1، فروحنا default.', 'let x = 5;\nswitch (x) {\n  case 1:\n    console.log("واحد");\n    break;\n  default:\n    console.log("غلط");\n}'),
+  M('default شبه إيه في if؟', ['else','if','else if','===' ], 'الاتنين للحالة الباقية.'),
+  // switch (2), break (1), default (2)
+  F('switch بتقارن القيمة بالـ case بالترتيب.', true, 'من فوق لتحت.'),
+  F('في switch، النص "1" بيساوي case 1.', false, 'المقارنة بـ === والنوع مختلف.'),
+  F('من غير break، الـ case اللي بعدها بتتقارن الأول.', false, 'الكود بيكمّل من غير مقارنة.'),
+  F('لازم كل switch يكون فيها default.', false, 'default مش إجبارية.'),
+  F('default ممكن تشتغل لو القيمة مش في أي case.', true, 'ده دورها.'),
+  // switch (1), break (2), default (2)
+  T('اكتب الكلمة الناقصة:', ['switch'], 'بنبدأ بكلمة switch.', '____ (day) {\n  case 1:\n    console.log("A");\n    break;\n}', true),
+  T('اكتب الكلمة اللي تخرجنا من الـ switch:', ['break'], 'break بتخرجنا.', 'case 1:\n  console.log("A");\n  ____;', true),
+  T('الكود بيكمّل لتحت لو نسينا ____', ['break'], 'break هي اللي بتوقفه.'),
+  T('أكمل الكود:', ['default'], 'default للحالة الباقية.', 'switch (x) {\n  case 1:\n    console.log("A");\n    break;\n  ____:\n    console.log("B");\n}', true),
+  T('لو مفيش case مناسبة، الكود يروح لـ ____', ['default'], 'default هي الاحتياطي.')
+];
+const LIMIT = { M: 20, F: 15, T: 40 };
+const LABEL = { M: 'اختيار من متعدد', F: 'صح ولا غلط', T: 'أكمل' };
+const app = document.getElementById('app');
+let player = (new URLSearchParams(location.search).get('name') || '').slice(0, 20);
+let idx, score, streak, correct, timer = null, answered, keyHandler = null;
+
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function screen(big){
+  clearInterval(timer); keyHandler = null;
+  app.textContent = ''; window.scrollTo(0, 0);
+  const d = el('div', 'logo' + (big ? ' big' : ''));
+  if (LOGO){ const i = el('img'); i.src = LOGO; i.alt = 'لوغاريتم'; d.appendChild(i); }
+  else d.textContent = 'لوغاريتم';
+  app.appendChild(d);
+}
+function put(...e){ e.forEach(x => app.appendChild(x)); }
+function button(text, fn, cls){ const b = el('button', cls, text); b.onclick = fn; return b; }
+
+function start(){
+  screen(true);
+  const inp = el('input'); inp.maxLength = 20; inp.placeholder = 'اكتب اسمك'; inp.value = player;
+  const go = () => { const v = inp.value.trim(); if (!v) return inp.focus(); player = v.slice(0, 20); intro(); };
+  inp.onkeydown = e => { if (e.key === 'Enter') go(); };
+  put(el('h2', '', 'كويز switch 🎮'), inp, el('br'), button('يلا بينا', go));
+  inp.focus();
+}
+function intro(){
+  screen();
+  const s = el('div'); ['✨','👋','✨'].forEach(x => s.appendChild(el('span', 'spark', x)));
+  const c = el('div', 'count', '3');
+  put(el('div', 'big', player), s, c);
+  let n = 3;
+  idx = 0; score = 0; streak = 0; correct = { M: 0, F: 0, T: 0 };
+  timer = setInterval(() => { if (--n) c.textContent = n; else question(); }, 1000);
+}
+function shuffle(a){
+  for (let i = a.length - 1; i > 0; i--){ const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function norm(s, cs){
+  s = s.replace(/[ً-ٰٟـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, '').replace(/[;.،؛]+$/, '');
+  return cs ? s : s.toLowerCase();
+}
+function question(){
+  screen(); answered = false;
+  const q = QUESTIONS[idx];
+  const hud = el('div', 'hud');
+  [player, '⭐ ' + score, '🔥 ' + streak, (idx + 1) + ' / ' + QUESTIONS.length].forEach(x => hud.appendChild(el('span', '', x)));
+  const bar = el('div', 'timer'), fill = el('i'); bar.appendChild(fill);
+  const c = el('div', 'card'); c.appendChild(el('h3', '', q.q));
+  if (q.code) c.appendChild(el('pre', '', q.code));
+  put(hud, bar, c);
+  const limit = LIMIT[q.type] * 1000, t0 = Date.now();
+  const btns = [];
+  let input = null;
+
+  function finish(ok, timeout){
+    if (answered) return;
+    answered = true; clearInterval(timer); keyHandler = null;
+    const left = Math.max(0, 1 - (Date.now() - t0) / limit);
+    let pts = 0;
+    if (ok){
+      const bonus = Math.min(streak * 100, 500);
+      streak++; correct[q.type]++;
+      pts = Math.round(500 + 500 * left) + bonus;
+      score += pts;
+    } else streak = 0;
+    btns.forEach(b => { b.el.disabled = true; if (b.ok) b.el.classList.add('right'); });
+    if (input){ input.disabled = true; check.disabled = true; }
+    const r = el('div', 'card');
+    r.appendChild(el('h3', '', ok ? '✅ صح! +' + pts : timeout ? '⏰ الوقت خلص' : '❌ غلط'));
+    if (!ok && q.type === 'T'){ const a = el('p', '', 'الإجابة: '); const b = el('bdi', '', q.a[0]); a.appendChild(b); r.appendChild(a); }
+    r.appendChild(el('p', '', q.why));
+    const next = button('التالي', () => { idx++; idx < QUESTIONS.length ? question() : result(); });
+    r.appendChild(next); put(r);
+    r.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  let check = null;
+  if (q.type === 'T'){
+    input = el('input'); input.dir = 'auto'; input.autocomplete = 'off'; input.autocapitalize = 'off'; input.spellcheck = false;
+    const submit = () => { if (answered || !input.value.trim()) return; const v = norm(input.value, q.cs); finish(q.a.some(a => norm(a, q.cs) === v)); };
+    input.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); submit(); } };
+    check = button('تأكيد', submit);
+    put(input, check); input.focus();
+  } else {
+    const opts = q.type === 'M' ? shuffle(q.o.map((t, i) => ({ t, ok: i === 0 }))) : [{ t: 'صح', ok: q.a }, { t: 'غلط', ok: !q.a }];
+    const g = el('div', 'grid');
+    opts.forEach((o, i) => {
+      const b = button('', () => finish(o.ok), 'ans a' + i);
+      b.appendChild(el('span', '', ['▲','◆','●','■'][i] + ' '));
+      b.appendChild(el('bdi', '', o.t));
+      g.appendChild(b); btns.push({ el: b, ok: o.ok });
+    });
+    put(g);
+    keyHandler = k => { const b = btns[k - 1]; if (b) b.el.click(); };
+  }
+  const tick = () => {
+    const left = Math.max(0, 1 - (Date.now() - t0) / limit);
+    fill.style.width = left * 100 + '%';
+    fill.style.background = left > .5 ? '#4f8a5f' : left > .25 ? '#c99a3f' : '#b5574f';
+    if (!left) finish(false, true);
+  };
+  tick(); timer = setInterval(tick, 100);
+}
+function result(){
+  screen();
+  const got = correct.M + correct.F + correct.T, pct = got / QUESTIONS.length * 100;
+  const rank = pct >= 90 ? '🏆 أستاذ switch' : pct >= 70 ? '🌟 شاطر جدًا' : pct >= 50 ? '👍 كويس' : '🔁 حاول تاني';
+  const c = el('div', 'card');
+  [el('p', '', 'شهادة إتمام كويز switch'), el('div', 'big', player), el('h2', '', rank), el('h3', '', 'النقاط: ' + score), el('p', '', got + ' / ' + QUESTIONS.length + ' إجابة صح')].forEach(x => c.appendChild(x));
+  for (const k in LABEL) c.appendChild(el('p', '', LABEL[k] + ': ' + correct[k] + ' / ' + QUESTIONS.filter(q => q.type === k).length));
+  const back = el('a', 'btn alt', 'رجوع للشرح'); back.href = 'lesson.html';
+  put(c, button('العب تاني', start), back);
+  if (pct >= 50) for (let i = 0; i < 80; i++){
+    const p = el('i', 'conf');
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.background = ['#3f7f8c','#c99a3f','#b5574f','#4f8a5f'][i % 4];
+    p.style.animationDuration = 2 + Math.random() * 2.5 + 's';
+    p.style.animationDelay = Math.random() + 's';
+    p.onanimationend = () => p.remove();
+    document.body.appendChild(p);
+  }
+}
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || !keyHandler) return;
+  if (/^[1-4]$/.test(e.key)) keyHandler(+e.key);
+});
+start();
+</script>
+</body>
+</html>

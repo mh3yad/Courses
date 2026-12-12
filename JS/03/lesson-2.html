@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>switch في JavaScript | لوغاريتم</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3efe6;--card:#fbf9f4;--text:#2e3440;--muted:#6b7280;--teal:#3f7f8c;--gold:#c99a3f;--code:#2b313c;--line:#8883;
+--c1:#cfe3e6;--c2:#f0dfba;--c3:#d9e5c8;--c4:#e8d5e0;--ink:#2e3440}
+@media (prefers-color-scheme:dark){:root{--bg:#1c2128;--card:#252b34;--text:#dde2ea;--muted:#98a2b3;--teal:#7fb8c4;--gold:#d9b36c;--code:#161b22;
+--c1:#2f4b51;--c2:#54462a;--c3:#3c4a2e;--c4:#4d3a47;--ink:#eef1f6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
+.slide{display:none;position:relative;max-width:720px;margin:0 auto;padding:calc(60px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.slide.active{display:block}
+.slide.active>*:not(.logo){animation:in .45s both;animation-delay:var(--d,0s)}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+h1{font-size:2rem;margin:.3em 0;color:var(--teal);text-align:center}
+h2{margin:.2em 0;color:var(--teal);font-size:1.5rem}
+h3{margin:0 0 .4em;font-size:1.05rem}
+p{margin:.4em 0}
+.muted{color:var(--muted)}
+.center{text-align:center}
+.card{background:var(--card);border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 2px 10px #0001}
+.logo{position:absolute;top:calc(10px + env(safe-area-inset-top));left:16px;height:40px;display:flex;align-items:center;justify-content:center;padding:0 12px;border-radius:12px;background:var(--teal);color:var(--bg);font-weight:800;font-size:.9rem}
+.logo img{height:40px}
+.logo.big{position:static;width:fit-content;margin:0 auto;height:auto;font-size:2rem;padding:8px 28px;border-radius:22px}
+.logo.big img{height:120px}
+.float{display:inline-block;font-size:2.4rem;animation:fl 3s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-9px) rotate(6deg)}}
+button,.btn{font:inherit;font-weight:600;border:2px solid var(--teal);background:transparent;color:var(--text);border-radius:12px;padding:6px 14px;cursor:pointer;text-decoration:none}
+button.sel,.btn.main,button.main{background:var(--teal);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+label{font-size:.85rem;color:var(--muted);display:flex;flex-direction:column}
+input{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px 8px}
+input[type=number]{width:78px;direction:ltr}
+.items{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;width:fit-content;max-width:100%;margin-right:auto}
+.item{min-width:70px;min-height:70px;padding:8px;border-radius:12px;background:var(--bgc);color:var(--ink);text-align:center;line-height:1.3;font-size:.85rem;border:3px solid transparent;opacity:.55;transition:.3s}
+.item b{display:block;font-size:1.6rem}
+.item.on{opacity:1;border-color:var(--gold);transform:translateY(-5px);box-shadow:0 6px 14px #0003}
+.result{font-weight:800;min-height:1.6em;margin:8px 0}
+.frame{border:2px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg)}
+.bar{display:flex;gap:6px;align-items:center;padding:6px 10px;background:var(--line);direction:ltr;font-size:.8rem}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--gold)}
+.url{flex:1;background:var(--card);border-radius:8px;padding:0 8px}
+.screen{padding:12px}
+.phone{max-width:290px;margin:0 auto;border-width:8px;border-radius:28px}
+.phone .items{margin:0 auto;justify-content:center}
+pre{direction:ltr;text-align:left;background:var(--code);color:#dde2ea;border-radius:12px;padding:10px;overflow-x:auto;font:13px/1.7 ui-monospace,Menlo,Consolas,monospace;margin:8px 0}
+.ln{display:block;white-space:pre;min-height:1.7em;padding:0 6px;border-radius:5px}
+.ln.now{background:#c99a3f4d;box-shadow:inset 3px 0 #d9b36c}
+.t-k{color:#7fb8c4}.t-p{color:#d9b36c}.t-s{color:#a9c98f;unicode-bidi:isolate}.t-x{color:#98a2b3}
+.squares{display:flex;gap:10px;width:fit-content;margin:10px auto 10px 0;align-items:flex-start;direction:ltr}
+.box{width:76px;min-height:76px;border-radius:14px;background:var(--line);display:flex;align-items:center;justify-content:center;font-size:1.7rem;font-weight:800;border:3px solid transparent;transition:.3s}
+.box.on{border-color:var(--gold);transform:translateY(-6px) scale(1.05);color:var(--ink)}
+.box.on:nth-child(1){background:var(--c1)}.box.on:nth-child(2){background:var(--c2)}.box.on:nth-child(3){background:var(--c3)}
+details{margin:8px 0;background:var(--card);border-radius:12px;padding:8px 12px}
+summary{cursor:pointer;font-weight:800;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▶";display:inline-block;margin-inline-end:8px;color:var(--teal);transition:.25s}
+details[open] summary::before{transform:rotate(90deg)}
+.mem{display:flex;flex-wrap:wrap;gap:10px}
+.var{border:2px solid var(--teal);border-radius:12px;padding:4px 14px;text-align:center;min-width:90px}
+.var div{font-weight:800}
+.flash{animation:fs .8s}
+@keyframes fs{30%{background:#c99a3f88;transform:scale(1.08)}}
+.why{min-height:3.2em;font-weight:600}
+.nav{position:fixed;bottom:0;left:0;right:0;direction:ltr;display:flex;justify-content:center;gap:18px;align-items:center;background:var(--card);padding:10px 10px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px #0002}
+.prog{position:fixed;top:0;left:0;right:0;height:5px;background:var(--line);z-index:2}
+.prog i{display:block;height:100%;background:var(--teal);transition:.3s}
+ul{padding-inline-start:20px}
+</style>
+</head>
+<body>
+<div class="prog"><i id="prog"></i></div>
+<main id="deck"></main>
+<nav class="nav"><button id="prev">◀ السابق</button><span id="count" class="muted"></span><button id="next" class="main">التالي ▶</button></nav>
+<script>
+const LOGO = ''; // data:image/png;base64,...
+const deck = document.getElementById('deck');
+let studentName = '';
+const onLeave = [];
+
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function add(parent, ...kids){ kids.forEach(k => parent.appendChild(k)); return parent; }
+function logo(big){
+  const d = el('div', 'logo' + (big ? ' big' : ''));
+  if (LOGO){ const i = el('img'); i.src = LOGO; i.alt = 'لوغاريتم'; d.appendChild(i); }
+  else d.textContent = 'لوغاريتم';
+  return d;
+}
+function slide(){
+  const s = el('section', 'slide');
+  if (deck.children.length) s.appendChild(logo(false));
+  deck.appendChild(s);
+  return s;
+}
+function card(parent, title){
+  const c = el('div', 'card');
+  if (title) c.appendChild(el('h3', '', title));
+  parent.appendChild(c);
+  return c;
+}
+
+/* ---------- highlighter (DOM only) ---------- */
+function paint(line, lang){
+  const frag = document.createDocumentFragment();
+  const re = {
+    js: /("[^"]*"|'[^']*'|\b\d+(?:\.\d+)?\b)|\b(switch|case|break|default|let|const)\b|(\b[a-zA-Z_]\w*(?=\s*\()|(?<=\.)[a-zA-Z_]\w*)|([{}()\[\];:.,=])/g,
+    html: /("[^"]*"|(?<=>)[^<]+(?=<))|(<\/?[a-zA-Z]+|\/?>)|([a-zA-Z-]+(?==))|(=)/g,
+    css: /(#[0-9a-fA-F]{3,6}\b|(?<=:\s*)[^;{}]+(?=;))|(^\s*[.#]?[\w.\-:()]+(?=\s*\{))|([a-z-]+(?=\s*:))|([{};:])/g
+  }[lang];
+  const cls = ['t-s', 't-k', 't-p', 't-x'];
+  let last = 0, m;
+  while ((m = re.exec(line))){
+    frag.appendChild(document.createTextNode(line.slice(last, m.index)));
+    const i = [1,2,3,4].findIndex(g => m[g] !== undefined);
+    frag.appendChild(el('span', cls[i], m[0]));
+    last = m.index + m[0].length;
+  }
+  frag.appendChild(document.createTextNode(line.slice(last)));
+  return frag;
+}
+function code(pre, lines, lang, now){
+  pre.textContent = '';
+  lines.forEach((l, i) => {
+    const s = el('span', 'ln' + (i === now ? ' now' : ''));
+    s.appendChild(paint(l, lang || 'js'));
+    pre.appendChild(s);
+  });
+}
+
+/* ---------- switch logic ---------- */
+function run(cfg, x){
+  const hit = [];
+  let on = false, stopped = false;
+  for (let i = 0; i < cfg.cases.length; i++){
+    if (!on && x === cfg.cases[i].n) on = true;
+    if (on){
+      hit.push(i);
+      if (cfg.cases[i].brk){ stopped = true; break; }
+    }
+  }
+  return { hit, def: !!cfg.def && !stopped };
+}
+function codeLines(cfg, x){
+  const L = ['let ' + cfg.v + ' = ' + x + ';', '', 'switch (' + cfg.v + ') {'];
+  cfg.cases.forEach(c => {
+    L.push('  case ' + c.n + ':');
+    if (c.text) L.push('    console.log("' + c.text + '");');
+    if (c.brk) L.push('    break;');
+  });
+  if (cfg.def) L.push('  default:', '    console.log("' + cfg.def.text + '");');
+  L.push('}');
+  return L;
+}
+const clone = o => JSON.parse(JSON.stringify(o));
+
+/* number inputs: x + every case number */
+function inputs(parent, cfg, state, onChange){
+  const row = el('div', 'row');
+  const fields = [];
+  const make = (label, get, set) => {
+    const lb = el('label', '', label), inp = el('input');
+    inp.type = 'number';
+    inp.addEventListener('input', () => {
+      const v = Number(inp.value);
+      if (inp.value.trim() === '' || !Number.isFinite(v)) return;
+      set(v); onChange(true);
+    });
+    lb.appendChild(inp); row.appendChild(lb);
+    fields.push(() => { if (document.activeElement !== inp) inp.value = get() === null ? '' : get(); });
+  };
+  make(cfg.v, () => state.x, v => state.x = v);
+  state.cfg.cases.forEach((c, i) => make('case رقم ' + (i + 1), () => state.cfg.cases[i].n, v => state.cfg.cases[i].n = v));
+  parent.appendChild(row);
+  return () => fields.forEach(f => f());
+}
+
+/* ---------- 🏠 and 💻 cards ---------- */
+function example(parent, title, cfg, opt){
+  const c = card(parent, title);
+  c.appendChild(el('p', '', opt.intro));
+  const state = { x: null, cfg: clone(cfg) };
+  let host = c;
+  if (opt.frame){
+    host = el('div', 'screen');
+    const f = el('div', 'frame' + (opt.frame === 'phone' ? ' phone' : ''));
+    const b = el('div', 'bar');
+    if (opt.frame === 'phone') add(b, el('span', '', '📶'), el('span', 'url', opt.url), el('span', '', '🔋'));
+    else add(b, el('span', 'dot'), el('span', 'dot'), el('span', 'url', opt.url));
+    add(f, b, host); c.appendChild(f);
+  }
+  const items = el('div', 'items'); items.dir = 'ltr';
+  const result = el('div', 'result');
+  add(host, items, result);
+  const btns = el('div', 'row'); c.appendChild(btns);
+  let breakBtns = null;
+  if (opt.toggle){
+    breakBtns = el('div', 'row'); c.appendChild(breakBtns);
+    [['مع break', true], ['من غير break', false]].forEach(([t, v]) => {
+      const b = el('button', '', t);
+      b.onclick = () => { state.cfg.cases.forEach(k => k.brk = v); render(); };
+      b.dataset.v = v; breakBtns.appendChild(b);
+    });
+  }
+  const sync = inputs(c, cfg, state, () => render());
+  const pre = el('pre'); c.appendChild(pre);
+  const reset = el('button', '', '🔄 من الأول');
+  reset.onclick = () => { state.x = null; state.cfg = clone(cfg); render(); };
+  c.appendChild(reset);
+
+  function render(){
+    const cases = state.cfg.cases;
+    const r = state.x === null ? { hit: [], def: false } : run(state.cfg, state.x);
+    items.textContent = '';
+    const all = cases.map((k, i) => ({ k, on: r.hit.includes(i), tag: 'case ' + k.n }));
+    if (state.cfg.def) all.push({ k: state.cfg.def, on: r.def, tag: 'default' });
+    all.forEach((a, i) => {
+      const it = el('div', 'item' + (a.on ? ' on' : ''));
+      it.style.setProperty('--bgc', 'var(--c' + (i % 4 + 1) + ')');
+      add(it, el('b', '', a.k.icon), el('div', '', a.k.text), el('small', '', a.tag));
+      items.appendChild(it);
+    });
+    const out = r.hit.map(i => cases[i].text).filter(Boolean);
+    if (r.def) out.push(state.cfg.def.text);
+    result.textContent = state.x === null ? '👆 اختار رقم' : out.length ? '✅ ' + out.join(' + ') : '❔ مفيش case بنفس الرقم';
+    btns.textContent = '';
+    let other = 9; while (cases.some(k => k.n === other)) other++;
+    [...cases.map(k => k.n), other].forEach(n => {
+      const b = el('button', state.x === n ? 'sel' : '', cfg.v + ' = ' + n);
+      b.dir = 'ltr';
+      b.onclick = () => { state.x = n; render(); };
+      btns.appendChild(b);
+    });
+    if (breakBtns) [...breakBtns.children].forEach(b => b.className = String(cases[0].brk) === b.dataset.v ? 'sel' : '');
+    sync();
+    code(pre, codeLines(state.cfg, state.x === null ? '?' : state.x));
+  }
+  render();
+}
+
+/* ---------- 🧪 squares demo ---------- */
+function demo(cfg, opt){
+  const s = slide();
+  s.appendChild(el('h2', '', '🧪 جرّب بنفسك بمربعات'));
+  s.appendChild(el('p', 'muted', opt.intro));
+  const c = card(s);
+  const state = { x: null, cfg: clone(cfg) };
+  const stage = el('div');
+  const squares = el('div', 'squares');
+  const msg = el('div', 'result msg'); msg.id = 'msg';
+  const btns = el('div', 'row');
+  let breakBtns = null;
+  add(stage, squares, msg); add(c, stage, btns);
+  if (opt.toggle){
+    breakBtns = el('div', 'row'); c.appendChild(breakBtns);
+    [['مع break', true], ['من غير break', false]].forEach(([t, v]) => {
+      const b = el('button', '', t);
+      b.onclick = () => { state.cfg.cases.forEach(k => k.brk = v); render(); };
+      b.dataset.v = v; breakBtns.appendChild(b);
+    });
+  }
+  const sync = inputs(c, cfg, state, () => render());
+  const pre = el('pre'); c.appendChild(pre);
+  const reset = el('button', '', '🔄 من الأول');
+  reset.onclick = () => { state.x = null; state.cfg = clone(cfg); render(); };
+  c.appendChild(reset);
+  const acc = {};
+  ['HTML', 'CSS', 'JS'].forEach(n => {
+    const d = el('details'); acc[n] = el('pre');
+    add(d, el('summary', '', n), acc[n]); s.appendChild(d);
+  });
+
+  function jsLines(){
+    const L = ["const boxes = document.querySelectorAll('.box');", "const msg = document.querySelector('#msg');", 'let ' + cfg.v + ' = ' + state.x + ';', '', 'switch (' + cfg.v + ') {'];
+    state.cfg.cases.forEach((k, i) => {
+      L.push('  case ' + k.n + ':', "    boxes[" + i + "].classList.add('on');");
+      if (k.brk) L.push('    break;');
+    });
+    if (state.cfg.def) L.push('  default:', '    msg.textContent = "' + state.cfg.def.text + '";');
+    L.push('}');
+    return L;
+  }
+  function render(){
+    const cases = state.cfg.cases;
+    squares.textContent = ''; msg.textContent = '';
+    cases.forEach(k => squares.appendChild(el('div', 'box', k.n)));
+    btns.textContent = '';
+    let other = 9; while (cases.some(k => k.n === other)) other++;
+    [...cases.map(k => k.n), ...(state.cfg.def ? [other] : [])].forEach(n => {
+      const b = el('button', state.x === n ? 'sel' : '', cfg.v + ' = ' + n);
+      b.dir = 'ltr';
+      b.onclick = () => { state.x = n; render(); };
+      btns.appendChild(b);
+    });
+    if (breakBtns) [...breakBtns.children].forEach(b => b.className = String(cases[0].brk) === b.dataset.v ? 'sel' : '');
+    sync();
+    if (state.x === null){
+      msg.textContent = '👆 دوس على زرار';
+      code(pre, ['// دوس على زرار عشان تشوف الكود']);
+    } else {
+      const lines = jsLines();
+      /* the shown code really runs, scoped to this demo */
+      new Function('document', lines.join('\n'))({ querySelectorAll: q => stage.querySelectorAll(q), querySelector: () => msg });
+      code(pre, lines.slice(2));
+    }
+    code(acc.HTML, ['<div class="squares">', ...cases.map(k => '  <div class="box">' + k.n + '</div>'), '</div>', '<p id="msg"></p>'], 'html');
+    const color = ['#cfe3e6', '#f0dfba', '#d9e5c8'][Math.max(0, cases.findIndex(k => k.n === state.x))];
+    code(acc.CSS, ['.squares {', '  display: flex;', '  gap: 10px;', '}', '.box {', '  width: 76px;', '  height: 76px;', '  background: #dddddd;', '}', '.box.on {', '  background: ' + color + ';', '}'], 'css');
+    code(acc.JS, state.x === null ? ['// اختار قيمة الأول'] : jsLines());
+  }
+  render();
+}
+
+/* ---------- step tracer ---------- */
+function makeSteps(cfg, x){
+  const lines = codeLines(cfg, x), steps = [], out = [];
+  let ln = 0, on = false, stopped = false, have = false;
+  const snap = (line, why) => steps.push({ line, why, x: have ? x : '—', out: out.slice() });
+  have = true; snap(0, 'عملنا المتغير ' + cfg.v + ' وقيمته ' + x);
+  snap(2, 'switch هياخد قيمة ' + cfg.v);
+  ln = 3;
+  for (const c of cfg.cases){
+    if (!on){
+      on = x === c.n;
+      snap(ln, x + ' === ' + c.n + ' ؟ ' + (on ? '✅ true' : '❌ false'));
+    } else snap(ln, 'مفيش break.. بنكمّل من غير مقارنة');
+    ln++;
+    if (c.text){ if (on){ out.push(c.text); snap(ln, 'طبعنا: ' + c.text); } ln++; }
+    if (c.brk){ if (on){ snap(ln, 'break: اخرج من الـ switch'); stopped = true; } ln++; }
+    if (stopped) break;
+  }
+  if (cfg.def && !stopped){
+    const d = lines.indexOf('  default:');
+    snap(d, on ? 'مفيش break.. دخلنا default' : 'مفيش case مناسبة، فروحنا default');
+    out.push(cfg.def.text);
+    snap(d + 1, 'طبعنا: ' + cfg.def.text);
+  }
+  snap(lines.length - 1, 'خلصنا 🎉');
+  return { lines, steps };
+}
+function tracer(title, cfg, x0){
+  const s = slide();
+  s.appendChild(el('h2', '', title));
+  const c = card(s);
+  const state = { x: x0, cfg: clone(cfg) };
+  let data, i = 0, timer = null, prevX, prevOut;
+  const sync = inputs(c, cfg, state, () => restart());
+  const pre = el('pre'), why = el('p', 'why');
+  const mem = el('div', 'mem');
+  const vx = el('div', 'var'), vo = el('div', 'var'), xv = el('div'), ov = el('div');
+  xv.dir = 'ltr';
+  add(vx, el('small', 'muted', cfg.v), xv); add(vo, el('small', 'muted', 'console'), ov); add(mem, vx, vo);
+  const row = el('div', 'row'), n = el('span', 'muted');
+  const back = el('button', '', '↩ رجوع'), step = el('button', 'main', 'خطوة ⏭'), auto = el('button', '', '▶ تشغيل'), reset = el('button', '', '🔄 من الأول');
+  add(row, back, step, auto, reset, n);
+  add(c, pre, el('h3', '', '🧠 الذاكرة'), mem, why, row);
+
+  function stop(){ clearInterval(timer); timer = null; auto.textContent = '▶ تشغيل'; }
+  function flash(e){ e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash'); }
+  function show(){
+    const st = i ? data.steps[i - 1] : { line: -1, why: 'دوس "خطوة" عشان نبدأ 👇', x: '—', out: [] };
+    code(pre, data.lines, 'js', st.line);
+    why.textContent = st.why;
+    xv.textContent = st.x; ov.textContent = st.out.join(' | ') || '—';
+    if (i && prevX !== st.x) flash(vx);
+    if (i && prevOut !== ov.textContent) flash(vo);
+    prevX = st.x; prevOut = ov.textContent;
+    n.textContent = 'خطوة ' + i + ' / ' + data.steps.length;
+    back.disabled = i === 0; step.disabled = i === data.steps.length;
+    sync();
+  }
+  function restart(){ stop(); data = makeSteps(state.cfg, state.x); i = 0; prevX = '—'; prevOut = '—'; show(); }
+  function forward(){ if (i < data.steps.length){ i++; show(); } if (i === data.steps.length) stop(); }
+  step.onclick = () => { stop(); forward(); };
+  back.onclick = () => { stop(); if (i){ i--; show(); } };
+  auto.onclick = () => {
+    if (timer) return stop();
+    if (i === data.steps.length) restart();
+    auto.textContent = '⏸ إيقاف';
+    forward(); timer = setInterval(forward, 1300);
+  };
+  reset.onclick = () => { state.x = x0; state.cfg = clone(cfg); restart(); };
+  onLeave.push(stop);
+  restart();
+}
+
+/* ---------- content ---------- */
+function topicSlide(title, emoji, points){
+  const s = slide();
+  s.appendChild(el('h2', '', title));
+  const c = card(s);
+  const f = el('div', 'center'); f.appendChild(el('span', 'float', emoji)); c.appendChild(f);
+  points.forEach(p => c.appendChild(el('p', '', p)));
+  return s;
+}
+const K = (n, text, icon, brk = true) => ({ n, text, icon, brk });
+
+/* title */
+const t = slide();
+add(t, logo(true), el('h1', '', 'switch في JavaScript'), el('p', 'center muted', 'اختار طريق واحد من كذا طريق 🔀'));
+const list = card(t, 'هنتعلم:');
+const ul = el('ul');
+['switch: نختار حسب القيمة', 'break: نقف ونخرج', 'default: لو مفيش ولا اختيار مناسب'].forEach(x => ul.appendChild(el('li', '', x)));
+list.appendChild(ul);
+const nc = card(t);
+const nl = el('label', '', 'اسمك (اختياري)'), ni = el('input'), hi = el('p', 'result');
+ni.maxLength = 20; nl.appendChild(ni); add(nc, nl, hi);
+
+/* 1. switch */
+const s1 = topicSlide('1️⃣ switch', '🔀', [
+  'switch بياخد قيمة واحدة.',
+  'بيقارنها بكل case بالترتيب.',
+  'أول case تساوي القيمة، الكود بتاعها يشتغل.',
+  'المقارنة بتكون بـ === (نفس القيمة ونفس النوع).']);
+const bus = { v: 'bus', cases: [K(1, 'المدرسة', '🏫'), K(2, 'السوق', '🛒'), K(3, 'المسجد', '🕌')] };
+example(s1, '🏠 من حياتنا: رقم الأتوبيس', bus, { intro: 'كل رقم أتوبيس بيروح مكان.' });
+const phone = { v: 'key', cases: [K(1, 'الرصيد', '💰'), K(2, 'الباقات', '📦'), K(3, 'خدمة العملاء', '📞')] };
+example(s1, '💻 من الشغل: قائمة الموبايل', phone, { intro: 'اضغط رقم، تفتح خدمة.', frame: 'phone', url: '*100#' });
+demo({ v: 'x', cases: [K(1, '1', ''), K(2, '2', ''), K(3, '3', '')] }, { intro: 'كل قيمة بتنوّر مربع واحد.' });
+tracer('👣 switch خطوة بخطوة', bus, 2);
+
+/* 2. break */
+const s2 = topicSlide('2️⃣ break', '🛑', [
+  'break معناها: اقف واخرج من الـ switch.',
+  'لو نسيتها، الكود هيكمّل على الـ case اللي بعدها.',
+  'وهيكمّل من غير ما يقارن! اسمها fall-through.']);
+const lamps = { v: 'room', cases: [K(1, 'نور الصالة', '💡'), K(2, 'نور المطبخ', '🍳'), K(3, 'نور الأوضة', '🛏️')] };
+example(s2, '🏠 من حياتنا: نور البيت', lamps, { intro: 'جرّب من غير break وشوف كام نور هينوّر.', toggle: true });
+const perms = { v: 'role', cases: [K(1, 'امسح', '🗑️', false), K(2, 'عدّل', '✏️', false), K(3, 'اقرأ', '📖')] };
+example(s2, '💻 من الشغل: صلاحيات موقع', perms, { intro: 'المدير (1) له كل حاجة. هنا سبنا break بقصد.', frame: 'web', url: 'school.example/admin' });
+demo({ v: 'x', cases: [K(1, '1', ''), K(2, '2', ''), K(3, '3', '')] }, { intro: 'بدّل بين: مع break ومن غير break.', toggle: true });
+tracer('👣 من غير break', { v: 'x', cases: [K(1, 'واحد', '', false), K(2, 'اتنين', '', false), K(3, 'تلاتة', '')] }, 1);
+
+/* 3. default */
+const s3 = topicSlide('3️⃣ default', '🛟', [
+  'default بتشتغل لو مفيش ولا case مناسبة.',
+  'زي else في if.',
+  'بنكتبها في الآخر، ومش إجبارية.']);
+const fruit = { v: 'box', cases: [K(1, 'تفاح', '🍎'), K(2, 'موز', '🍌'), K(3, 'برتقال', '🍊')], def: { text: 'مش موجود', icon: '🚫' } };
+example(s3, '🏠 من حياتنا: محل الفاكهة', fruit, { intro: 'رقم غلط؟ البياع يقولك: مش موجود.' });
+const site = { v: 'page', cases: [K(1, 'الرئيسية', '🏠'), K(2, 'الدروس', '📚'), K(3, 'تواصل', '✉️')], def: { text: '404 الصفحة مش موجودة', icon: '🔍' } };
+example(s3, '💻 من الشغل: صفحات موقع', site, { intro: 'لينك غلط؟ يظهر 404.', frame: 'web', url: 'logharitm.example' });
+demo({ v: 'x', cases: [K(1, '1', ''), K(2, '2', ''), K(3, '3', '')], def: { text: 'default: مفيش مربع' } }, { intro: 'جرّب رقم مش موجود.' });
+tracer('👣 default خطوة بخطوة', fruit, 7);
+
+/* mixed */
+tracer('🧩 الثلاثة مع بعض', { v: 'day', cases: [K(5, '', '', false), K(6, 'إجازة', ''), K(1, 'مدرسة', '')], def: { text: 'يوم تاني' } }, 5);
+deck.lastChild.appendChild(el('p', 'muted', 'ملحوظة: case 5 و case 6 ليهم نفس الكود.'));
+
+/* summary */
+const sm = slide();
+sm.appendChild(el('h2', '', '📝 الخلاصة'));
+const su = el('ul');
+['switch بيقارن قيمة واحدة بكذا case.', 'المقارنة بـ ===.', 'break بيخرجك من الـ switch.', 'من غير break الكود بيكمّل لتحت.', 'default لو مفيش ولا case مناسبة.'].forEach(x => su.appendChild(el('li', '', x)));
+card(sm).appendChild(su);
+
+/* final */
+const fin = slide();
+const fc = el('div', 'center');
+add(fc, el('span', 'float', '🏆'), el('h1', '', 'جاهز للتحدي؟'));
+const go = el('a', 'btn main', 'ابدأ الكويز 🎮'); go.href = 'quiz.html';
+fc.appendChild(go); fin.appendChild(fc);
+
+ni.addEventListener('input', () => {
+  studentName = ni.value.trim().slice(0, 20);
+  hi.textContent = studentName ? 'أهلاً يا ' + studentName + ' 👋' : '';
+  go.href = 'quiz.html' + (studentName ? '?name=' + encodeURIComponent(studentName) : '');
+});
+
+/* ---------- navigation ---------- */
+const slides = [...deck.children];
+let cur = 0;
+slides.forEach(s => [...s.children].forEach((c, i) => c.style.setProperty('--d', i * 0.09 + 's')));
+function go2(n){
+  if (n < 0 || n >= slides.length) return;
+  onLeave.forEach(f => f());
+  slides[cur].classList.remove('active');
+  cur = n;
+  slides[cur].classList.add('active');
+  window.scrollTo(0, 0);
+  document.getElementById('count').textContent = (cur + 1) + ' / ' + slides.length;
+  document.getElementById('prog').style.width = (cur + 1) / slides.length * 100 + '%';
+  document.getElementById('prev').disabled = cur === 0;
+  document.getElementById('next').disabled = cur === slides.length - 1;
+}
+document.getElementById('next').onclick = () => go2(cur + 1);
+document.getElementById('prev').onclick = () => go2(cur - 1);
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight') go2(cur + 1);
+  if (e.key === 'ArrowLeft') go2(cur - 1);
+});
+let sx = null, sy = 0;
+addEventListener('touchstart', e => {
+  sx = e.target.closest('input,pre') ? null : e.touches[0].clientX;
+  sy = e.touches[0].clientY;
+}, { passive: true });
+addEventListener('touchend', e => {
+  if (sx === null) return;
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go2(cur + (dx > 0 ? 1 : -1));
+});
+go2(0);
+</script>
+</body>
+</html>

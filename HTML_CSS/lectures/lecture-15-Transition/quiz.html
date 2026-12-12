@@ -100,7 +100,7 @@ const LOGO="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEB
 document.getElementById('lg').src=LOGO;
 const E=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const AR=/[\u0600-\u06FF]/;
-const S=[()=>`<img class="lg" alt="" style="width:120px;mix-blend-mode:lighten"><div class="tag">CSS Grid &amp; Transition</div><h1>اختبار Grid و Position و Transition ⚡</h1><p><b>10 اختيارات + 5 صح وغلط + 5 تحديات كود</b><br>كل سؤال ليه <b>20 ثانية</b> وكل ما تجاوب أسرع تاخد نقط أكتر!</p><p>المواضيع: grid-template-columns ، repeat ، fr ، position (sticky و fixed) ، transition (property و duration و delay)</p><input id="nm" class="nm" placeholder="اكتب اسمك هنا ✍️" maxlength="40" autocomplete="off" oninput="NAME=this.value.trim()"><button class="btn" onclick="beginQuiz()">ابدأ الاختبار ▶</button>`];
+const S=[()=>`<img class="lg" alt="" style="width:120px;mix-blend-mode:lighten"><div class="tag">CSS Grid &amp; Transition</div><h1>اختبار Grid و Position و Transition ⚡</h1><p><b>10 اختيارات + 5 صح وغلط + 5 تحديات كود</b><br>كل سؤال ليه <b>دقيقة ونص (90 ثانية)</b> وكل ما تجاوب أسرع تاخد نقط أكتر!</p><p>المواضيع: grid-template-columns ، repeat ، fr ، position (sticky و fixed) ، transition (property و duration و delay)</p><input id="nm" class="nm" placeholder="اكتب اسمك هنا ✍️" maxlength="40" autocomplete="off" oninput="NAME=this.value.trim()"><button class="btn" onclick="beginQuiz()">ابدأ الاختبار ▶</button>`];
 let i=0,mode='rev';
 function r(){
   document.getElementById('app').innerHTML='<div class="s">'+S[i]()+'</div>';
@@ -139,7 +139,7 @@ const CC=[
 ["ثبّت الزرار على الشاشة تحت على اليمين:\n.chat-btn {\n  position: ___;\n  bottom: 20px;\n  right: 20px;\n}",".chat-btn {\n  position: fixed;\n  bottom: 20px;\n  right: 20px;\n}","fixed بيثبت العنصر على الشاشة.",["fixed"]],
 ["كمّل أسماء الخصائص التلاتة:\n.btn {\n  transition-___: background-color;\n  transition-___: 1s;\n  transition-___: 0.5s;\n}",".btn {\n  transition-property: background-color;\n  transition-duration: 1s;\n  transition-delay: 0.5s;\n}","property للخاصية، وduration للمدة، وdelay للتأخير.",["property","duration","delay"]]];
 const Q=[].concat(MC.map(q=>({t:'mc',q:q[0],o:q[1],ex:q[2]})),TF.map(q=>({t:'tf',q:q[0],a:q[1],ex:q[2]})),CC.map(q=>({t:'cc',q:q[0],sol:q[1],ex:q[2],ans:q[3]})));
-const TL=20,SHAPES=['▲','◆','●','■'];
+const TL=90,SHAPES=['▲','◆','●','■'];
 let qi=0,score=0,right=0,answered=false,tId=null,t0=0,cur=null;
 function startQuiz(){mode='quiz';qi=0;score=0;right=0;document.getElementById('foot').style.display='none';document.getElementById('rbar').style.display='none';showQ()}
 function qHead(q){const p=q.q.split('\n');return `<h2 dir="rtl">${E(p[0])}</h2>`+(p[1]?`<pre>${E(p.slice(1).join('\n'))}</pre>`:'')}

@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>درس JavaScript: if / else</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3efe6;--card:#fbf9f4;--tx:#2e3440;--mu:#6b7280;--ac:#3f7f8c;--onac:#fbf9f4;--go:#c99a3f;--cb:#2b313c;--ok:#5f8f66;--no:#b5645a;--bd:rgba(46,52,64,.13);--sh:0 4px 14px rgba(46,52,64,.08)}
+@media (prefers-color-scheme:dark){:root{--bg:#1c2128;--card:#252b34;--tx:#dde2ea;--mu:#98a2b3;--ac:#7fb8c4;--onac:#1c2128;--go:#d9b36c;--cb:#161b22;--ok:#86b88d;--no:#d08a80;--bd:rgba(221,226,234,.13);--sh:0 4px 14px rgba(0,0,0,.3)}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;line-height:1.7;overflow-x:hidden}
+.wrap{max-width:760px;margin:0 auto;padding:10px max(14px,env(safe-area-inset-right)) 120px max(14px,env(safe-area-inset-left))}
+.slide{display:none}
+.slide.active{display:block}
+.st{animation:rise .5s ease both;animation-delay:calc(var(--d,0)*70ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes flow{to{background-position:14px 0}}
+@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+@keyframes flash{0%{box-shadow:0 0 0 0 var(--go);background:color-mix(in srgb,var(--go) 40%,var(--card))}100%{box-shadow:0 0 0 8px transparent}}
+@keyframes slin{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slout{from{transform:none;opacity:.9}to{transform:translateY(-18px);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0 8px}
+.crumb{font-size:.85rem;color:var(--mu);font-weight:600}
+.lg{width:40px;height:40px;border-radius:50%;flex:none;object-fit:contain}
+.lgph{display:flex;align-items:center;justify-content:center;background:var(--ac);color:var(--onac);font:800 .8rem/1 'Cairo',sans-serif;letter-spacing:.5px}
+.ttl{font-size:1.45rem;margin:6px 0 10px;font-weight:800;line-height:1.4}
+.ttl small{display:block;color:var(--mu);font-size:.85rem;font-weight:600;direction:ltr;text-align:right}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;box-shadow:var(--sh);padding:12px;margin:12px 0}
+/* title slide */
+.tt{text-align:center;padding-top:8px}
+.logo-big{width:128px;height:128px;margin:6px auto 4px;animation:floaty 3.4s ease-in-out infinite;font-size:1.3rem;border-radius:50%;object-fit:contain;display:flex}
+.tt h1{font-size:2rem;margin:6px 0 0}
+.sub{color:var(--mu);margin:0 0 10px}
+.tl{text-align:right;max-width:460px;margin:10px auto;padding:0;list-style:none;counter-reset:n}
+.tl li{counter-increment:n;display:flex;gap:10px;align-items:center;padding:8px 12px;margin:6px 0;background:var(--card);border:1px solid var(--bd);border-radius:12px;font-weight:600}
+.tl li::before{content:counter(n);flex:none;width:28px;height:28px;border-radius:50%;background:var(--c,var(--ac));color:#fbf9f4;display:flex;align-items:center;justify-content:center;font-weight:800}
+.nm{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:12px}
+.nm input{width:min(300px,100%);text-align:center}
+.greet{font-weight:800;color:var(--ac);min-height:1.7em}
+input[type=text]{font:600 1rem 'Cairo',system-ui,sans-serif;background:var(--bg);color:var(--tx);border:2px solid var(--bd);border-radius:10px;padding:6px 10px;min-width:0;width:100%}
+input[type=text]:focus{outline:none;border-color:var(--ac)}
+input.bad{border-color:var(--no)}
+/* buttons */
+.btn{font:700 .95rem 'Cairo',system-ui,sans-serif;background:var(--ac);color:var(--onac);border:0;border-radius:12px;padding:8px 14px;cursor:pointer;min-height:40px}
+.btn.sm{padding:4px 10px;min-height:34px;font-size:.85rem}
+.btn.alt{background:transparent;color:var(--ac);border:2px solid var(--ac)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:active:not(:disabled){transform:scale(.97)}
+a.btn{display:inline-block;text-decoration:none}
+/* illustration */
+.ill{direction:ltr;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:14px 8px;background:var(--card);border:1px solid var(--bd);border-radius:16px;margin:10px 0}
+.ib{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:62px;max-width:92px;padding:6px 6px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 20%,var(--card));border-radius:12px;text-align:center;font-weight:700;font-size:.78rem;line-height:1.3;word-break:break-word}
+.ib .e{font-size:1.5rem;line-height:1.3;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800}
+.ar{position:relative;width:22px;height:4px;flex:none;background:repeating-linear-gradient(90deg,var(--ac) 0 6px,transparent 6px 11px);background-size:11px 4px;animation:flow .7s linear infinite,pulse 1.6s ease-in-out infinite}
+.ar::after{content:"";position:absolute;right:-4px;top:-5px;border-left:8px solid var(--ac);border-top:7px solid transparent;border-bottom:7px solid transparent}
+.loopnote{width:100%;text-align:center;color:var(--mu);font-size:.8rem;direction:rtl;margin-top:2px}
+/* rows */
+.row{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:var(--sh);margin:10px 0}
+.row .ic{font-size:1.4rem;flex:none;width:34px;text-align:center;line-height:1.6}
+.row .bd{min-width:0;flex:1}
+.ic2,code.ic{unicode-bidi:isolate;direction:ltr;display:inline;white-space:nowrap;font:600 .88em ui-monospace,Menlo,Consolas,monospace;background:color-mix(in srgb,var(--ac) 16%,var(--card));color:var(--tx);padding:0 6px;border-radius:6px}
+.term{background:var(--cb);color:#dde2ea;border-radius:10px;padding:8px 10px;margin:6px 0 0;direction:ltr;text-align:left;overflow-x:auto;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre;max-width:100%}
+.term.outp{margin-top:3px;background:color-mix(in srgb,var(--cb) 80%,var(--ok))}
+.ol{display:block;color:#9cc59a}
+.ol::before{content:"▸ ";color:#98a2b3}
+.c-kw{color:#7fb8c4}.c-me{color:#d9b36c}.c-st{color:#9cc59a}.c-pu{color:#98a2b3}.c-op{font-weight:800}
+.warn{background:color-mix(in srgb,var(--go) 17%,var(--card));border:2px solid var(--go);border-radius:14px;padding:10px 12px;margin:12px 0}
+.warn h3{margin:0 0 4px;font-size:1.05rem}
+.tag{display:inline-block;font-size:.8rem;font-weight:700;padding:0 8px;border-radius:8px;margin-top:6px}
+.tag.w{background:color-mix(in srgb,var(--no) 25%,var(--card));color:var(--tx)}
+.tag.r{background:color-mix(in srgb,var(--ok) 25%,var(--card));color:var(--tx)}
+/* lab */
+.lab{padding:12px}
+.lh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.lt{font-weight:800;font-size:1.05rem}
+.ins{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+.ins label{flex:1 1 140px;min-width:0;font-weight:700;font-size:.85rem;color:var(--mu)}
+.msg{color:var(--no);font-size:.8rem;min-height:1.1em;font-weight:600}
+.illus{direction:ltr;min-height:96px;padding:10px;border-radius:12px;background:var(--bg);border:1px dashed var(--bd);display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;overflow:hidden}
+.items{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.item{min-width:72px;padding:6px 10px;border-radius:12px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 22%,var(--card));text-align:center;font-weight:700;font-size:.85rem;direction:rtl}
+.item .e{font-size:1.4rem;display:block;line-height:1.3}
+.strip{direction:ltr;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.cond{padding:4px 8px;border-radius:10px;border:2px solid;text-align:center;font:700 .78rem ui-monospace,Menlo,Consolas,monospace;animation:pop .45s both}
+.cond.t{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 22%,var(--card))}
+.cond.f{border-color:var(--no);background:color-mix(in srgb,var(--no) 22%,var(--card))}
+.cond b{display:block;font-size:.9rem}
+.opchip{font:800 1.1rem ui-monospace,Menlo,Consolas,monospace;color:var(--ac);padding:0 4px}
+.lamp{padding:6px 12px;border-radius:12px;font:800 .95rem ui-monospace,Menlo,Consolas,monospace;color:#fbf9f4;animation:pop .5s .15s both}
+.lamp.t{background:var(--ok)}.lamp.f{background:var(--no)}
+.tiles{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;direction:ltr}
+.tile{width:24px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:6px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 24%,var(--card));font:800 .95rem ui-monospace,Menlo,Consolas,monospace;color:var(--tx)}
+.tile.sp{color:var(--mu);font-size:.7rem}
+.tile.t{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 30%,var(--card))}
+.tile.f{border-color:var(--no);background:color-mix(in srgb,var(--no) 30%,var(--card))}
+.rowlab{font-size:.78rem;font-weight:700;color:var(--mu);direction:rtl;text-align:center}
+.pop{animation:pop .45s both;animation-delay:calc(var(--d,0)*120ms)}
+.shelf{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px;border-bottom:8px solid #a98b5f;min-width:60%}
+.slot{width:38px;height:54px;border:2px dashed var(--bd);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1.5rem}
+.slot.full{border:2px solid var(--c);background:color-mix(in srgb,var(--c) 28%,var(--card))}
+.shelfinfo{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;direction:rtl}
+.shelfinfo .tag{margin:0;background:var(--card);border:1px solid var(--bd)}
+.hlp{margin:10px 0 6px;font-weight:700;font-size:.9rem}
+.cmds{display:flex;flex-wrap:wrap;gap:8px}
+.cbtn{flex:1 1 220px;min-width:0;max-width:100%;text-align:left;background:var(--cb);border:2px solid transparent;border-radius:10px;padding:6px 10px;cursor:pointer;direction:ltr}
+.cbtn .code{display:block;white-space:pre-wrap;word-break:break-word;font:12.5px/1.55 ui-monospace,Menlo,Consolas,monospace;color:#dde2ea}
+.cbtn.sel{border-color:var(--go)}
+.cbtn:hover{border-color:var(--ac)}
+.res{margin-top:10px}
+.res .ph{color:var(--mu);font-weight:600;text-align:center;padding:8px}
+.res .term{margin-top:0}
+.nt{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--ac) 13%,var(--card));font-weight:600}
+.nt.fl{background:color-mix(in srgb,var(--no) 18%,var(--card))}
+.state{margin-top:10px}
+.state h4{margin:0 0 6px;font-size:.9rem}
+.vars{display:flex;flex-wrap:wrap;gap:8px;direction:ltr}
+.vb{border:2px solid var(--c);border-radius:10px;background:color-mix(in srgb,var(--c) 16%,var(--card));padding:2px 10px;font:700 .82rem ui-monospace,Menlo,Consolas,monospace;display:flex;gap:6px;align-items:center}
+.vb i{font-style:normal;opacity:.7}
+.vb.fl{animation:flash .8s}
+.none{color:var(--mu);font-size:.85rem}
+/* browser */
+.browser{direction:ltr;width:100%;max-width:420px;border:2px solid var(--bd);border-radius:12px;overflow:hidden;background:var(--card)}
+.bbar{display:flex;gap:6px;align-items:center;padding:6px 10px;background:color-mix(in srgb,var(--mu) 20%,var(--card))}
+.bbar i{width:10px;height:10px;border-radius:50%;display:block}
+.url{flex:1;min-width:0;font:600 .72rem ui-monospace,Menlo,Consolas,monospace;background:var(--card);border-radius:8px;padding:2px 8px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bpage{padding:10px 12px;display:flex;flex-direction:column;gap:8px;direction:rtl;min-height:120px}
+.bpage h5{margin:0;font-size:1rem}
+.fld{direction:ltr;display:flex;justify-content:space-between;align-items:center;gap:8px;border:2px solid var(--bd);border-radius:8px;padding:2px 8px;background:var(--bg);font:600 .85rem ui-monospace,Menlo,Consolas,monospace;min-height:32px}
+.fld span{white-space:pre;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.fld .sp{color:var(--go)}
+.fld em{font-style:normal;font-size:1rem;animation:pop .4s both}
+.fl2{font-size:.75rem;color:var(--mu);font-weight:700;direction:rtl}
+.bbtn{align-self:flex-start;padding:4px 16px;border-radius:10px;font:800 .9rem 'Cairo',sans-serif;color:#fbf9f4;background:var(--mu);animation:pop .4s both}
+.bbtn.t{background:var(--ok)}.bbtn.f{background:var(--no)}
+.cons{background:var(--cb);color:#dde2ea;border-radius:8px;padding:8px 10px;font:600 .85rem/1.6 ui-monospace,Menlo,Consolas,monospace;min-height:84px;direction:ltr;text-align:left}
+.cl{color:#9cc59a}
+.cons .none{color:#98a2b3}
+/* tracer */
+.tr .codebox{background:var(--cb);border-radius:12px;padding:8px 4px;direction:ltr;overflow-x:auto;margin:8px 0}
+.tr ol{list-style:none;margin:0;padding:0;font:13px/1.7 ui-monospace,Menlo,Consolas,monospace;color:#dde2ea;min-width:max-content}
+.ln{display:flex;gap:10px;padding:0 10px;border-radius:6px;white-space:pre;transition:background .25s,opacity .25s;border:1px solid transparent}
+.ln .no{color:#98a2b3;width:1.2em;text-align:right;flex:none}
+.ln.dn{opacity:.45}
+.ln.run{background:rgba(217,179,108,.28);border-color:#d9b36c;opacity:1}
+.panels{display:flex;flex-wrap:wrap;gap:10px}
+.panel{flex:1 1 200px;min-width:0;border-radius:12px;padding:8px 10px;border:1px solid var(--bd);background:var(--card)}
+.panel h4{margin:0 0 6px;font-size:.88rem}
+.mem{display:flex;flex-wrap:wrap;gap:8px;direction:ltr;min-height:44px}
+.mv{border:2px solid var(--c);background:color-mix(in srgb,var(--c) 18%,var(--card));border-radius:10px;padding:2px 10px;min-width:70px;animation:pop .45s both;font-family:ui-monospace,Menlo,Consolas,monospace}
+.mv .n{font-size:.72rem;font-weight:800;color:var(--mu)}
+.vw{position:relative;height:1.5em;overflow:hidden;font-weight:800;font-size:.95rem}
+.vw .val{animation:none}
+.vw .val.in{animation:slin .45s both}
+.vw .gh{position:absolute;inset:0;animation:slout .45s both}
+.con{background:var(--cb);color:#9cc59a;border-radius:10px;padding:6px 10px;min-height:44px;direction:ltr;text-align:left;font:600 .85rem/1.6 ui-monospace,Menlo,Consolas,monospace;margin:0;white-space:pre-wrap}
+.con .nw{animation:flash .8s;display:block}
+.con .none{color:#98a2b3}
+.sn{margin:8px 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--ac) 13%,var(--card));font-weight:600;min-height:2.6em}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.cnt{margin-inline-start:auto;font-weight:800;color:var(--mu);font-size:.9rem}
+/* summary / final */
+.sum{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:10px 0;border-radius:14px;background:var(--card);border:1px solid var(--bd);border-right:6px solid var(--c)}
+.fin{text-align:center;padding:30px 0}
+.fin .btn{font-size:1.3rem;padding:14px 30px}
+/* nav */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;direction:ltr;display:flex;align-items:center;gap:10px;padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:var(--card);border-top:1px solid var(--bd)}
+.nav .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;align-items:center}
+.bar{width:100%;height:6px;border-radius:4px;background:var(--bd);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .3s}
+.pc{font-weight:700;font-size:.8rem;color:var(--mu)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="nav" id="nav">
+  <button class="btn" id="prev" aria-label="السابق">◀ السابق</button>
+  <div class="mid"><div class="bar"><i id="bar"></i></div><div class="pc" id="pc"></div></div>
+  <button class="btn" id="next" aria-label="التالي">التالي ▶</button>
+</div>
+<script>
+'use strict';
+/* ========= Logo: paste base64 data URI here ========= */
+const LOGO_SRC='';
+const PAL=['#c97b63','#6f9fa8','#c99a3f','#8a9f6a','#8f7fa8','#5f86a8','#b8798f','#a48b5e'];
+const stoppers=[];
+const stopAll=()=>stoppers.forEach(f=>f());
+
+/* ========= helpers ========= */
+const h=(t,a,...k)=>{const e=document.createElement(t);if(a)for(const[x,y]of Object.entries(a)){if(x==='class')e.className=y;else if(x==='style')e.style.cssText=y;else if(x.startsWith('on'))e.addEventListener(x.slice(2),y);else if(y===true)e.setAttribute(x,'');else if(y!==false&&y!=null)e.setAttribute(x,y)}k.flat(Infinity).forEach(c=>{if(c==null||c===false)return;e.append(c.nodeType?c:document.createTextNode(String(c)))});return e};
+function rich(s){const f=document.createDocumentFragment();String(s).split('`').forEach((p,i)=>{if(i%2)f.append(h('code',{class:'ic'},p));else p.split('\n').forEach((l,j)=>{if(j)f.append(h('br'));f.append(document.createTextNode(l))})});return f}
+const KW=new Set(['const','let','var','while','if','else','for','function','return','true','false','null','undefined']);
+const OPS=new Set(['&&','||','!','===','!==','==','!=']);
+function hl(code){
+  const f=document.createDocumentFragment();
+  const re=/(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)|(===|!==|==|!=|<=|>=|&&|\|\||\+\+|--|[-+*\/%=<>!?:;,.(){}\[\]])|(\s+)|([\s\S])/g;
+  let m,prev='';
+  while((m=re.exec(code))){
+    const t=m[0];let cls='';
+    if(m[1])cls='c-pu';
+    else if(m[2]||m[3])cls='c-st';
+    else if(m[4])cls=KW.has(t)?'c-kw':(prev==='.'?'c-me':'');
+    else if(m[5])cls=OPS.has(t)?'c-kw c-op':'c-pu';
+    if(!m[6])prev=t;
+    if(cls){const s=document.createElement('span');s.className=cls;s.textContent=t;f.append(s)}else f.append(document.createTextNode(t));
+  }
+  return f;
+}
+function runCode(code){const out=[];new Function('console',code)({log:(...a)=>out.push(a.map(String).join(' '))});return out}
+const ev=(expr,env)=>new Function(...Object.keys(env),'return '+expr)(...Object.values(env));
+const q=s=>JSON.stringify(s);
+const fmtV=x=>typeof x==='string'?'"'+x+'"':String(x);
+const logo=cls=>LOGO_SRC?h('img',{class:cls,src:LOGO_SRC,alt:'لوغاريتم'}):h('div',{class:cls+' lgph',role:'img','aria-label':'لوغاريتم'},'log');
+const ib=(e,l,c)=>h('div',{class:'ib',style:'--c:'+c},h('div',{class:'e'},e),h('div',{},l));
+const ar=()=>h('div',{class:'ar'});
+const row=(ic,text,code)=>h('div',{class:'row st'},h('div',{class:'ic'},ic),h('div',{class:'bd'},h('div',{},rich(text)),code?termBox(code):null));
+function termBox(code){const out=runCode(code);return h('div',{},h('pre',{class:'term'},hl(code)),out.length?h('pre',{class:'term outp'},out.map(l=>h('span',{class:'ol'},l))):null)}
+function warn(title,wrongCode,wrongNote,rightCode){
+  return h('div',{class:'warn st'},h('h3',{},'⚠️ '+title),
+    h('span',{class:'tag w'},'❌ غلط — '+wrongNote),h('pre',{class:'term'},hl(wrongCode)),
+    h('span',{class:'tag r'},'✅ الصح'),termBox(rightCode));
+}
+const browser=(url,...kids)=>h('div',{class:'browser'},h('div',{class:'bbar'},h('i',{style:'background:#c97b63'}),h('i',{style:'background:#c99a3f'}),h('i',{style:'background:#8a9f6a'}),h('div',{class:'url'},url)),h('div',{class:'bpage'},kids));
+
+/* validated input factories */
+const num=(id,label,def,min,max)=>({id,label,def:String(def),num:true,check:s=>{const t=s.trim();if(!/^\d{1,3}$/.test(t))return{msg:`اكتب رقم صحيح من ${min} لـ ${max}`};const n=+t;return(n<min||n>max)?{msg:`الرقم لازم يبقى من ${min} لـ ${max}`}:{val:n}}});
+const txt=(id,label,def,min,max)=>({id,label,def,max,check:s=>{if(/["'`\\\n]/.test(s))return{msg:'ممنوع علامات التنصيص والشرطة المائلة'};if(s.length<min||s.length>max)return{msg:min?`اكتب من ${min} لـ ${max} حرف`:`الحد الأقصى ${max} حرف`};return{val:s}}});
+const fail=note=>({fail:true,out:[],note});
+/* ========= Step tracer ========= */
+function mk(){const cur=[],out=[],S=[];return{out,S,set(n,x){const i=cur.findIndex(a=>a[0]===n);if(i<0)cur.push([n,x]);else cur[i]=[n,x]},push(line,note){S.push({line,vars:cur.map(a=>[...a]),out:[...out],note})}}}
+function Tracer(cfg){
+  const defs=Object.fromEntries(cfg.inputs.map(i=>[i.id,i.check(i.def).val]));
+  let v={...defs},steps=[],k=0,timer=null,shown=new Map();
+  const ins=cfg.inputs.map(i=>{
+    const inp=h('input',{type:'text',value:i.def,dir:'ltr',autocomplete:'off',spellcheck:'false',inputmode:i.num?'numeric':'text','aria-label':i.label});
+    const msg=h('div',{class:'msg'});
+    inp.addEventListener('input',()=>{const r=i.check(inp.value);if('val' in r){v[i.id]=r.val;msg.textContent='';inp.classList.remove('bad');build()}else{msg.textContent=r.msg;inp.classList.add('bad')}});
+    return{i,inp,msg,el:h('label',{},i.label,inp,msg)};
+  });
+  const codeOl=h('ol'),mem=h('div',{class:'mem'}),con=h('pre',{class:'con'}),sn=h('div',{class:'sn'}),cnt=h('div',{class:'cnt'});
+  const bPrev=h('button',{class:'btn sm alt',type:'button',onclick:()=>{stop();go(k-1)}},'◀ رجوع');
+  const bNext=h('button',{class:'btn sm',type:'button',onclick:()=>{stop();go(k+1)}},'الخطوة ▶');
+  const bAuto=h('button',{class:'btn sm alt',type:'button',onclick:()=>timer?stop():play()},'▶ تشغيل تلقائي');
+  const bReset=h('button',{class:'btn sm alt',type:'button',onclick:reset},'🔄 من الأول');
+  function stop(){if(timer){clearInterval(timer);timer=null}bAuto.textContent='▶ تشغيل تلقائي'}
+  function play(){if(k>=steps.length)go(0);bAuto.textContent='⏸ إيقاف';timer=setInterval(()=>{if(k>=steps.length){stop();return}go(k+1);if(k>=steps.length)stop()},1300)}
+  stoppers.push(stop);
+  function build(){stop();steps=cfg.steps(v);k=0;lines=cfg.lines(v);codeOl.replaceChildren(...lines.map((l,i)=>h('li',{class:'ln'},h('span',{class:'no'},i+1),h('span',{},hl(l)))));shown=new Map();mem.replaceChildren();render(false)}
+  let lines=[];
+  function reset(){stop();v={...defs};ins.forEach(x=>{x.inp.value=x.i.def;x.msg.textContent='';x.inp.classList.remove('bad')});build()}
+  function go(n){k=Math.max(0,Math.min(steps.length,n));render(true)}
+  function render(anim){
+    const s=k?steps[k-1]:null;
+    const seen=new Set();for(let i=0;i<k-1;i++)seen.add(steps[i].line);
+    [...codeOl.children].forEach((li,i)=>{li.classList.toggle('run',!!s&&s.line===i);li.classList.toggle('dn',!!s&&s.line!==i&&seen.has(i))});
+    const vars=s?s.vars:[];const names=new Set(vars.map(a=>a[0]));
+    shown.forEach((o,n)=>{if(!names.has(n)){o.el.remove();shown.delete(n)}});
+    vars.forEach(([n,val],i)=>{
+      const t=fmtV(val);let o=shown.get(n);
+      if(!o){const vw=h('div',{class:'vw'},h('div',{class:'val'},t));o={el:h('div',{class:'mv',style:'--c:'+PAL[i%PAL.length]},h('div',{class:'n'},n),vw),vw,t};shown.set(n,o);mem.append(o.el)}
+      else if(o.t!==t){
+        const old=o.vw.firstChild;old.className='gh';
+        const nv=h('div',{class:'val in'},t);o.vw.append(nv);
+        old.addEventListener('animationend',()=>old.remove(),{once:true});setTimeout(()=>old.remove(),700);o.t=t;
+      }
+    });
+    con.replaceChildren();
+    const out=s?s.out:[];
+    if(!out.length)con.append(h('span',{class:'none'},'// لسه مفيش طباعة'));
+    else{const prevN=k>1?steps[k-2].out.length:0;out.forEach((l,i)=>con.append(h('span',{class:anim&&i>=prevN&&k>1||anim&&k===1&&i>=prevN?'nw':''},l+'\n')))}
+    sn.textContent=s?s.note:'دوس «الخطوة ▶» عشان نبدأ، أو «تشغيل تلقائي».';
+    cnt.textContent=`خطوة ${k} / ${steps.length}`;
+    bPrev.disabled=k===0;bNext.disabled=k>=steps.length;
+  }
+  const root=h('div',{class:'card tr st'},
+    h('div',{class:'lh'},h('div',{class:'lt'},'👣 '+cfg.title),h('button',{class:'btn sm alt',type:'button',onclick:reset},'🔄 من الأول')),
+    h('div',{class:'ins'},ins.map(x=>x.el)),
+    h('div',{class:'codebox'},codeOl),
+    h('div',{class:'panels'},h('div',{class:'panel'},h('h4',{},'🧠 الذاكرة (المتغيرات)'),mem),h('div',{class:'panel'},h('h4',{},'🖥️ الـ Console'),con)),
+    sn,h('div',{class:'ctl'},bPrev,bNext,bAuto,bReset,cnt));
+  build();
+  return root;
+}
+
+/* ========= if / else tracer (built on Tracer) ========= */
+const subst=(c,v)=>c.replace(/[A-Za-z_]\w*/g,w=>w in v?fmtV(v[w]):w);
+const log=s=>({code:`console.log("${s}");`,out:s});
+function plan(o,v){
+  const L=[],ix={h:[],b:[]};
+  o.vars.forEach(n=>L.push(`const ${n} = ${q(v[n])};`));
+  ix.pre=(o.pre||[]).map(p=>L.push(p.code)-1);
+  o.br.forEach((b,i)=>{ix.h.push(L.push((i?'} else if (':'if (')+b.c+') {')-1);ix.b.push(b.b.map(x=>L.push('  '+x.code)-1))});
+  if(o.el){ix.e=L.push('} else {')-1;ix.eb=o.el.map(x=>L.push('  '+x.code)-1)}
+  ix.c=L.push('}')-1;
+  ix.a=o.after?L.push(o.after.code)-1:-1;
+  return{lines:L,ix};
+}
+function walk(o,v){
+  const m=mk(),{ix}=plan(o,v),n=o.br.length;
+  o.vars.forEach((x,i)=>{m.set(x,v[x]);m.push(i,`خزّنا ${x} = ${fmtV(v[x])}.`)});
+  (o.pre||[]).forEach((p,i)=>{m.set(p.n,p.v);m.push(ix.pre[i],`عرّفنا ${p.n} وبدأت بـ ${fmtV(p.v)}.`)});
+  const run=(items,idx)=>items.forEach((x,i)=>{
+    if(x.set){m.set(x.set[0],x.set[1]);m.push(idx[i],`${x.set[0]} بقت ${fmtV(x.set[1])}.`)}
+    else{m.out.push(x.out);m.push(idx[i],`اتطبع: ${x.out}`)}});
+  let done=false;
+  for(let i=0;i<n&&!done;i++){
+    const b=o.br[i],r=!!ev(b.c,v),last=i===n-1,kw=i?'else if':'if';
+    m.push(ix.h[i],`${kw}: الشرط ${subst(b.c,v)} طلع ${r}`+(r?' ✅ ندخل الأقواس.':(!last?' ❌ نروح للشرط اللي بعده.':(o.el?' ❌ نروح لـ else.':' ❌ نتخطى الأقواس.'))));
+    if(r){run(b.b,ix.b[i]);m.push(ix.c,(n>1||o.el)?'خرجنا من الشرط كله. باقي الشروط ما بتتشيّكش.':'خلصنا الـ if.');done=true}
+  }
+  if(!done){
+    if(o.el){m.push(ix.e,'مفيش شرط اتحقق، فننفّذ else.');run(o.el,ix.eb);m.push(ix.c,'خلصنا الـ if كله.')}
+    else m.push(ix.c,'مفيش حاجة اتنفّذت: الشرط false ومفيش else.');
+  }
+  if(o.after){
+    const a=o.after,val=a.p?String(m.S[m.S.length-1].vars.find(x=>x[0]===a.p)[1]):a.out;
+    m.out.push(val);m.push(ix.a,`السطر ده برّه الـ if، فبيتنفّذ دايماً. اتطبع: ${val}`);
+  }
+  return m.S;
+}
+const ifT=o=>()=>Tracer({title:o.title,inputs:o.inputs,lines:v=>plan(o,v).lines,steps:v=>walk(o,v)});
+const T=(icon,name,mkr)=>({icon,name,mk:mkr});
+const rowS=(ic,text,code)=>h('div',{class:'row st'},h('div',{class:'ic'},ic),h('div',{class:'bd'},h('div',{},rich(text)),h('pre',{class:'term'},hl(code))));
+const warnT=(t,x)=>h('div',{class:'warn st'},h('h3',{},'⚠️ '+t),h('div',{},rich(x)));
+
+/* ========= content ========= */
+const TOPICS=[
+ {title:'if لوحدها',en:'if',short:'لو الشرط true نفّذ الكود',
+  ill:()=>[ib('🌧️','الجو',PAL[1]),ar(),ib('❓','الشرط',PAL[2]),ar(),ib('✅','true',PAL[3]),ar(),ib('🧥','ينفّذ الكود',PAL[0]),h('div',{class:'loopnote'},'لو false: يتخطّى الكود ويكمّل عادي')],
+  rows:()=>[
+   row('🧩','`if` معناها «لو». بنسأل سؤال (شرط)، ولو الإجابة `true` بنفّذ الكود اللي جوّه الأقواس `{ }`.'),
+   rowS('📝','الشكل العام:','if (condition) {\n  // runs only when condition is true\n}'),
+   row('⚖️','الشرط لازم يطلع `true` أو `false`. بنستخدم مقارنات زي `<` و `>` و `>=` و `===`.'),
+   row('⏭️','لو الشرط `false`، الكود اللي جوّه الأقواس بيتخطّى وبنكمّل بعد `}`. مفيش حاجة بتحصل.'),
+   row('🧭','إمتى أستخدمه؟\nلما عايز تعمل حاجة في حالة واحدة بس، ومفيش بديل.'),
+   warnT('غلطة شائعة','نكتب الشرط بين أقواس `( )`، والكود بين أقواس `{ }`. ولو الشرط `false` ومفيش `else`، مفيش حاجة بتتطبع، وده طبيعي مش خطأ.')
+  ],
+  tr:[
+   T('🏠','مثال من الحياة: الجاكيت',ifT({title:'تتبّع: if لوحدها',inputs:[num('temp','درجة الحرارة (temp) من 0 لـ 50',12,0,50)],vars:['temp'],
+     br:[{c:'temp < 15',b:[log('Wear a jacket')]}],after:log('Have a nice day')})),
+   T('💻','مثال تقني: الشحن المجاني',ifT({title:'تتبّع: if لوحدها',inputs:[num('total','إجمالي السلة (total) من 0 لـ 999',120,0,999)],vars:['total'],
+     pre:[{code:'let shipping = 30;',n:'shipping',v:30}],
+     br:[{c:'total >= 100',b:[{code:'shipping = 0;',set:['shipping',0]}]}],after:{code:'console.log(shipping);',p:'shipping'}}))
+  ],
+  sum:'`if` بتنفّذ الكود لو الشرط `true`، ولو `false` بتتخطّاه.'},
+ {title:'if مع else',en:'if / else',short:'اختيار واحد من اتنين',
+  ill:()=>[ib('❓','الشرط',PAL[2]),ar(),ib('✅','true',PAL[3]),ar(),ib('🅰️','كود if',PAL[1]),h('div',{class:'loopnote'},'لو false ➜ 🅱️ كود else'),h('div',{class:'loopnote'},'واحد بس منهم بيتنفّذ دايماً')],
+  rows:()=>[
+   row('🧩','`else` معناها «غير كده». بتتنفّذ لما الشرط يطلع `false`.'),
+   rowS('📝','الشكل العام:','if (condition) {\n  // when true\n} else {\n  // when false\n}'),
+   row('☝️','واحد بس من الكودين بيتنفّذ، مش الاتنين. يعني دايماً بيحصل حاجة.'),
+   row('🚫','`else` مالهاش شرط. هي بتمسك أي حاجة الشرط ما مسكهاش.'),
+   row('🧭','إمتى أستخدمه؟\nلما عندك اختيارين بس: يا كده يا كده.'),
+   warnT('غلطة شائعة','في الشرط استخدم `===` عشان تقارن. لو كتبت `=` واحدة هتحط قيمة جديدة بدل ما تقارن.')
+  ],
+  tr:[
+   T('🏠','مثال من الحياة: نتيجة الامتحان',ifT({title:'تتبّع: if / else',inputs:[num('score','الدرجة (score) من 0 لـ 100',70,0,100)],vars:['score'],
+     br:[{c:'score >= 50',b:[log('You passed')]}],el:[log('Try again')]})),
+   T('💻','مثال تقني: المخزون في المتجر',ifT({title:'تتبّع: if / else',inputs:[num('stock','عدد القطع (stock) من 0 لـ 99',5,0,99)],vars:['stock'],
+     br:[{c:'stock > 0',b:[log('Add to cart')]}],el:[log('Sold out')]}))
+  ],
+  sum:'`if / else`: واحد من اتنين بيتنفّذ دايماً، حسب الشرط.'},
+ {title:'if مع else if واحدة',en:'if / else if / else',short:'تلات اختيارات',
+  ill:()=>[ib('❓','الشرط 1',PAL[2]),ar(),ib('❓','الشرط 2',PAL[4]),ar(),ib('🅾️','else',PAL[0]),h('div',{class:'loopnote'},'بيشيّك من فوق لتحت، وأول true بس هو اللي يتنفّذ')],
+  rows:()=>[
+   row('🧩','`else if` معناها «لو مش كده، يبقى لو...». بنزوّد بيها شرط تاني.'),
+   rowS('📝','الشكل العام:','if (condition1) {\n  // code 1\n} else if (condition2) {\n  // code 2\n} else {\n  // code 3\n}'),
+   row('🔎','JavaScript بيشيّك الشروط من فوق لتحت. أول شرط يطلع `true` بيتنفّذ كوده، وبعدها بيخرج من كله.'),
+   row('🔚','`else` في الآخر بتتنفّذ لو كل الشروط `false`. وهي اختيارية.'),
+   row('🧭','إمتى أستخدمه؟\nلما عندك تلات حالات مختلفة.'),
+   warnT('غلطة شائعة','`else if` ليها شرط وأقواس، لكن `else` لوحدها مالهاش شرط خالص.')
+  ],
+  tr:[
+   T('🏠','مثال من الحياة: نلبس إيه؟',ifT({title:'تتبّع: if / else if / else',inputs:[num('temp','درجة الحرارة (temp) من 0 لـ 50',22,0,50)],vars:['temp'],
+     br:[{c:'temp >= 30',b:[log('Wear shorts')]},{c:'temp >= 18',b:[log('Wear a t-shirt')]}],el:[log('Wear a coat')]})),
+   T('💻','مثال تقني: قوة الباسورد',ifT({title:'تتبّع: if / else if / else',inputs:[num('len','عدد حروف الباسورد (len) من 0 لـ 30',9,0,30)],vars:['len'],
+     br:[{c:'len >= 12',b:[log('Strong')]},{c:'len >= 8',b:[log('Medium')]}],el:[log('Weak')]}))
+  ],
+  sum:'`else if` بتزوّد شرط تاني. أول شرط `true` بس هو اللي بيتنفّذ.'},
+ {title:'if مع اتنين else if',en:'if / else if / else if / else',short:'أربع اختيارات',
+  ill:()=>[ib('❓','شرط 1',PAL[2]),ar(),ib('❓','شرط 2',PAL[4]),ar(),ib('❓','شرط 3',PAL[5]),ar(),ib('🅾️','else',PAL[0]),h('div',{class:'loopnote'},'ممكن تزوّد `else if` بعدد ما تحب')],
+  rows:()=>[
+   row('🧩','ممكن نكتب أكتر من `else if` ورا بعض. كل واحدة بتضيف حالة جديدة.'),
+   rowS('📝','الشكل العام:','if (condition1) {\n  // code 1\n} else if (condition2) {\n  // code 2\n} else if (condition3) {\n  // code 3\n} else {\n  // code 4\n}'),
+   row('📉','الشروط بتتشيّك بالترتيب، ولما واحد يطلع `true` الباقي مش بيتشيّك.'),
+   row('🧭','إمتى أستخدمه؟\nلما عندك أكتر من تلات حالات، زي الدرجات (A و B و C و F).'),
+   warnT('غلطة شائعة: ترتيب الشروط','ابدأ بالشرط الأدق أو الأكبر. لو بدأت بالشرط الواسع، هيطلع `true` الأول والباقي عمره ما يتشيّك. شوف المثال التالت.')
+  ],
+  tr:[
+   T('🏠','مثال من الحياة: تذكرة الأتوبيس',ifT({title:'تتبّع: اتنين else if',inputs:[num('age','العمر (age) من 0 لـ 99',25,0,99)],vars:['age'],
+     br:[{c:'age < 6',b:[log('Free')]},{c:'age < 12',b:[log('Half price')]},{c:'age < 60',b:[log('Full price')]}],el:[log('Senior discount')]})),
+   T('💻','مثال تقني: تقدير الدرجة',ifT({title:'تتبّع: اتنين else if',inputs:[num('score','الدرجة (score) من 0 لـ 100',75,0,100)],vars:['score'],
+     br:[{c:'score >= 90',b:[log('A')]},{c:'score >= 80',b:[log('B')]},{c:'score >= 70',b:[log('C')]}],el:[log('F')]})),
+   T('⚠️','غلطة شائعة: ترتيب الشروط غلط',ifT({title:'تتبّع: الترتيب الغلط',inputs:[num('score','الدرجة (score) من 0 لـ 100',95,0,100)],vars:['score'],
+     br:[{c:'score >= 50',b:[log('Pass')]},{c:'score >= 80',b:[log('Good')]},{c:'score >= 90',b:[log('Excellent')]}],el:[log('Fail')]}))
+  ],
+  sum:'مع أكتر من `else if` الترتيب مهم: ابدأ بالأدق. و`else` الأخيرة بتمسك أي حاجة باقية.'}
+];
+
+/* ========= build deck ========= */
+const state={name:''};
+const slides=[];
+const wrap=()=>h('div',{class:'wrap'});
+function addSlide(kids){const s=h('section',{class:'slide'},wrap());s.firstChild.append(...kids);slides.push(s);return s}
+const header=(crumb)=>h('div',{class:'hd st'},h('div',{class:'crumb'},crumb),logo('lg'));
+
+/* title */
+(function(){
+  const nameIn=h('input',{type:'text',maxlength:'20',placeholder:'اسمك (اختياري)',autocomplete:'off','aria-label':'اسمك'});
+  const greet=h('div',{class:'greet'});
+  nameIn.addEventListener('input',()=>{state.name=nameIn.value.slice(0,20).trim();greet.textContent=state.name?`أهلاً يا ${state.name} 👋`:''});
+  addSlide([
+    h('div',{class:'tt'},
+      logo('logo-big st'),
+      h('h1',{class:'st'},'درس JavaScript'),
+      h('p',{class:'sub st'},'الشروط: if و else و else if، خطوة بخطوة'),
+      h('h3',{class:'st'},'هنشرح إيه:'),
+      h('ol',{class:'tl st'},TOPICS.map((t,i)=>h('li',{style:'--c:'+PAL[[1,2,3,4][i]]},t.title+' — '+t.short))),
+      h('div',{class:'nm st'},h('label',{for:'nm'},'اكتب اسمك لو عايز:'),greet)
+    )]);
+  nameIn.id='nm';
+  slides[0].querySelector('.nm label').after(nameIn);
+})();
+
+/* topics */
+TOPICS.forEach((t,i)=>{
+  const crumb=`الموضوع ${i+1} من ${TOPICS.length}`;
+  addSlide([header(crumb),
+    h('h2',{class:'ttl st'},`${i+1}) ${t.title}`,h('small',{},t.en)),
+    h('div',{class:'ill st'},t.ill()),
+    ...t.rows()]);
+  t.tr.forEach(x=>addSlide([header(crumb),
+    h('h2',{class:'ttl st'},x.icon+' '+x.name,h('small',{},t.en)),
+    row('👆','غيّر القيمة في الخانة، وبعدها دوس «الخطوة ▶» وشوف الكود ماشي في أنهي طريق.'),
+    x.mk()]));
+});
+
+/* summary */
+addSlide([header('الخلاصة'),h('h2',{class:'ttl st'},'✅ الخلاصة'),
+  ...TOPICS.map((t,i)=>h('div',{class:'sum st',style:'--c:'+PAL[[1,2,3,4][i]]},h('div',{},'✅'),h('div',{},rich(t.sum)))),
+  h('div',{class:'sum st',style:'--c:'+PAL[0]},h('div',{},'✅'),h('div',{},rich('في الشرط استخدم `===` للمقارنة. علامة `=` واحدة معناها «حط قيمة».'))),
+  h('div',{class:'sum st',style:'--c:'+PAL[5]},h('div',{},'✅'),h('div',{},rich('JavaScript بيشيّك من فوق لتحت وبيوقف عند أول شرط `true`.')))]);
+
+const app=document.getElementById('app');
+slides.forEach(s=>{s.querySelectorAll('.st').forEach((e,i)=>e.style.setProperty('--d',Math.min(i,10)));app.append(s)});
+
+/* navigation */
+let cur=0;
+const bar=document.getElementById('bar'),pc=document.getElementById('pc'),bp=document.getElementById('prev'),bn=document.getElementById('next');
+function show(i){
+  if(i<0||i>=slides.length)return;
+  stopAll();slides[cur].classList.remove('active');cur=i;slides[cur].classList.add('active');
+  window.scrollTo(0,0);
+  bar.style.width=((cur+1)/slides.length*100)+'%';pc.textContent=`${cur+1} / ${slides.length}`;
+  bp.disabled=cur===0;bn.disabled=cur===slides.length-1;
+}
+bn.addEventListener('click',()=>show(cur+1));
+bp.addEventListener('click',()=>show(cur-1));
+const isField=t=>t&&t.closest&&t.closest('input,textarea,select,[contenteditable]');
+document.addEventListener('keydown',e=>{
+  if(isField(e.target))return;
+  if(e.key==='ArrowRight')show(cur+1);else if(e.key==='ArrowLeft')show(cur-1);
+});
+let tx=0,ty=0,tOk=false;
+document.addEventListener('touchstart',e=>{tOk=!(e.target.closest&&e.target.closest('input,textarea,select,button,.term,.codebox,.cbtn'));const p=e.touches[0];tx=p.clientX;ty=p.clientY},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(!tOk)return;const p=e.changedTouches[0],dx=p.clientX-tx,dy=p.clientY-ty;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){if(dx>0)show(cur+1);else show(cur-1)}
+},{passive:true});
+show(0);
+</script>
+</body>
+</html>

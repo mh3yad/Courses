@@ -1,0 +1,9 @@
+1. let const and dom getElementByID #counter project
+2. type conversion math #random number generator
+3. string method chaining #string converter
+4. logic operators strict equality 
+5. if else if else
+6. while # random number generator
+7. for # Guessing Number Game 
+8. functions variable scope Project: Temperature Converter
+

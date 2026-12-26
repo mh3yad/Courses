@@ -1,0 +1,28 @@
+ body {
+     margin: 0;
+     padding: 20px;
+     font-family: Arial, sans-serif;
+     background: #fff;
+     color: #0f0f0f;
+ }
+
+ .videos {}
+
+ .video img {
+     width: 25%;
+     aspect-ratio: 16 / 9;
+     object-fit: cover;
+     border-radius: 10px;
+     background: #ddd;
+ }
+
+ .video h3 {
+     margin: 8px 0 4px;
+     font-size: 16px;
+ }
+
+ .video p {
+     margin: 2px 0;
+     font-size: 14px;
+     color: #606060;
+ }

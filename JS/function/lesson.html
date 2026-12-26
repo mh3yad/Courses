@@ -153,6 +153,13 @@ a.btn{display:inline-block;text-decoration:none}
 .panel h4{margin:0 0 6px;font-size:.88rem}
 .mem{display:flex;flex-wrap:wrap;gap:8px;direction:ltr;min-height:44px}
 .mv{border:2px solid var(--c);background:color-mix(in srgb,var(--c) 18%,var(--card));border-radius:10px;padding:2px 10px;min-width:70px;animation:pop .45s both;font-family:ui-monospace,Menlo,Consolas,monospace}
+.mv .scp{font-size:.65rem;color:var(--mu);font-weight:700}
+.mv.code{flex:1 1 100%;min-width:0}
+.mv.code .vw{height:auto;overflow:visible}
+.src{margin:4px 0;padding:6px 8px;border-radius:8px;background:var(--cb);color:#dde2ea;font:600 .78rem/1.5 ui-monospace,Menlo,Consolas,monospace;text-align:left;white-space:pre-wrap}
+.mem{flex-direction:column-reverse;flex-wrap:nowrap;justify-content:flex-end}
+.mv.code{flex:none}
+.panels>.panel:first-child{flex-basis:100%}
 .mv .n{font-size:.72rem;font-weight:800;color:var(--mu)}
 .vw{position:relative;height:1.5em;overflow:hidden;font-weight:800;font-size:.95rem}
 .vw .val{animation:none}
@@ -217,6 +224,17 @@ a.btn{display:inline-block;text-decoration:none}
 .scene .ib{min-width:50px;max-width:80px;padding:4px 3px;font-size:.72rem}
 .scene .ib .e{font-size:1.3rem}
 .scene .ar{width:16px}
+.memcols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px;direction:ltr;align-items:end}
+.memcols .mem{align-content:flex-end}
+.memcols .mem+.mem{border-left:2px dashed var(--bd);padding-left:10px}
+.memcols .mem{min-width:0;align-items:stretch}
+.memcols .mv{min-width:0}
+.memcols .src{overflow-wrap:anywhere;font-size:.7rem}
+.scene .ill.rl{gap:12px;flex-wrap:nowrap}
+.scene .ill.rl .ib{flex:1;min-width:0;max-width:240px;padding:12px 8px;font-size:1rem}
+.scene .ill.rl .ib .e,.scene .ill.rl .ib .e.sm{font-size:clamp(1.1rem,4.5vw,1.6rem)}
+.scene .ib:has(bdi){max-width:none}
+.scene .ib bdi{display:block;white-space:nowrap;font-size:.68rem}
 </style>
 </head>
 <body>
@@ -262,14 +280,17 @@ function mk(){
   return{out,S,
     set(n,x){const i=cur.findIndex(a=>a[0]===n);if(i<0)cur.push([n,x]);else cur[i]=[n,x]},
     del(n){const i=cur.findIndex(a=>a[0]===n);if(i>=0)cur.splice(i,1)},
-    push(line,note,sc){S.push({line,vars:cur.map(a=>[a[0],cp(a[1])]),out:[...out],note,sc})}};
+    push(line,note,sc,stack){S.push({line,vars:cur.map(a=>[a[0],cp(a[1])]),out:[...out],note,sc,stack})}};
 }
 
 /* ========= Step tracer ========= */
 function valNode(val){
   if(val&&val.arr)return h('div',{class:'cells'},val.arr.map((x,i)=>h('div',{class:'cell'+(i===val.act?' on':'')},h('i',{},i),String(x))));
+  if(val&&val.fn)return h('pre',{class:'val src'});
   return h('div',{class:'val'},fmt(val));
 }
+const fnAt=(L,i)=>{for(;i>=0;i--){const m=/^function (\w+)/.exec(L[i]);if(m)return m[1];if(L[i]==='}')break}return 'salam'};
+const fnSrc=(L,n)=>{const i=L.findIndex(l=>l.startsWith('function '+n+'('));return L.slice(i,L.indexOf('}',i)+1).join('\n')};
 function Tracer(cfg){
   const defs=Object.fromEntries(cfg.inputs.map(i=>[i.id,i.check(i.def).val]));
   let v={...defs},steps=[],k=0,timer=null,shown=new Map(),lines=[];
@@ -279,7 +300,7 @@ function Tracer(cfg){
     inp.addEventListener('input',()=>{const r=i.check(inp.value);if('val' in r){v[i.id]=r.val;msg.textContent='';inp.classList.remove('bad');build()}else{msg.textContent=r.msg;inp.classList.add('bad')}});
     return{i,inp,msg,el:h('label',{},i.label,inp,msg)};
   });
-  const codeOl=h('ol'),mem=h('div',{class:'mem'}),con=h('pre',{class:'con'}),scene=h('div',{class:'scene'}),sn=h('div',{class:'sn'}),cnt=h('div',{class:'cnt'});
+  const codeOl=h('ol'),memG=h('div',{class:'mem'}),memL=h('div',{class:'mem'}),mem=h('div',{class:'memcols'},memG,memL),con=h('pre',{class:'con'}),scene=h('div',{class:'scene'}),sn=h('div',{class:'sn'}),cnt=h('div',{class:'cnt'});
   const bPrev=h('button',{class:'btn sm alt',type:'button',onclick:()=>{stop();go(k-1)}},'◀ رجوع');
   const bNext=h('button',{class:'btn sm',type:'button',onclick:()=>{stop();go(k+1)}},'الخطوة ▶');
   const bAuto=h('button',{class:'btn sm alt',type:'button',onclick:()=>timer?stop():play()},'▶ تشغيل تلقائي');
@@ -287,7 +308,7 @@ function Tracer(cfg){
   function stop(){if(timer){clearInterval(timer);timer=null}bAuto.textContent='▶ تشغيل تلقائي'}
   function play(){if(k>=steps.length)go(0);bAuto.textContent='⏸ إيقاف';timer=setInterval(()=>{if(k>=steps.length){stop();return}go(k+1);if(k>=steps.length)stop()},1300)}
   stoppers.push(stop);
-  function build(){stop();steps=cfg.steps(v);k=0;lines=cfg.lines(v);codeOl.replaceChildren(...lines.map((l,i)=>h('li',{class:'ln'},h('span',{class:'no'},i+1),h('span',{},hl(l)))));shown=new Map();mem.replaceChildren();render(false)}
+  function build(){stop();steps=cfg.steps(v);k=0;lines=cfg.lines(v);codeOl.replaceChildren(...lines.map((l,i)=>h('li',{class:'ln'},h('span',{class:'no'},i+1),h('span',{},hl(l)))));shown=new Map();memG.replaceChildren();memL.replaceChildren();render(false)}
   function reset(){stop();v={...defs};ins.forEach(x=>{x.inp.value=x.i.def;x.msg.textContent='';x.inp.classList.remove('bad')});build()}
   function go(n){k=Math.max(0,Math.min(steps.length,n));render(true)}
   function render(anim){
@@ -298,13 +319,14 @@ function Tracer(cfg){
     shown.forEach((o,n)=>{if(!names.has(n)){o.el.remove();shown.delete(n)}});
     vars.forEach(([n,val],i)=>{
       const key=JSON.stringify(val);let o=shown.get(n);
-      if(!o){const vw=h('div',{class:'vw'+(val&&val.arr?' arr':'')},valNode(val));o={el:h('div',{class:'mv',style:'--c:'+PAL[i%PAL.length]},h('div',{class:'n'},n),vw),vw,key};shown.set(n,o);mem.append(o.el)}
+      if(!o){const vw=h('div',{class:'vw'+(val&&val.arr?' arr':'')},valNode(val));o={fn:!!(val&&val.fn),el:h('div',{class:'mv'+(val&&val.fn?' code':''),style:'--c:'+PAL[i%PAL.length]},h('div',{class:'n'},n.replace('*',''),h('span',{class:'scp',title:n[0]==='*'?'global':'local'},n[0]==='*'?' 🌍':' 🔒')),vw),vw,key};shown.set(n,o);(n[0]==='*'?memG:memL).append(o.el)}
       else if(o.key!==key){
         if(val&&val.arr)o.vw.replaceChildren(valNode(val));
         else{const old=o.vw.firstChild;old.className='gh';const nv=valNode(val);nv.classList.add('in');o.vw.append(nv);old.addEventListener('animationend',()=>old.remove(),{once:true});setTimeout(()=>old.remove(),700)}
         o.key=key;
       }
     });
+    shown.forEach((o,n)=>{if(o.fn){o.vw.firstChild.replaceChildren(hl(fnSrc(lines,n.replace('*',''))))}});
     con.replaceChildren();
     const out=s?s.out:[];
     if(!out.length)con.append(h('span',{class:'none'},'// لسه مفيش طباعة'));
@@ -331,10 +353,10 @@ const txt=(id,label,def,re,msg)=>({id,label,def,check:s=>{const t=s.trim();retur
 const NAME_RE=/^[A-Za-z\u0600-\u06FF]{1,10}$/,NAME_MSG='اكتب اسم من 1 لـ 10 حروف (من غير مسافات)';
 const q=x=>JSON.stringify(x);
 const sm=s=>String(s).length>6?' sm':'';
-const sceneFn=(fname,argsOf,kind)=>(el,sc,v)=>{
+const sceneFn=(fname,argsOf,kind,names=[])=>(el,sc,v)=>{
   const ph=sc?sc.ph:'idle',args=argsOf(v),has=!!(sc&&sc.has),res=sc?sc.res:undefined;
   const row=h('div',{class:'ill',style:'width:100%'});
-  if(args.length)args.forEach((a,i)=>row.append(h('div',{class:'ib'+(ph==='idle'?' idle':ph==='in'?' run':' go'),style:'--c:'+PAL[i%PAL.length]},h('div',{class:'e'+sm(a)},fmt(a)),h('div',{},'قيمة '+(i+1)))));
+  if(args.length)args.forEach((a,i)=>row.append(h('div',{class:'ib'+(ph==='idle'?' idle':ph==='in'?' run':' go'),style:'--c:'+PAL[i%PAL.length]},h('div',{class:'e'+sm(a)},fmt(a)),h('div',{},'قيمة ',h('bdi',{},names[i])))));
   else row.append(h('div',{class:'ib idle',style:'--c:'+PAL[0]},h('div',{class:'e'},'—'),h('div',{},'من غير قيم')));
   row.append(h('div',{class:'ar'}),
     h('div',{class:'ib'+(ph==='run'?' run':ph==='out'?' go':' idle'),style:'--c:'+PAL[2]},h('div',{class:'e'},'⚙️'),h('div',{class:'lt2'},fname+'()')),
@@ -350,134 +372,165 @@ const sceneCalls=(el,sc)=>{
 };
 const sceneUrl=(el,sc,v)=>{
   const st=sc?sc.st:0,vals=sc?sc.vals:{};
-  const rows=[['link',v.link],['noHttps',vals.noHttps],['clean',vals.clean]];
-  el.append(h('div',{class:'browser'},h('div',{class:'bbar'},h('i',{style:'background:#c97b63'}),h('i',{style:'background:#c99a3f'}),h('i',{style:'background:#8a9f6a'}),h('div',{class:'url'},st>=3?vals.clean:v.link)),
+  const rows=[['link',v.link],['noHttps',vals.noHttps],['cleanedLink',vals.cleanedLink]];
+  el.append(h('div',{class:'browser'},h('div',{class:'bbar'},h('i',{style:'background:#c97b63'}),h('i',{style:'background:#c99a3f'}),h('i',{style:'background:#8a9f6a'}),h('div',{class:'url'},st>=3?vals.cleanedLink:v.link)),
     h('div',{class:'bpage'},h('h5',{},st>=3?'✅ اللينك بعد التنضيف':'🔗 اللينك الأصلي'),
       rows.map((r,i)=>h('div',{class:'fld'},h('span',{},i<=st&&r[1]!==undefined?r[1]:'…'),h('em',{},i<st?'✔':''))))));
   el.append(h('div',{class:'tlab'},'كل replace بتشيل جزء من اللينك'));
 };
 const sceneRL=(el,sc)=>{
-  const x=sc?sc.x:'؟',y=sc?sc.y:'؟',lx=sc?sc.lx:false,ly=sc?sc.ly:false;
-  el.append(h('div',{class:'ill',style:'width:100%'},
-    h('div',{class:'ib'+(lx?' run':' idle'),style:'--c:'+PAL[0]},h('div',{class:'e sm'},'console.log'),h('div',{},'بتطبع بس'),h('div',{class:'e'},'x = '+x)),
-    h('div',{class:'ib'+(ly?' run':' idle'),style:'--c:'+PAL[3]},h('div',{class:'e sm'},'return'),h('div',{},'بترجّع قيمة'),h('div',{class:'e'},'y = '+y))),
-    h('div',{class:'tlab'},'x مفيهاش قيمة (undefined)، و y فيها القيمة الراجعة'));
+  const x=sc?sc.x:'؟',lx=sc?sc.lx:false,ly=sc?sc.ly:false;
+  el.append(h('div',{class:'ill rl',style:'width:100%'},
+    h('div',{class:'ib'+(lx?' run':' idle'),style:'--c:'+PAL[0]},h('div',{class:'e sm'},'console.log'),h('div',{},'بتطبع بس'),h('div',{class:'e'},'result = '+(lx?x:'؟'))),
+    h('div',{class:'ib'+(ly?' run':' idle'),style:'--c:'+PAL[3]},h('div',{class:'e sm'},'return'),h('div',{},'بترجّع قيمة'),h('div',{class:'e'},'result = '+(ly?x:'؟')))),
+    h('div',{class:'tlab'},'من غير return القيمة undefined، ومع return بترجع القيمة'));
 };
 
 /* ========= examples ========= */
-function retSteps(o){return v=>{
-  const m=mk(),vals=o.vals(v),r=o.calc(v),names=o.names;
-  const S=(ph,has)=>({ph,has,res:r});
-  m.push(0,`ده تعريف الدالة ${o.f}. لسه مش شغّالة، الكمبيوتر بس حفظها.`,S('idle',false));
-  m.push(3,`بننده على ${o.f}(${vals.join(', ')}) ونبعتلها القيم. اللي هترجع بيه هيتخزّن في result.`,S('in',false));
-  names.forEach((n,i)=>m.set(n,vals[i]));
-  m.push(0,'القيم وصلت: '+names.map((n,i)=>`${n} = ${vals[i]}`).join('، ')+'.',S('run',false));
-  m.push(1,`return ${o.explain(vals,r)}. الدالة بترجّع ${r} لمكان النداء.`,S('run',true));
-  names.forEach(n=>m.del(n));m.set('result',r);
-  m.push(3,`الدالة خلصت، والقيمة ${r} اتخزّنت في result.`,S('out',true));
-  m.out.push(String(r));m.push(4,`اتطبع ${r}.`,S('out',true));
-  return m.S}}
-function retEx(o){return{title:o.title,intro:o.intro,inputs:o.inputs,
-  lines:v=>[`function ${o.f}(${o.names.join(', ')}) {`,`  return ${o.expr};`,'}',`const result = ${o.f}(${o.vals(v).join(', ')});`,'console.log(result);'],
-  steps:retSteps(o),scene:sceneFn(o.f,o.vals,'return')}}
-const two=(da,db,minb)=>[num('a','الرقم الأول',da,0,99),num('b','الرقم التاني',db,minb===undefined?0:minb,99)];
+/* a name starting with * is global */
+const FN={fn:true};
+const STORED=' 📦 بيتحفظ فين؟ في الذاكرة: كود الدالة بيتخزّن مرة، واسمها بيشاور عليه.';
+const word=(id,label,def)=>txt(id,label,def,NAME_RE,NAME_MSG);
+const two=(da,db,minb)=>[num('firstNumber','firstNumber',da,0,99),num('secondNumber','secondNumber',db,minb===undefined?0:minb,99)];
+/* calls with params that only print */
+function printEx(o){return{title:o.title,intro:o.intro,inputs:o.inputs,
+  lines:v=>[`function ${o.f}(${o.p.join(', ')}) {`,...o.body,'}',`${o.f}(${o.p.map(k=>fmt(v[k])).join(', ')});`],
+  steps:v=>{const m=mk(),out=o.outs(v),n=o.body.length,S=(ph,has)=>({ph,has,res:out[out.length-1]});
+    m.set('*'+o.f,FN);m.push(0,`تعريف الدالة ${o.f}. لسه مش شغّالة.`+STORED,S('idle',false));
+    m.push(n+2,`بننده على ${o.f} ونبعتلها القيم.`,S('in',false));
+    const [a,b]=o.p;m.set(a,v[a]);m.set(b,v[b]);m.push(0,`${a} = ${fmt(v[a])} و ${b} = ${fmt(v[b])}.`,S('run',false));
+    out.forEach((l,i)=>{m.out.push(l);m.push(1+i,`اتطبع: ${l}`,S('run',true))});
+    m.del(b);m.del(a);m.push(n+1,`الدالة خلصت، و ${a} و ${b} اتمسحوا. لكن ${o.f} لسه محفوظة.`,S('out',true));
+    return m.S},
+  scene:sceneFn(o.f,v=>o.p.map(k=>v[k]),'print',o.p)}}
+/* return examples */
+function retEx(o){const f=o.f;return{title:o.title,intro:o.intro,inputs:two(...o.def),
+  lines:v=>[`function ${f}(firstNumber, secondNumber) {`,`  return ${o.expr};`,'}',`const result = ${f}(${v.firstNumber}, ${v.secondNumber});`,'console.log(result);'],
+  steps:v=>{const m=mk(),x=v.firstNumber,y=v.secondNumber,r=o.calc(x,y),S=(ph,has)=>({ph,has,res:r});
+    m.set('*'+f,FN);m.push(0,`تعريف الدالة ${f}. لسه مش شغّالة.`+STORED,S('idle',false));
+    m.push(3,`بننده على ${f}(${x}, ${y}). اللي هترجع بيه هيتخزّن في result.`,S('in',false));
+    m.set('firstNumber',x);m.set('secondNumber',y);m.push(0,`القيم وصلت: firstNumber = ${x}، secondNumber = ${y}.`,S('run',false));
+    m.push(1,`return ${o.explain(x,y,r)}. الدالة بترجّع ${r} لمكان النداء.`,S('run',true));
+    m.del('secondNumber');m.del('firstNumber');m.set('*result',r);m.push(3,`الدالة خلصت، والقيمة ${r} اتخزّنت في result.`,S('out',true));
+    m.out.push(String(r));m.push(4,`اتطبع ${r}.`,S('out',true));
+    return m.S},
+  scene:sceneFn(f,v=>[v.firstNumber,v.secondNumber],'return',['firstNumber','secondNumber'])}}
 const EX=[
  {title:'دالة بتطبع رسالة (ننده عليها مرة)',
-  intro:'🎯 الدالة `function` زي «ماكينة» ليها اسم. بنكتب جواها كود مرة واحدة، وبعدين ننده على اسمها وقت ما نحب.\nالسطور 1 لـ 3 بتعرّف الدالة بس، ومش بتشغّلها. اللي بيشغّلها هو النداء `sayHello();`',
-  inputs:[txt('msg','الرسالة','Hello!',/^[^"\\]{1,20}$/,'اكتب رسالة من 1 لـ 20 حرف (من غير علامة تنصيص)')],
-  lines:v=>['function sayHello() {',`  console.log(${q(v.msg)});`,'}','sayHello();'],
+  intro:'🎯 الدالة `function` زي «ماكينة» ليها اسم. التعريف بيحفظها بس، واللي بيشغّلها هو النداء `saySalam();`',
+  inputs:[txt('msg','الرسالة','Salam!',/^[^"\\]{1,20}$/,'اكتب رسالة من 1 لـ 20 حرف (من غير علامة تنصيص)')],
+  lines:v=>['function saySalam() {',`  console.log(${q(v.msg)});`,'}','saySalam();'],
   steps:v=>{const m=mk(),S=(ph,has)=>({ph,has,res:v.msg});
-    m.push(0,'ده تعريف الدالة بس. الكود اللي جواها مش هيشتغل دلوقتي. الكمبيوتر بس حفظ اسمها: sayHello.',S('idle',false));
-    m.push(3,'دلوقتي بننده على الدالة: sayHello(). كده الكود اللي جواها هيشتغل.',S('in',false));
-    m.out.push(v.msg);m.push(1,'دخلنا جوه الدالة، وشغّلنا سطر console.log. الرسالة اتطبعت.',S('run',true));
+    m.set('*saySalam',FN);m.push(0,'ده تعريف الدالة بس.'+STORED,S('idle',false));
+    m.push(3,'دلوقتي بننده على الدالة: saySalam().',S('in',false));
+    m.out.push(v.msg);m.push(1,'دخلنا جوه الدالة، والرسالة اتطبعت.',S('run',true));
     m.push(2,'الدالة خلصت، ورجعنا لمكان النداء.',S('out',true));
-    m.push(3,'خلصنا! نادينا الدالة مرة واحدة، فالرسالة اتطبعت مرة واحدة.',S('out',true));
     return m.S},
-  scene:sceneFn('sayHello',()=>[],'print')},
+  scene:sceneFn('saySalam',()=>[],'print')},
  {title:'دالة بتكتب 3 سطور (ننده عليها مرتين)',
-  intro:'🎯 الدالة ممكن يكون جواها كذا سطر، وننده عليها قد ما نحب. كل نداء بيشغّل السطور الـ 3 من الأول.\nمن غير الدالة كنا هنكتب السطور دي مرتين!',
-  inputs:[txt('g','أول سطر','Hello',/^[^"\\]{1,15}$/,'اكتب كلمة من 1 لـ 15 حرف (من غير علامة تنصيص)')],
+  intro:'🎯 الدالة ممكن يكون جواها كذا سطر، وننده عليها قد ما نحب. كل نداء بيشغّل السطور الـ 3 من الأول.',
+  inputs:[word('g','أول سطر','Salam')],
   lines:v=>['function welcome() {',`  console.log(${q(v.g)});`,'  console.log("Welcome to Logharitm");','  console.log("Let\'s learn!");','}','welcome();','welcome();'],
   steps:v=>{const m=mk(),P=[v.g,'Welcome to Logharitm',"Let's learn!"];let n=0;
-    m.push(0,'تعريف الدالة welcome. لسه مش شغّالة.',{done:0,cur:0,n:0});
+    m.set('*welcome',FN);m.push(0,'تعريف الدالة welcome.'+STORED,{done:0,cur:0,n:0});
     [1,2].forEach(c=>{
-      m.push(4+c,`النداء رقم ${c}: welcome(). هنشغّل السطور الـ 3 اللي جوه الدالة.`,{done:c-1,cur:c,n});
-      P.forEach((p,i)=>{n++;m.out.push(p);m.push(1+i,`السطر ${i+1} من الدالة اتطبع.`,{done:c-1,cur:c,n})});
+      m.push(4+c,`النداء رقم ${c}: welcome().`,{done:c-1,cur:c,n});
+      P.forEach((t,i)=>{n++;m.out.push(t);m.push(1+i,`السطر ${i+1} من الدالة اتطبع.`,{done:c-1,cur:c,n})});
       m.push(4,'الدالة خلصت، ونرجع لمكان النداء.',{done:c,cur:0,n});
     });
-    m.push(6,'خلصنا! الدالة اتكتبت مرة، واشتغلت مرتين: 6 سطور اتطبعوا.',{done:2,cur:0,n});
     return m.S},
   scene:sceneCalls},
- {title:'دالة بتستقبل اسم وتطبعه',
-  intro:'🎯 `name` اسمه parameter: مكان فاضي جوه الدالة بيستنى قيمة. وقت النداء بنبعت قيمة زي `"Sara"` (اسمها argument)، وبتتحط في `name`.\nو`+` بتلزّق النصوص ببعض.',
-  inputs:[txt('name','الاسم','Sara',NAME_RE,NAME_MSG)],
-  lines:v=>['function sayHi(name) {','  console.log("Hi " + name);','}',`sayHi(${q(v.name)});`],
-  steps:v=>{const m=mk(),S=(ph,has,res)=>({ph,has,res});const out='Hi '+v.name;
-    m.push(0,'تعريف الدالة sayHi. هتستقبل قيمة في name. لسه مش شغّالة.',S('idle',false));
-    m.push(3,`بننده على sayHi(${q(v.name)}) ونبعتلها الاسم.`,S('in',false));
-    m.set('name',v.name);m.push(0,`name استقبل القيمة: ${q(v.name)}.`,S('run',false));
-    m.out.push(out);m.push(1,`"Hi " + name بتلزّق النصين. اتطبع: ${out}`,S('run',true,out));
-    m.del('name');m.push(2,'الدالة خلصت، و name اتمسحت من الذاكرة.',S('out',true,out));
+ {title:'الـ scope: متغيرات جوه الدالة وبراها',
+  intro:'🎯 الـ scope يعني «المتغير ده متشاف فين؟».\n🌍 `name` متعرّف برّه الدالة، ومتشاف في أي مكان.\n🔒 `otherName` متعرّف جوه `saySalam`، ومتشاف جواها بس.',
+  inputs:[word('g','قيمة name','Hamza'),word('l','قيمة otherName','Omar')],
+  lines:v=>[`const name = ${q(v.g)};`,'function saySalam() {',`  const otherName = ${q(v.l)};`,'  console.log(name);','  console.log(otherName);','}','saySalam();','console.log(name);','console.log(typeof otherName);'],
+  steps:v=>{const m=mk(),S=(ph,has)=>({ph,has,res:v.l});
+    m.set('*saySalam',FN);m.push(1,'قبل التشغيل، الدالة بتتحفظ في الذاكرة.'+STORED,S('idle',false));
+    m.set('*name',v.g);m.push(0,'name متغير global: برّه أي دالة.',S('idle',false));
+    m.push(6,'بننده على saySalam().',S('in',false));
+    m.set('otherName',v.l);m.push(2,'otherName اتعمل local جوه الدالة.',S('run',false));
+    m.out.push(v.g);m.push(3,'جوه الدالة نقدر نشوف name لأنه global.',S('run',false));
+    m.out.push(v.l);m.push(4,'ونقدر نشوف otherName لأننا جوه الدالة.',S('run',true));
+    m.del('otherName');m.push(5,'الدالة خلصت، و otherName اتمسح.',S('out',true));
+    m.out.push(v.g);m.push(7,'name لسه موجود.',S('out',true));
+    m.out.push('undefined');m.push(8,'برّه الدالة otherName مش متشاف، فـ typeof بتقول undefined. ولو كتبنا console.log(otherName) هيطلع ReferenceError.',S('out',true));
     return m.S},
-  scene:sceneFn('sayHi',v=>[v.name],'print')},
- {title:'دالة بتستقبل الاسم والسن وتطبعهم',
-  intro:'🎯 الدالة ممكن تستقبل أكتر من قيمة. بنكتبهم بينهم فاصلة `,`. ولازم نبعت القيم بنفس الترتيب: الأولى للأول، والتانية للتاني.',
-  inputs:[txt('name','الاسم','Omar',NAME_RE,NAME_MSG),num('age','السن',12,1,99)],
-  lines:v=>['function introduce(name, age) {','  console.log("My name is " + name);','  console.log("I am " + age + " years old");','}',`introduce(${q(v.name)}, ${v.age});`],
-  steps:v=>{const m=mk(),S=(ph,has,res)=>({ph,has,res});const o1='My name is '+v.name,o2=`I am ${v.age} years old`;
-    m.push(0,'تعريف الدالة introduce. هتستقبل قيمتين: name و age.',S('idle',false));
-    m.push(4,`بننده على introduce(${q(v.name)}, ${v.age}) ونبعت قيمتين بالترتيب.`,S('in',false));
-    m.set('name',v.name);m.set('age',v.age);m.push(0,`name = ${q(v.name)} و age = ${v.age}.`,S('run',false));
-    m.out.push(o1);m.push(1,`اتطبع: ${o1}`,S('run',true,o1));
-    m.out.push(o2);m.push(2,`اتطبع: ${o2}`,S('run',true,o2));
-    m.del('name');m.del('age');m.push(3,'الدالة خلصت، و name و age اتمسحوا من الذاكرة.',S('out',true,o2));
-    return m.S},
-  scene:sceneFn('introduce',v=>[v.name,v.age],'print')},
- {title:'دالة بتنضّف لينك (google.com بس)',
-  intro:'🎯 عايزين نحوّل `https://www.google.com` لـ `google.com`.\n`replace("A", "B")` بتبدّل A بـ B. لو B فاضية يبقى بنمسح A. بنعمل كده مرتين: مرة نشيل `https://` ومرة `www.`',
+  scene:sceneFn('saySalam',()=>[],'print')},
+ printEx({f:'saySalam',p:['name','otherName'],title:'الـ parameters والـ arguments',
+  intro:'🎯 `name` و `otherName` اسمهم parameters: أماكن فاضية مستنية قيم. القيم اللي بنبعتها وقت النداء اسمها arguments.',
+  inputs:[word('name','name','Hamza'),word('otherName','otherName','Omar')],
+  body:['  console.log("Salam " + name);','  console.log("Salam " + otherName);'],outs:v=>['Salam '+v.name,'Salam '+v.otherName]}),
+ printEx({f:'introduce',p:['name','age'],title:'ترتيب القيم مهم',
+  intro:'🎯 القيمة الأولى بتروح لـ `name`، والتانية لـ `age`. جرّب تبدّلهم!',
+  inputs:[word('name','الاسم','Hamza'),num('age','السن',12,1,99)],
+  body:['  console.log("My name is " + name);','  console.log("I am " + age + " years old");'],outs:v=>['My name is '+v.name,`I am ${v.age} years old`]}),
+ {title:'دالة بتنضّف لينك',
+  intro:'🎯 عايزين نحوّل `https://www.google.com` لـ `google.com`.\n`replace("A", "B")` بتبدّل A بـ B. لو B فاضية يبقى بنمسح A.',
   inputs:[txt('link','اللينك','https://www.google.com',/^\S{3,40}$/,'اكتب لينك من 3 لـ 40 حرف من غير مسافات')],
-  lines:v=>['function cleanLink(link) {','  const noHttps = link.replace("https://", "");','  const clean = noHttps.replace("www.", "");','  console.log(clean);','}',`cleanLink(${q(v.link)});`],
-  steps:v=>{const m=mk(),a=v.link.replace('https://',''),b=a.replace('www.','');
-    m.push(0,'تعريف الدالة cleanLink. هتستقبل اللينك في link.',{st:0,vals:{}});
-    m.push(5,`بننده على cleanLink(${q(v.link)}).`,{st:0,vals:{}});
-    m.set('link',v.link);m.push(0,'link استقبل اللينك.',{st:0,vals:{}});
-    m.set('noHttps',a);m.push(1,a===v.link?'مفيش https:// في اللينك، فمفيش حاجة اتغيّرت.':'replace شالت https:// ، والباقي اتخزّن في noHttps.',{st:1,vals:{noHttps:a}});
-    m.set('clean',b);m.push(2,b===a?'مفيش www. في اللينك، فمفيش حاجة اتغيّرت.':'replace التانية شالت www. ، والناتج اتخزّن في clean.',{st:2,vals:{noHttps:a,clean:b}});
-    m.out.push(b);m.push(3,`اتطبع اللينك النضيف: ${b}`,{st:3,vals:{noHttps:a,clean:b}});
-    m.del('link');m.del('noHttps');m.del('clean');m.push(4,'الدالة خلصت، والمتغيرات اللي جواها اتمسحت.',{st:3,vals:{noHttps:a,clean:b}});
+  lines:v=>['function cleanLink(link) {','  const noHttps = link.replace("https://", "");','  const cleanedLink = noHttps.replace("www.", "");','  console.log(cleanedLink);','}',`cleanLink(${q(v.link)});`],
+  steps:v=>{const m=mk(),a=v.link.replace('https://',''),b=a.replace('www.',''),Z={st:0,vals:{}};
+    m.set('*cleanLink',FN);m.push(0,'تعريف الدالة cleanLink.'+STORED,Z);
+    m.push(5,'بننده على cleanLink ونبعتلها اللينك.',Z);
+    m.set('link',v.link);m.push(0,'link استقبل اللينك.',Z);
+    m.set('noHttps',a);m.push(1,'شلنا https:// لو موجودة، والناتج في noHttps.',{st:1,vals:{noHttps:a}});
+    m.set('cleanedLink',b);m.push(2,'شلنا www. لو موجودة، والناتج في cleanedLink.',{st:2,vals:{noHttps:a,cleanedLink:b}});
+    m.out.push(b);m.push(3,`اتطبع: ${b}`,{st:3,vals:{noHttps:a,cleanedLink:b}});
+    ['cleanedLink','noHttps','link'].forEach(x=>m.del(x));m.push(4,'الدالة خلصت، والمتغيرات اللي جواها اتمسحت.',{st:3,vals:{noHttps:a,cleanedLink:b}});
     return m.S},
   scene:sceneUrl},
- retEx({title:'دالة بتجمع رقمين بـ return',f:'sum',names:['a','b'],expr:'a + b',vals:v=>[v.a,v.b],calc:v=>v.a+v.b,explain:(x,r)=>`${x[0]} + ${x[1]} = ${r}`,inputs:two(3,4),
-  intro:'🎯 دالة بتجمع رقمين. المرة دي استخدمنا `return`: يعني «ارجع بالقيمة دي لمكان النداء». بعدها خزّنا الناتج في `result` وطبعناه.'}),
+ retEx({f:'sum',title:'دالة بتجمع رقمين بـ return',expr:'firstNumber + secondNumber',calc:(x,y)=>x+y,explain:(x,y,r)=>`${x} + ${y} = ${r}`,def:[3,4],
+  intro:'🎯 `return` يعني «ارجع بالقيمة دي لمكان النداء». بعدها خزّنا الناتج في `result` وطبعناه.'}),
  {title:'الفرق بين return و console.log',
-  intro:'🎯 `console.log` بتطبع على الشاشة بس. أما `return` فبترجّع قيمة نقدر نخزنها ونستخدمها.\nالدالة اللي مفيهاش `return` بترجّع `undefined` (يعني «مفيش قيمة»).',
+  intro:'🎯 `console.log` بتطبع على الشاشة بس. أما `return` فبترجّع قيمة نقدر نخزنها.',
   inputs:two(2,3),
-  lines:v=>['function showSum(a, b) {','  console.log(a + b);','}','function returnSum(a, b) {','  return a + b;','}',`const x = showSum(${v.a}, ${v.b});`,`const y = returnSum(${v.a}, ${v.b});`,'console.log(x);','console.log(y);'],
-  steps:v=>{const m=mk(),r=v.a+v.b;let X='؟',Y='؟';const S=(lx,ly)=>({x:X,y:Y,lx,ly});
-    m.push(0,'تعريف showSum: بتطبع الناتج بس.',S(false,false));
-    m.push(3,'تعريف returnSum: بترجّع الناتج.',S(false,false));
-    m.push(6,`بننده على showSum(${v.a}, ${v.b}).`,S(true,false));
-    m.set('a',v.a);m.set('b',v.b);m.push(0,`a = ${v.a} و b = ${v.b}.`,S(true,false));
-    m.out.push(String(r));m.push(1,`console.log طبعت ${r} على الشاشة. بس مفيش return.`,S(true,false));
-    m.del('a');m.del('b');X='undefined';m.set('x',undefined);m.push(6,'من غير return الدالة بترجّع undefined، فـ x = undefined.',S(true,false));
-    m.push(7,`بننده على returnSum(${v.a}, ${v.b}).`,S(false,true));
-    m.set('a',v.a);m.set('b',v.b);m.push(3,`a = ${v.a} و b = ${v.b}.`,S(false,true));
-    m.push(4,`return رجّعت ${r} لمكان النداء. (مفيش طباعة هنا)`,S(false,true));
-    m.del('a');m.del('b');Y=String(r);m.set('y',r);m.push(7,`القيمة ${r} اتخزّنت في y.`,S(false,true));
-    m.out.push('undefined');m.push(8,'console.log(x) بتطبع undefined: x مفيهاش قيمة.',S(false,false));
-    m.out.push(String(r));m.push(9,`console.log(y) بتطبع ${r}: y فيها القيمة الراجعة.`,S(false,false));
+  lines:v=>['function showSum(firstNumber, secondNumber) {','  console.log(firstNumber + secondNumber);','}','function returnSum(firstNumber, secondNumber) {','  return firstNumber + secondNumber;','}',`let result = showSum(${v.firstNumber}, ${v.secondNumber});`,'console.log(result);',`result = returnSum(${v.firstNumber}, ${v.secondNumber});`,'console.log(result);'],
+  steps:v=>{const m=mk(),r=v.firstNumber+v.secondNumber;let X='؟';const S=(lx,ly)=>({x:X,lx,ly});
+    const enter=()=>{m.set('firstNumber',v.firstNumber);m.set('secondNumber',v.secondNumber)},leave=()=>{m.del('secondNumber');m.del('firstNumber')};
+    m.set('*showSum',FN);m.push(0,'تعريف showSum.'+STORED,S(false,false));
+    m.set('*returnSum',FN);m.push(3,'تعريف returnSum: اتحفظت هي كمان.',S(false,false));
+    m.push(6,'بننده على showSum.',S(true,false));
+    enter();m.push(0,'القيم وصلت.',S(true,false));
+    m.out.push(String(r));m.push(1,`console.log طبعت ${r}. بس مفيش return.`,S(true,false));
+    leave();X='undefined';m.set('*result',undefined);m.push(6,'من غير return الدالة بترجّع undefined.',S(true,false));
+    m.out.push('undefined');m.push(7,'فـ result = undefined.',S(true,false));
+    m.push(8,'بننده على returnSum.',S(false,true));
+    enter();m.push(3,'القيم وصلت.',S(false,true));
+    m.push(4,`return رجّعت ${r} لمكان النداء.`,S(false,true));
+    leave();X=String(r);m.set('*result',r);m.push(8,`القيمة ${r} اتخزّنت في result.`,S(false,true));
+    m.out.push(String(r));m.push(9,`اتطبع ${r}.`,S(false,true));
     return m.S},
   scene:sceneRL},
- retEx({title:'دالة بتطرح رقمين',f:'subtract',names:['a','b'],expr:'a - b',vals:v=>[v.a,v.b],calc:v=>v.a-v.b,explain:(x,r)=>`${x[0]} - ${x[1]} = ${r}`,inputs:two(10,4),
-  intro:'🎯 نفس فكرة الجمع، بس بنطرح بعلامة `-`. الترتيب مهم: `10 - 4` غير `4 - 10`، جرّب تعكس الأرقام!'}),
- retEx({title:'دالة بتقسم رقمين',f:'divide',names:['a','b'],expr:'a / b',vals:v=>[v.a,v.b],calc:v=>v.a/v.b,explain:(x,r)=>`${x[0]} / ${x[1]} = ${r}`,inputs:two(20,4,1),
-  intro:'🎯 القسمة بعلامة `/`. المقسوم عليه `b` ماينفعش يبقى صفر، عشان كده خلّيناه من 1.\nالناتج ممكن يبقى كسر، زي `7 / 2`.'}),
- retEx({title:'دالة بتضرب رقمين',f:'multiply',names:['a','b'],expr:'a * b',vals:v=>[v.a,v.b],calc:v=>v.a*v.b,explain:(x,r)=>`${x[0]} * ${x[1]} = ${r}`,inputs:two(6,7),
-  intro:'🎯 الضرب بعلامة `*`. نفس الشكل بالظبط: دالة بتاخد رقمين وبترجّع الناتج.'}),
- retEx({title:'دالة بتربّع رقم (square)',f:'square',names:['n'],expr:'n * n',vals:v=>[v.n],calc:v=>v.n*v.n,explain:(x,r)=>`${x[0]} * ${x[0]} = ${r}`,inputs:[num('n','الرقم',5,0,99)],
-  intro:'🎯 مربع الرقم هو الرقم مضروب في نفسه: `n * n`. الدالة دي بتاخد رقم واحد بس.'}),
- retEx({title:'دالة بتكعّب رقم (cube)',f:'cube',names:['n'],expr:'n * n * n',vals:v=>[v.n],calc:v=>v.n*v.n*v.n,explain:(x,r)=>`${x[0]} * ${x[0]} * ${x[0]} = ${r}`,inputs:[num('n','الرقم',3,0,99)],
-  intro:'🎯 مكعب الرقم هو الرقم مضروب في نفسه 3 مرات: `n * n * n`.'})
+ retEx({f:'subtract',title:'دالة بتطرح رقمين',expr:'firstNumber - secondNumber',calc:(x,y)=>x-y,explain:(x,y,r)=>`${x} - ${y} = ${r}`,def:[10,4],intro:'🎯 الطرح بعلامة `-`. الترتيب مهم، جرّب تعكس الأرقام!'}),
+ retEx({f:'divide',title:'دالة بتقسم رقمين',expr:'firstNumber / secondNumber',calc:(x,y)=>x/y,explain:(x,y,r)=>`${x} / ${y} = ${r}`,def:[20,4,1],intro:'🎯 القسمة بعلامة `/`. خلّينا `secondNumber` من 1 عشان مانقسمش على صفر.'}),
+ retEx({f:'multiply',title:'دالة بتضرب رقمين',expr:'firstNumber * secondNumber',calc:(x,y)=>x*y,explain:(x,y,r)=>`${x} * ${y} = ${r}`,def:[6,7],intro:'🎯 الضرب بعلامة `*`.'}),
+ {title:'مربع رقم (square)',
+  intro:'🎯 مربع الرقم هو الرقم مضروب في نفسه: `number * number`. الدالة دي بتاخد parameter واحد بس.',
+  inputs:[num('number','number',5,0,99)],
+  lines:v=>['function square(number) {','  return number * number;','}',`const result = square(${v.number});`,'console.log(result);'],
+  steps:v=>{const m=mk(),x=v.number,r=x*x,S=(ph,has)=>({ph,has,res:r});
+    m.set('*square',FN);m.push(0,'تعريف الدالة square.'+STORED,S('idle',false));
+    m.push(3,`بننده على square(${x}).`,S('in',false));
+    m.set('number',x);m.push(0,`number = ${x}.`,S('run',false));
+    m.push(1,`return ${x} * ${x} = ${r}.`,S('run',true));
+    m.del('number');m.set('*result',r);m.push(3,`القيمة ${r} اتخزّنت في result.`,S('out',true));
+    m.out.push(String(r));m.push(4,`اتطبع ${r}.`,S('out',true));
+    return m.S},
+  scene:sceneFn('square',v=>[v.number],'return',['number'])},
+ {title:'القيمة الافتراضية (cube)',
+  intro:'🎯 `number = 3` اسمها default parameter: لو ندهنا من غير قيمة، `number` بتبقى 3. ولو بعتنا قيمة، بتاخد القيمة اللي بعتناها.',
+  inputs:[num('number','القيمة في النداء التاني',2,0,99)],
+  lines:v=>['function cube(number = 3) {','  return number * number * number;','}','let result = cube();','console.log(result);',`result = cube(${v.number});`,'console.log(result);'],
+  steps:v=>{const m=mk();let cur=3;const S=(ph,has)=>({ph,has,res:cur**3,arg:cur});
+    m.set('*cube',FN);m.push(0,'تعريف الدالة cube.'+STORED,S('idle',false));
+    [[3,3,'بننده على cube() من غير قيمة، فـ number بتاخد 3.'],[v.number,5,`بننده على cube(${v.number})، فالقيمة الافتراضية مش بتتستخدم.`]].forEach(([x,line,note])=>{
+      cur=x;const r=x**3;m.push(line,note,S('in',false));
+      m.set('number',x);m.push(0,`number = ${x}.`,S('run',false));
+      m.push(1,`return ${x} * ${x} * ${x} = ${r}.`,S('run',true));
+      m.del('number');m.set('*result',r);m.push(line,`القيمة ${r} اتخزّنت في result.`,S('out',true));
+      m.out.push(String(r));m.push(line+1,`اتطبع ${r}.`,S('out',true));
+    });
+    return m.S},
+  scene:(el,sc,v)=>sceneFn('cube',()=>[sc?sc.arg:3],'return',['number'])(el,sc,v)}
 ];
 
 /* ========= deck ========= */
@@ -485,7 +538,7 @@ const slides=[];
 const inp=h('input',{type:'text',maxlength:'20',placeholder:'اسمك (اختياري)',autocomplete:'off','aria-label':'اسمك'}),greet=h('div',{class:'greet'});
 let stuName='';
 const qHref=()=>'quiz.html'+(stuName?'?name='+encodeURIComponent(stuName):'');
-inp.addEventListener('input',()=>{stuName=inp.value.trim().slice(0,20);greet.textContent=stuName?'أهلاً يا '+stuName+' 👋':'';document.querySelectorAll('a.qlink').forEach(a=>a.href=qHref())});
+inp.addEventListener('input',()=>{stuName=inp.value.trim().slice(0,20);greet.textContent=stuName?'سلام يا '+stuName+' 👋':'';document.querySelectorAll('a.qlink').forEach(a=>a.href=qHref())});
 slides.push(h('section',{class:'slide'},h('div',{class:'wrap'},h('div',{class:'tt'},
   logo('logo-big st'),h('h1',{class:'st'},'الدوال في JavaScript'),h('p',{class:'sub st'},'Functions: نكتب الكود مرة وننده عليه كتير'),
   h('ol',{class:'tl st'},EX.map((e,i)=>h('li',{style:'--c:'+PAL[i%PAL.length]},e.title))),
@@ -502,12 +555,13 @@ const SUM=[
  'التعريف لوحده مبيشغّلش الدالة. النداء هو اللي بيشغّلها.',
  'الـ parameters (زي `name, age`) أماكن بتستقبل القيم، والـ arguments هي القيم اللي بنبعتها بنفس الترتيب.',
  '`return` بترجّع قيمة نخزنها في متغير. و`console.log` بتطبع بس، والدالة من غير `return` بترجّع `undefined`.',
- 'عملنا دوال للجمع والطرح والقسمة والضرب، و`n * n` للتربيع و`n * n * n` للتكعيب.'
+ 'عملنا دوال `sum` و`subtract` و`divide` و`multiply` و`square` و`cube`.',
+ 'الدالة بتتحفظ في الذاكرة وقت التعريف. المتغيرات اللي جواها local، واللي برّه global.'
 ];
 slides.push(h('section',{class:'slide'},h('div',{class:'wrap'},
   h('div',{class:'hd st'},h('div',{class:'crumb'},'الخلاصة'),logo('lg')),
   h('h2',{class:'ttl st'},'✅ الخلاصة: الدوال'),
-  SUM.map((t,i)=>h('div',{class:'sum st',style:'--c:'+PAL[[1,2,3,4,0][i]]},h('div',{},'✅'),h('div',{},rich(t)))),
+  SUM.map((t,i)=>h('div',{class:'sum st',style:'--c:'+PAL[i%PAL.length]},h('div',{},'✅'),h('div',{},rich(t)))),
   h('div',{class:'fin st'},h('a',{class:'btn qlink',href:'quiz.html'},'ابدأ الكويز 🎮')))));
 const app=document.getElementById('app');
 slides.forEach(s=>{s.querySelectorAll('.st').forEach((e,i)=>e.style.setProperty('--d',Math.min(i,10)));app.append(s)});

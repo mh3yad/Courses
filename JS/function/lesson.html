@@ -235,6 +235,11 @@ a.btn{display:inline-block;text-decoration:none}
 .scene .ill.rl .ib .e,.scene .ill.rl .ib .e.sm{font-size:clamp(1.1rem,4.5vw,1.6rem)}
 .scene .ib:has(bdi){max-width:none}
 .scene .ib bdi{display:block;white-space:nowrap;font-size:.68rem}
+.mk{margin-inline-start:auto;margin-left:auto;flex:none;align-self:center;white-space:nowrap;font:700 .72rem 'Cairo',sans-serif;background:#d9b36c;color:#1c2128;border-radius:8px;padding:0 6px;animation:pop .4s both}
+.mk.back{background:#9cc59a}
+.ln.dn:has(.mk){opacity:1}
+.mv .own{font:700 .68rem 'Cairo',sans-serif;color:var(--mu);border-top:1px dashed var(--bd);margin-top:2px}
+.mv .own bdi{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--tx)}
 </style>
 </head>
 <body>
@@ -291,6 +296,24 @@ function valNode(val){
 }
 const fnAt=(L,i)=>{for(;i>=0;i--){const m=/^function (\w+)/.exec(L[i]);if(m)return m[1];if(L[i]==='}')break}return 'salam'};
 const fnSrc=(L,n)=>{const i=L.findIndex(l=>l.startsWith('function '+n+'('));return L.slice(i,L.indexOf('}',i)+1).join('\n')};
+/* which call line is waiting (⏸️), or being returned to (↩️), after k steps */
+function callMark(L,steps,k){
+  const body={},names=[];let open=null;
+  L.forEach((l,i)=>{const m=/^function (\w+)/.exec(l);if(m){open=i;names.push(m[1])}if(open!==null){body[i]=open;if(l==='}')open=null}});
+  const callee=i=>i in body?null:names.find(n=>new RegExp('\\b'+n+'\\(').test(L[i]));
+  let wait=null,mark=null;
+  for(let i=0;i<k;i++){
+    const n=steps[i].line,f=callee(n);mark=null;
+    if(f){
+      if(wait&&wait.line===n&&wait.inside){mark={line:n,back:true};wait=null}
+      else{wait={line:n,f,inside:false};mark={line:n,back:false}}
+    }else if(wait&&n in body){
+      wait.inside=true;
+      mark={line:wait.line,back:L[n]==='}'&&L[body[n]].startsWith('function '+wait.f+'(')};
+    }
+  }
+  return mark;
+}
 function Tracer(cfg){
   const defs=Object.fromEntries(cfg.inputs.map(i=>[i.id,i.check(i.def).val]));
   let v={...defs},steps=[],k=0,timer=null,shown=new Map(),lines=[];
@@ -315,11 +338,14 @@ function Tracer(cfg){
     const s=k?steps[k-1]:null;
     const seen=new Set();for(let i=0;i<k-1;i++)seen.add(steps[i].line);
     [...codeOl.children].forEach((li,i)=>{li.classList.toggle('run',!!s&&s.line===i);li.classList.toggle('dn',!!s&&s.line!==i&&seen.has(i))});
+    codeOl.querySelectorAll('.mk').forEach(e=>e.remove());
+    const mark=callMark(lines,steps,k);
+    if(mark)codeOl.children[mark.line].append(h('span',{class:'mk'+(mark.back?' back':''),dir:'rtl'},mark.back?'↩️ راجعين نكمّل':'⏸️ وقفنا هنا'));
     const vars=s?s.vars:[];const names=new Set(vars.map(a=>a[0]));
     shown.forEach((o,n)=>{if(!names.has(n)){o.el.remove();shown.delete(n)}});
     vars.forEach(([n,val],i)=>{
       const key=JSON.stringify(val);let o=shown.get(n);
-      if(!o){const vw=h('div',{class:'vw'+(val&&val.arr?' arr':'')},valNode(val));o={fn:!!(val&&val.fn),el:h('div',{class:'mv'+(val&&val.fn?' code':''),style:'--c:'+PAL[i%PAL.length]},h('div',{class:'n'},n.replace('*',''),h('span',{class:'scp',title:n[0]==='*'?'global':'local'},n[0]==='*'?' 🌍':' 🔒')),vw),vw,key};shown.set(n,o);(n[0]==='*'?memG:memL).append(o.el)}
+      if(!o){const vw=h('div',{class:'vw'+(val&&val.arr?' arr':'')},valNode(val));o={fn:!!(val&&val.fn),el:h('div',{class:'mv'+(val&&val.fn?' code':''),style:'--c:'+PAL[i%PAL.length]},h('div',{class:'n'},n.replace('*',''),h('span',{class:'scp',title:n[0]==='*'?'global':'local'},n[0]==='*'?' 🌍':' 🔒')),vw,n[0]!=='*'&&h('div',{class:'own',dir:'rtl'},'خاص بالدالة ',h('bdi',{},fnAt(lines,s.line)))),vw,key};shown.set(n,o);(n[0]==='*'?memG:memL).append(o.el)}
       else if(o.key!==key){
         if(val&&val.arr)o.vw.replaceChildren(valNode(val));
         else{const old=o.vw.firstChild;old.className='gh';const nv=valNode(val);nv.classList.add('in');o.vw.append(nv);old.addEventListener('animationend',()=>old.remove(),{once:true});setTimeout(()=>old.remove(),700)}
@@ -331,7 +357,6 @@ function Tracer(cfg){
     const out=s?s.out:[];
     if(!out.length)con.append(h('span',{class:'none'},'// لسه مفيش طباعة'));
     else{const prevN=k>1?steps[k-2].out.length:0;out.forEach((l,i)=>con.append(h('span',{class:anim&&i>=prevN?'nw':''},l+'\n')))}
-    scene.replaceChildren();cfg.scene(scene,s?s.sc:null,v);
     sn.textContent=s?s.note:'دوس «الخطوة ▶» عشان نبدأ، أو «تشغيل تلقائي».';
     cnt.textContent=`خطوة ${k} / ${steps.length}`;
     bPrev.disabled=k===0;bNext.disabled=k>=steps.length;
@@ -340,7 +365,6 @@ function Tracer(cfg){
     h('div',{class:'lh'},h('div',{class:'lt'},'👣 '+cfg.title),h('button',{class:'btn sm alt',type:'button',onclick:reset},'🔄 من الأول')),
     h('div',{class:'ins'},ins.map(x=>x.el)),
     h('div',{class:'codebox'},codeOl),
-    h('div',{class:'panel scn'},h('h4',{},'🎬 المشهد'),scene),
     sn,
     h('div',{class:'panels'},h('div',{class:'panel'},h('h4',{},'🧠 الذاكرة (المتغيرات)'),mem),h('div',{class:'panel'},h('h4',{},'🖥️ الـ Console'),con)),
     h('div',{class:'ctl'},bPrev,bNext,bAuto,bReset,cnt));
@@ -445,8 +469,8 @@ const EX=[
   inputs:[word('g','قيمة name','Hamza'),word('l','قيمة otherName','Omar')],
   lines:v=>[`const name = ${q(v.g)};`,'function saySalam() {',`  const otherName = ${q(v.l)};`,'  console.log(name);','  console.log(otherName);','}','saySalam();','console.log(name);','console.log(typeof otherName);'],
   steps:v=>{const m=mk(),S=(ph,has)=>({ph,has,res:v.l});
-    m.set('*saySalam',FN);m.push(1,'قبل التشغيل، الدالة بتتحفظ في الذاكرة.'+STORED,S('idle',false));
     m.set('*name',v.g);m.push(0,'name متغير global: برّه أي دالة.',S('idle',false));
+    m.set('*saySalam',FN);m.push(1,'بعد كده تعريف الدالة saySalam. لسه مش شغّالة.'+STORED,S('idle',false));
     m.push(6,'بننده على saySalam().',S('in',false));
     m.set('otherName',v.l);m.push(2,'otherName اتعمل local جوه الدالة.',S('run',false));
     m.out.push(v.g);m.push(3,'جوه الدالة نقدر نشوف name لأنه global.',S('run',false));

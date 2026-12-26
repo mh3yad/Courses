@@ -1,5 +1,7 @@
-let a = undefined;
-a = 6;
-console.log(6)
-a = 8;
-console.log(a);
+function test() {
+
+    console.log("before return");
+    return 5;
+    console.log("after return");
+}
+test();

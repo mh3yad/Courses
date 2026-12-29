@@ -253,6 +253,47 @@ a.btn{display:inline-block;text-decoration:none}
 .lbox .mem:empty::before{content:"—";color:var(--mu);font-weight:800}
 .mv.called{border-color:var(--go);box-shadow:0 0 0 3px color-mix(in srgb,var(--go) 45%,transparent)}
 .mv.called::after{content:"📞 بتتنفّذ دلوقتي";display:block;direction:rtl;text-align:right;font:700 .68rem 'Cairo',sans-serif;color:var(--tx);margin-top:2px}
+.rs{direction:ltr;border:1px solid var(--bd);border-radius:14px;background:var(--bg);padding:10px;width:100%}
+.rs-top{display:flex;justify-content:space-between;gap:8px}
+.rs-p{flex:0 1 42%;text-align:center;font-weight:700;font-size:.85rem;border:2px solid var(--bd);border-radius:12px;padding:6px;background:var(--card);direction:rtl}
+.rs-p b{display:block;font-size:1.8rem;line-height:1.4}
+.rs-p.on{border-color:var(--go);background:color-mix(in srgb,var(--go) 22%,var(--card))}
+.rs-road{position:relative;height:44px;margin:4px 0;border-bottom:3px dashed var(--bd)}
+.rs-m{position:absolute;bottom:4px;font-size:1.5rem;white-space:nowrap}
+.rs-m.go{animation:rsgo 1.1s ease-in-out both}
+.rs-m.back{animation:rsback 1.1s ease-in-out both}
+@keyframes rsgo{from{left:8%}to{left:80%}}
+@keyframes rsback{from{left:80%}to{left:8%}}
+.rs-line{margin-top:8px;background:var(--cb);color:#dde2ea;border-radius:10px;padding:10px 6px;text-align:center;font:700 .9rem/2.2 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.rs-slot{display:inline-block;border:2px dashed #d9b36c;border-radius:8px;padding:0 6px}
+.rs-slot.val{border-style:solid;background:rgba(156,197,154,.25);border-color:#9cc59a;animation:pop .6s .2s both}
+.w-bob,.w-shake,.w-drop,.w-pop,.w-bump,.w-st,.w-open,.w-slide,.w-up,.w-tip,.w-fall,.w-pour,.w-puddle,.w-wiggle{transform-box:fill-box;transform-origin:center}
+.w-bob{animation:wbob 1.6s ease-in-out infinite}
+.w-shake{animation:wshake .45s ease-in-out 4 .7s}
+.w-wiggle{animation:wshake .5s ease-in-out 4 1.1s}
+.w-drop{animation:wdrop .8s cubic-bezier(.3,1.5,.5,1) both}
+.w-pop{animation:pop .5s both}
+.w-bump{animation:wbump 1.4s ease-in-out infinite}
+.w-st{animation:wst 1.6s ease-in-out infinite both}
+.w-open{animation:wopen .8s ease-in both}
+.w-slide{animation:wslide 1.2s cubic-bezier(.3,1.2,.5,1) .5s both}
+.w-up{animation:wup 1.6s ease-out both}
+.w-tip{animation:wtip .5s ease-out both}
+.w-fall{animation:wfall .8s ease-in both}
+.w-pour{animation:wpour .7s ease-in both}
+.w-puddle{animation:wgrow 1s ease-out .9s both}
+@keyframes wbob{50%{transform:translateY(-6px)}}
+@keyframes wshake{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+@keyframes wdrop{from{transform:translateY(-100px);opacity:0}}
+@keyframes wbump{40%{transform:translateX(-52px)}55%{transform:translateX(-40px)}65%{transform:translateX(-52px)}}
+@keyframes wst{0%{opacity:0;transform:translateY(8px)}50%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
+@keyframes wopen{to{transform:translateY(-118px);opacity:0}}
+@keyframes wslide{from{transform:translateX(-146px) rotate(-10deg)}}
+@keyframes wup{0%{opacity:0;transform:none}30%{opacity:1}100%{opacity:0;transform:translateY(-45px)}}
+@keyframes wtip{to{transform:rotate(-70deg)}}
+@keyframes wfall{0%{opacity:0;transform:none}20%{opacity:1}100%{opacity:0;transform:translateY(112px)}}
+@keyframes wpour{0%{opacity:0;transform:none}20%{opacity:1}100%{opacity:0;transform:translateY(50px)}}
+@keyframes wgrow{from{transform:scale(0)}}
 </style>
 </head>
 <body>
@@ -382,12 +423,14 @@ function Tracer(cfg){
     if(!out.length)con.append(h('span',{class:'none'},'// لسه مفيش طباعة'));
     else{const prevN=k>1?steps[k-2].out.length:0;out.forEach((l,i)=>con.append(h('span',{class:anim&&i>=prevN?'nw':''},l+'\n')))}
     sn.textContent=s?s.note:'';
+    if(cfg.show){scene.replaceChildren();cfg.scene(scene,s&&s.sc,v)}
     cnt.textContent=`خطوة ${k} / ${steps.length}`;
     bPrev.disabled=k===0;bNext.disabled=k>=steps.length;
   }
   const root=h('div',{class:'card tr st'},
-    h('div',{class:'lh'},h('div',{class:'lt'},'👣 '+cfg.title),h('button',{class:'btn sm alt',type:'button',onclick:reset},'🔄 من الأول')),
+    h('div',{class:'lh',style:'justify-content:flex-end'},h('button',{class:'btn sm alt',type:'button',onclick:reset},'🔄 من الأول')),
     h('div',{class:'ins'},ins.map(x=>x.el)),
+    cfg.show&&scene,
     h('div',{class:'codebox'},codeOl),
     sn,
     h('div',{class:'panels'},h('div',{class:'panel'},h('h4',{},'🧠 الذاكرة (المتغيرات)'),mem),h('div',{class:'panel'},h('h4',{},'🖥️ الـ Console'),con)),
@@ -440,7 +483,7 @@ const FN={fn:true};
 const ASG=' الـ = بتنفّذ اليمين الأول، وناتجه هيتخزّن في result (على الشمال).';
 const STORED=' 📦 بيتحفظ فين؟ في الذاكرة: كود الدالة بيتخزّن مرة، واسمها بيشاور عليه.';
 const word=(id,label,def)=>txt(id,label,def,NAME_RE,NAME_MSG);
-const two=(da,db,minb)=>[num('firstNumber','firstNumber',da,0,99),num('secondNumber','secondNumber',db,minb===undefined?0:minb,99)];
+const two=(da,db,minb)=>[num('morningCups','morningCups',da,0,99),num('eveningCups','eveningCups',db,minb===undefined?0:minb,99)];
 /* calls with params that only print */
 function printEx(o){return{title:o.title,intro:o.intro,inputs:o.inputs,
   lines:v=>[`function ${o.f}(${o.p.join(', ')}) {`,...o.body,'}',`${o.f}(${o.p.map(k=>fmt(v[k])).join(', ')});`],
@@ -454,220 +497,192 @@ function printEx(o){return{title:o.title,intro:o.intro,inputs:o.inputs,
   scene:sceneFn(o.f,v=>o.p.map(k=>v[k]),'print',o.p)}}
 /* return examples */
 function retEx(o){const f=o.f;return{title:o.title,intro:o.intro,inputs:two(...o.def),
-  lines:v=>[`function ${f}(firstNumber, secondNumber) {`,`  return ${o.expr};`,'}',`const result = ${f}(${v.firstNumber}, ${v.secondNumber});`,'console.log(result);'],
-  steps:v=>{const m=mk(),x=v.firstNumber,y=v.secondNumber,r=o.calc(x,y),S=(ph,has)=>({ph,has,res:r});
+  lines:v=>[`function ${f}(morningCups, eveningCups) {`,`  return ${o.expr};`,'}',`const result = ${f}(${v.morningCups}, ${v.eveningCups});`,'console.log(result);'],
+  steps:v=>{const m=mk(),x=v.morningCups,y=v.eveningCups,r=o.calc(x,y),S=(ph,has)=>({ph,has,res:r});
     m.set('*'+f,FN);m.push(0,`تعريف الدالة ${f}. لسه مش شغّالة.`+STORED,S('idle',false));
     m.push(3,`الـ = بتنفّذ اليمين الأول: بننده على ${f}(${x}, ${y}). وناتج النداء هو اللي هيتخزّن في result (على الشمال).`,S('in',false));
-    m.set('firstNumber',x);m.set('secondNumber',y);m.push(0,`القيم وصلت: firstNumber = ${x}، secondNumber = ${y}.`,S('run',false));
+    m.set('morningCups',x);m.set('eveningCups',y);m.push(0,`القيم وصلت: morningCups = ${x}، eveningCups = ${y}.`,S('run',false));
     m.push(1,`return ${o.explain(x,y,r)}. الدالة بترجّع ${r} لمكان النداء.`,S('run',true));
-    m.del('secondNumber');m.del('firstNumber');m.set('*result',r);m.push(3,`الدالة خلصت. دلوقتي ${r} (ناتج اليمين) اتخزّنت في result (على الشمال).`,S('out',true));
+    m.del('eveningCups');m.del('morningCups');m.set('*result',r);m.push(3,`الدالة خلصت. دلوقتي ${r} (ناتج اليمين) اتخزّنت في result (على الشمال).`,S('out',true));
     m.out.push(String(r));m.push(4,`اتطبع ${r}.`,S('out',true));
     return m.S},
-  scene:sceneFn(f,v=>[v.firstNumber,v.secondNumber],'return',['firstNumber','secondNumber'])}}
-function withSE(ex){
-  const L=ex.lines,S=ex.steps;
-  return{...ex,
-    lines:v=>['console.log("start");',...L(v),'console.log("end");'],
-    steps:v=>{
-      const raw=S(v),hasFn=L(v).some(l=>/^function /.test(l)),endLine=L(v).length+1;
-      const body=raw.map(t=>({...t,line:t.line+1,out:['start',...t.out]}));
-      const last=body[body.length-1];
-      const head={line:0,vars:[],out:['start'],note:'أول سطر في البرنامج: اتطبع start.'+(hasFn?' الدوال اللي جاية بتتعرّف بس، ومش بتشتغل غير لما ننده عليها.':''),sc:raw[0]&&raw[0].sc};
-      const tail={line:endLine,vars:last.vars,out:[...last.out,'end'],note:'آخر سطر: اتطبع end. يعني البرنامج كله خلص'+(hasFn?'، و start اتطبع قبل الدالة و end بعدها.':'.'),sc:last.sc};
-      return[head,...body,tail]}}
+  scene:sceneFn(f,v=>[v.morningCups,v.eveningCups],'return',['morningCups','eveningCups'])}}
+/* coffee icons */
+function icons(){
+  const list=[['المية', '<svg viewBox="0 0 48 48" width="52" height="52" fill="none" stroke="#5f86a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5C18 15 12 22 12 30a12 12 0 0 0 24 0C36 22 30 15 24 5Z"/><path d="M18 31a6 6 0 0 0 6 6"/></svg>'], ['البن', '<svg viewBox="0 0 48 48" width="52" height="52" fill="none" stroke="#a0704f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="24" rx="13" ry="18" transform="rotate(35 24 24)"/><path d="M34 11C20 18 30 28 14 37"/></svg>'], ['التقليب', '<svg viewBox="0 0 48 48" width="52" height="52" fill="none" stroke="#8a9f6a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 22h28l-4 20H14Z"/><path d="M30 5l-7 27"/><path d="M15 16c3-4 9-4 12 0"/></svg>'], ['الفنجان', '<svg viewBox="0 0 48 48" width="52" height="52" fill="none" stroke="#c97b63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20h26v10a12 12 0 0 1-12 12h-2A12 12 0 0 1 9 30Z"/><path d="M35 23h3a5 5 0 0 1 0 11h-4M16 13c-3-4 3-4 0-8M26 13c-3-4 3-4 0-8"/></svg>']];
+  return h('div',{class:'ill st'},list.map(([t,g])=>{const b=h('div',{style:'text-align:center;min-width:64px;font-weight:700;font-size:.8rem'});b.innerHTML=g;b.append(h('div',{},t));return b}));
 }
-const EX0=[
- {title:'ليه محتاجين دوال؟ (كود متكرر)',
-  intro:'🎯 تخيّل إنك عايز تطبع نفس السطرين 3 مرات. هتنسخ وتلصق؟\nولو عايز تغيّر كلمة، هتغيّرها في 3 أماكن! الدوال هي الحل، وهنشوفها في الأمثلة الجاية.',
-  inputs:[word('g','قيمة name','Hamza')],
-  lines:v=>[`const name = ${q(v.g)};`,'console.log("Salam " + name);','console.log("Welcome to Logharitm");','console.log("Salam " + name);','console.log("Welcome to Logharitm");','console.log("Salam " + name);','console.log("Welcome to Logharitm");'],
-  steps:v=>{const m=mk(),P=['Salam '+v.g,'Welcome to Logharitm'];
-    m.set('*name',v.g);m.push(0,'خزّنا الاسم في name.');
-    for(let i=1;i<=6;i++){m.out.push(P[(i-1)%2]);m.push(i,i<3?'اتطبع السطر ده.':i<5?'نفس السطرين اتكتبوا تاني (نسخ ولصق).':'ونفس السطرين للمرة التالتة.')}
-    m.push(6,'النتيجة: السطرين اتكتبوا 3 مرات. لو غيّرنا الرسالة لازم نغيّرها في 3 أماكن. الدالة بتخلّينا نكتبها مرة واحدة!');
-    return m.S}},
-  {title:'دالة بتطبع رسالة (ننده عليها مرة)',
-  intro:'🎯 الدالة `function` زي «ماكينة» ليها اسم. التعريف بيحفظها بس، واللي بيشغّلها هو النداء `saySalam();`',
-  inputs:[txt('msg','الرسالة','Salam!',/^[^"\\]{1,20}$/,'اكتب رسالة من 1 لـ 20 حرف (من غير علامة تنصيص)')],
-  lines:v=>['function saySalam() {',`  console.log(${q(v.msg)});`,'}','saySalam();'],
-  steps:v=>{const m=mk(),S=(ph,has)=>({ph,has,res:v.msg});
-    m.set('*saySalam',FN);m.push(0,'ده تعريف الدالة بس.'+STORED,S('idle',false));
-    m.push(3,'دلوقتي بننده على الدالة: saySalam().',S('in',false));
-    m.out.push(v.msg);m.push(1,'دخلنا جوه الدالة، والرسالة اتطبعت.',S('run',true));
-    m.push(2,'الدالة خلصت، ورجعنا لمكان النداء.',S('out',true));
-    return m.S},
-  scene:sceneFn('saySalam',()=>[],'print')},
-  {title:'دالة بتكتب 3 سطور (ننده عليها مرتين)',
-  intro:'🎯 الدالة ممكن يكون جواها كذا سطر، وننده عليها قد ما نحب. كل نداء بيشغّل السطور الـ 3 من الأول.',
-  inputs:[word('g','أول سطر','Salam')],
-  lines:v=>['function welcome() {',`  console.log(${q(v.g)});`,'  console.log("Welcome to Logharitm");','  console.log("Let\'s learn!");','}','welcome();','welcome();'],
-  steps:v=>{const m=mk(),P=[v.g,'Welcome to Logharitm',"Let's learn!"];let n=0;
-    m.set('*welcome',FN);m.push(0,'تعريف الدالة welcome.'+STORED,{done:0,cur:0,n:0});
-    [1,2].forEach(c=>{
-      m.push(4+c,`النداء رقم ${c}: welcome().`,{done:c-1,cur:c,n});
-      P.forEach((t,i)=>{n++;m.out.push(t);m.push(1+i,`السطر ${i+1} من الدالة اتطبع.`,{done:c-1,cur:c,n})});
-      m.push(4,'الدالة خلصت، ونرجع لمكان النداء.',{done:c,cur:0,n});
-    });
-    return m.S},
-  scene:sceneCalls},
- {title:'دالة بـ parameter واحد (greet)',
-  intro:'🎯 الـ parameter زي «خانة فاضية» جوه الأقواس. كل ما ننده على الدالة بنبعت قيمة (argument) وبتتحط في الخانة دي.\nنفس الدالة، وكل مرة بقيمة مختلفة!',
-  inputs:[word('a','النداء الأول','Hamza'),word('b','النداء التاني','Omar')],
-  lines:v=>['function greet(name) {','  console.log("Salam " + name);','}',`greet(${q(v.a)});`,`greet(${q(v.b)});`],
-  steps:v=>{const m=mk();
-    m.set('*greet',FN);m.push(0,'تعريف الدالة greet. فيها parameter واحد اسمه name. لسه مش شغّالة.'+STORED);
-    [[v.a,3],[v.b,4]].forEach(([x,ln],i)=>{
-      m.push(ln,i?`بننده تاني على greet، بقيمة مختلفة: ${q(x)}.`:`بننده على greet ونبعتلها ${q(x)}. دي الـ argument.`);
-      m.set('name',x);m.push(0,`name استقبل القيمة ${q(x)}.`);
-      m.out.push('Salam '+x);m.push(1,`اتطبع: Salam ${x}`);
-      m.del('name');m.push(2,'الدالة خلصت، و name اتمسح.');
-    });
-    return m.S}},
-  printEx({f:'saySalam',p:['name','otherName'],title:'الـ parameters والـ arguments',
-  intro:'🎯 `name` و `otherName` اسمهم parameters: أماكن فاضية مستنية قيم. القيم اللي بنبعتها وقت النداء اسمها arguments.',
-  inputs:[word('name','name','Hamza'),word('otherName','otherName','Omar')],
-  body:['  console.log("Salam " + name);','  console.log("Salam " + otherName);'],outs:v=>['Salam '+v.name,'Salam '+v.otherName]}),
-  printEx({f:'introduce',p:['name','age'],title:'ترتيب القيم مهم',
-  intro:'🎯 القيمة الأولى بتروح لـ `name`، والتانية لـ `age`. جرّب تبدّلهم!',
-  inputs:[word('name','الاسم','Hamza'),num('age','السن',12,1,99)],
-  body:['  console.log("My name is " + name);','  console.log("I am " + age + " years old");'],outs:v=>['My name is '+v.name,`I am ${v.age} years old`]}),
-  {title:'علامة = : اليمين بيتخزّن في الشمال',
-  intro:'🎯 الـ `=` معناها «خزّن». بتنفّذ اللي على اليمين الأول، وبعدين بتخزّن الناتج في المتغير اللي على الشمال.\nاليمين ممكن يبقى رقم، أو حساب، أو (في المثال الجاي) نداء دالة!',
-  inputs:two(3,4),
-  lines:v=>[`const firstNumber = ${v.firstNumber};`,`const secondNumber = ${v.secondNumber};`,'const result = firstNumber + secondNumber;','console.log(result);'],
-  steps:v=>{const m=mk(),x=v.firstNumber,y=v.secondNumber,r=x+y;
-    m.set('*firstNumber',x);m.push(0,`اليمين: ${x}. الشمال: firstNumber. فـ ${x} اتخزّن في firstNumber.`);
-    m.set('*secondNumber',y);m.push(1,`نفس الفكرة: ${y} اتخزّن في secondNumber.`);
-    m.push(2,`الأول بنحسب اللي على اليمين: ${x} + ${y} = ${r}. لسه result مش اتعمل.`);
-    m.set('*result',r);m.push(2,`دلوقتي ${r} (ناتج اليمين) اتخزّن في result (على الشمال).`);
-    m.out.push(String(r));m.push(3,`اتطبع ${r}.`);
-    return m.S}},
-  retEx({f:'sum',title:'دالة بتجمع رقمين بـ return',expr:'firstNumber + secondNumber',calc:(x,y)=>x+y,explain:(x,y,r)=>`${x} + ${y} = ${r}`,def:[3,4],
-  intro:'🎯 `return` يعني «ارجع بالقيمة دي لمكان النداء». بعدها خزّنا الناتج في `result` وطبعناه.\nافتكر: `=` بتخزّن ناتج اليمين (وهنا اليمين نداء دالة) في المتغير اللي على الشمال، فنقدر نخزّن ناتج دالة في متغير.'}),
-  {title:'الفرق بين return و console.log',
-  intro:'🎯 `=` بتنفّذ اليمين الأول، وبعدين بتخزّن ناتجه في المتغير اللي على الشمال. فنقدر نخزّن ناتج دالة في `result`.\nالأول نجرّب دالة فيها `console.log` بس (من غير return)، وبعدين دالة فيها `return`. `console.log` بتطبع على الشاشة بس، أما `return` فبترجّع قيمة نقدر نخزنها.',
-  inputs:two(2,3),
-  lines:v=>['function showSum(firstNumber, secondNumber) {','  console.log(firstNumber + secondNumber);','}','function returnSum(firstNumber, secondNumber) {','  return firstNumber + secondNumber;','}',`let result = showSum(${v.firstNumber}, ${v.secondNumber});`,'console.log(result);',`result = returnSum(${v.firstNumber}, ${v.secondNumber});`,'console.log(result);'],
-  steps:v=>{const m=mk(),r=v.firstNumber+v.secondNumber;let X='؟';const S=(lx,ly)=>({x:X,lx,ly});
-    const enter=()=>{m.set('firstNumber',v.firstNumber);m.set('secondNumber',v.secondNumber)},leave=()=>{m.del('secondNumber');m.del('firstNumber')};
-    m.set('*showSum',FN);m.push(0,'تعريف showSum.'+STORED,S(false,false));
-    m.set('*returnSum',FN);m.push(3,'تعريف returnSum: اتحفظت هي كمان.',S(false,false));
-    m.push(6,'الأول: `let result = showSum(...)`. اليمين بيتنفّذ الأول، فبننده على showSum (اللي جواها console.log من غير return).',S(true,false));
-    enter();m.push(0,'القيم وصلت.',S(true,false));
-    m.out.push(String(r));m.push(1,`console.log طبعت ${r}. بس مفيش return.`,S(true,false));
-    leave();X='undefined';m.set('*result',undefined);m.push(6,'من غير return الدالة بترجّع undefined. فـ undefined هي اللي اتخزّنت في result (على الشمال).',S(true,false));
-    m.out.push('undefined');m.push(7,'فـ result = undefined.',S(true,false));
-    m.push(8,'دلوقتي `result = returnSum(...)`. اليمين الأول: بننده على returnSum (اللي جواها return).',S(false,true));
-    enter();m.push(3,'القيم وصلت.',S(false,true));
-    m.push(4,`return رجّعت ${r} لمكان النداء.`,S(false,true));
-    leave();X=String(r);m.set('*result',r);m.push(8,`القيمة ${r} (اللي رجعت من returnSum) اتخزّنت في result (على الشمال).`,S(false,true));
-    m.out.push(String(r));m.push(9,`اتطبع ${r}.`,S(false,true));
-    return m.S},
-  scene:sceneRL},
- {title:'return بتوقّف الدالة',
-  intro:'🎯 أول ما الدالة توصل لـ `return` بترجّع القيمة وتقف فورًا. أي سطر بعدها عمره ما هيتنفّذ.',
-  inputs:[num('value','القيمة اللي هترجع',10,0,99)],
-  lines:v=>['function test() {','  console.log("before return");',`  return ${v.value};`,'  console.log("after return");','}','const result = test();','console.log(result);'],
-  steps:v=>{const m=mk(),x=v.value;
-    m.set('*test',FN);m.push(0,'تعريف الدالة test.'+STORED);
-    m.push(5,'بننده على test().'+ASG);
-    m.out.push('before return');m.push(1,'السطر ده قبل return فاتنفّذ واتطبع.');
-    m.push(2,`return ${x}: الدالة رجّعت ${x} ووقفت فورًا.`);
-    m.set('*result',x);m.push(5,`القيمة ${x} اتخزّنت في result. السطر 4 («after return») اتخطّى ومتنفّذش أبدًا ⛔`);
-    m.out.push(String(x));m.push(6,`اتطبع ${x}.`);
-    return m.S}},
-  {title:'مربع رقم (square)',
-  intro:'🎯 مربع الرقم هو الرقم مضروب في نفسه: `number * number`. الدالة دي بتاخد parameter واحد بس.',
-  inputs:[num('number','number',5,0,99)],
-  lines:v=>['function square(number) {','  return number * number;','}',`const result = square(${v.number});`,'console.log(result);'],
-  steps:v=>{const m=mk(),x=v.number,r=x*x,S=(ph,has)=>({ph,has,res:r});
-    m.set('*square',FN);m.push(0,'تعريف الدالة square.'+STORED,S('idle',false));
-    m.push(3,`بننده على square(${x}).`+ASG,S('in',false));
-    m.set('number',x);m.push(0,`number = ${x}.`,S('run',false));
-    m.push(1,`return ${x} * ${x} = ${r}.`,S('run',true));
-    m.del('number');m.set('*result',r);m.push(3,`القيمة ${r} اتخزّنت في result.`,S('out',true));
-    m.out.push(String(r));m.push(4,`اتطبع ${r}.`,S('out',true));
-    return m.S},
-  scene:sceneFn('square',v=>[v.number],'return',['number'])},
-  {title:'القيمة الافتراضية (cube)',
-  intro:'🎯 `number = 3` اسمها default parameter: لو ندهنا من غير قيمة، `number` بتبقى 3. ولو بعتنا قيمة، بتاخد القيمة اللي بعتناها.',
-  inputs:[num('number','القيمة في النداء التاني',2,0,99)],
-  lines:v=>['function cube(number = 3) {','  return number * number * number;','}','let result = cube();','console.log(result);',`result = cube(${v.number});`,'console.log(result);'],
-  steps:v=>{const m=mk();let cur=3;const S=(ph,has)=>({ph,has,res:cur**3,arg:cur});
-    m.set('*cube',FN);m.push(0,'تعريف الدالة cube.'+STORED,S('idle',false));
-    [[3,3,'بننده على cube() من غير قيمة، فـ number بتاخد 3.'+ASG],[v.number,5,`بننده على cube(${v.number})، فالقيمة الافتراضية مش بتتستخدم.`+ASG]].forEach(([x,line,note])=>{
-      cur=x;const r=x**3;m.push(line,note,S('in',false));
-      m.set('number',x);m.push(0,`number = ${x}.`,S('run',false));
-      m.push(1,`return ${x} * ${x} * ${x} = ${r}.`,S('run',true));
-      m.del('number');m.set('*result',r);m.push(line,`القيمة ${r} اتخزّنت في result.`,S('out',true));
-      m.out.push(String(r));m.push(line+1,`اتطبع ${r}.`,S('out',true));
-    });
-    return m.S},
-  scene:(el,sc,v)=>sceneFn('cube',()=>[sc?sc.arg:3],'return',['number'])(el,sc,v)},
- {title:'دالة فيها if: فحص العمر',
-  intro:'🎯 جوه الدالة نقدر نستخدم كل اللي اتعلمناه، زي `if` و `else`. الدالة دي بتفحص العمر وبترجّع كلمة حسب الشرط. جرّب تغيّر العمر لأقل من 18!',
-  inputs:[num('age','العمر (age)',20,0,99)],
-  lines:v=>['function checkAge(age) {','  if (age >= 18) {','    return "Adult";','  } else {','    return "Child";','  }','}',`const result = checkAge(${v.age});`,'console.log(result);'],
-  steps:v=>{const m=mk(),x=v.age,ok=x>=18,r=ok?'Adult':'Child';
-    m.set('*checkAge',FN);m.push(0,'تعريف الدالة checkAge.'+STORED);
-    m.push(7,`بننده على checkAge(${x}).`+ASG);
-    m.set('age',x);m.push(0,`age = ${x}.`);
-    m.push(1,`الشرط ${x} >= 18 طلع ${ok}${ok?' ✅ ندخل الأقواس.':' ❌ نروح لـ else.'}`);
-    if(ok)m.push(2,'return "Adult": الدالة رجّعت الكلمة ووقفت.');
-    else{m.push(3,'دخلنا else.');m.push(4,'return "Child": الدالة رجّعت الكلمة ووقفت.')}
-    m.del('age');m.set('*result',r);m.push(7,`القيمة ${q(r)} اتخزّنت في result.`);
-    m.out.push(r);m.push(8,`اتطبع ${r}.`);
-    return m.S}},
- {title:'دالة فيها for: مجموع الأرقام',
-  intro:'🎯 جوه الدالة نقدر نستخدم لفّة `for` كمان. الدالة دي بتجمع الأرقام من 1 لحد `n` وبترجّع الناتج.',
-  inputs:[num('n','n (من 1 لـ 6)',4,1,6)],
-  lines:v=>['function sumTo(n) {','  let total = 0;','  for (let i = 1; i <= n; i++) {','    total = total + i;','  }','  return total;','}',`const result = sumTo(${v.n});`,'console.log(result);'],
-  steps:v=>{const m=mk(),n=v.n;let t=0;
-    m.set('*sumTo',FN);m.push(0,'تعريف الدالة sumTo.'+STORED);
-    m.push(7,`بننده على sumTo(${n}).`+ASG);
-    m.set('n',n);m.push(0,`n = ${n}.`);
-    m.set('total',0);m.push(1,'total بدأ بصفر.');
-    for(let i=1;i<=n;i++){
-      m.set('i',i);m.push(2,i===1?`بدأت اللفّة: i = 1، والشرط 1 <= ${n} ✅.`:`i زادت وبقت ${i}. الشرط ${i} <= ${n} ✅.`);
-      const o=t;t+=i;m.set('total',t);m.push(3,`total = ${o} + ${i} = ${t}.`);
+/* animated coffee process: stage 0 idle, 1 water, 2 coffee, 3 heat and mix, 4 ready */
+function coffeeScene(el,sc){
+  const n=sc?sc.st:0;
+  const an=(a,v,d,x='')=>`<animate attributeName="${a}" values="${v}" dur="${d}" repeatCount="indefinite" ${x}/>`;
+  let g='<path d="M55 55h90v60a30 30 0 0 1-30 30H85a30 30 0 0 1-30-30Z" fill="none" stroke="currentColor" stroke-width="4"/><path d="M145 70h10a18 18 0 0 1 0 36h-10" fill="none" stroke="currentColor" stroke-width="4"/>';
+  if(n){const y=[0,110,95,85,85][n],c=n===1?'#6f9fa8':'#8a5a3b';
+    g+=`<rect x="60" y="${y}" width="80" height="${135-y}" rx="8" fill="${c}">${n===1?an('height','0;25','1.5s')+an('y','135;110','1.5s'):''}</rect>`}
+  if(n===1)g+=[0,.3,.6].map(b=>`<circle cx="100" r="6" fill="#6f9fa8">${an('cy','5;110','0.9s',`begin="${b}s"`)}</circle>`).join('');
+  if(n===2)g+=[80,100,120].map((x,i)=>`<ellipse cx="${x}" rx="6" ry="9" fill="#a0704f">${an('cy','5;95','1s',`begin="${i*.3}s"`)}</ellipse>`).join('');
+  if(n===3)g+=`<path d="M100 20v100" stroke="#a48b5e" stroke-width="7" stroke-linecap="round"><animateTransform attributeName="transform" type="translate" values="-25 0;25 0;-25 0" dur="1s" repeatCount="indefinite"/></path>`+[80,100,120].map(x=>`<path d="M${x} 170q-10-10 0-20q8 10 0 20" fill="#c97b63">${an('opacity','.3;1;.3','0.6s')}</path>`).join('');
+  if(n>=3)g+=[80,100,120].map((x,i)=>`<path d="M${x} 48q-10-10 0-20t0-20" fill="none" stroke="#98a2b3" stroke-width="4" stroke-linecap="round">${an('opacity','0;1;0','2s',`begin="${i*.4}s"`)}</path>`).join('');
+  const box=h('div',{style:'width:100%;text-align:center;font-weight:700'});
+  box.innerHTML=`<svg viewBox="0 0 200 175" width="220" style="max-width:100%">${g}</svg>`;
+  box.append(h('div',{},['☕ الفنجان فاضي','💧 بنصب المية','🫘 بنحط البن','🔥 بنسخّن ونقلّب','✅ القهوة جاهزة'][n]));
+  el.append(box);
+}
+/* coffee machine example */
+function coffee(){
+  const steps=[['💧','1. حط المية'],['🫘','2. حط البن'],['🔘','3. دوس الزرار'],['☕','4. القهوة جاهزة']];
+  return h('div',{class:'card st'},
+    h('b',{},'☕ مثال من الحياة: ماكينة القهوة'),
+    icons(),
+    h('div',{class:'ill'},steps.flatMap(([e,t],i)=>[i?h('div',{class:'ar'}):'',h('div',{class:'ib',style:'--c:'+PAL[i]},h('div',{class:'e'},e),h('div',{dir:'rtl'},t))])),
+    h('div',{},rich('الخطوات بتتجهّز جوه الماكينة مرة واحدة، وكل ما تدوس الزرار (النداء) تتنفّذ بالترتيب.')),
+    Tracer({title:'ماكينة القهوة',inputs:[],scene:coffeeScene,
+      lines:()=>['function makeCoffee() {','  console.log("Add water");','  console.log("Add coffee");','  console.log("Heat and mix");','  console.log("Coffee is ready ☕");','}','makeCoffee();'],
+      steps:()=>{const m=mk();
+        m.set('*makeCoffee',FN);m.push(0,'تعريف الدالة makeCoffee. لسه مفيش قهوة.'+STORED,{st:0});
+        m.push(6,'دوسنا الزرار: بننده على makeCoffee().',{st:0});
+        [['Add water','حطينا المية 💧'],['Add coffee','حطينا البن 🫘'],['Heat and mix','سخّنا وقلّبنا 🔥'],['Coffee is ready ☕','القهوة جاهزة ☕']].forEach(([o,n],i)=>{m.out.push(o);m.push(i+1,n,{st:i+1})});
+        m.push(5,'الدالة خلصت، ورجعنا لمكان النداء.',{st:4});
+        return m.S}}));
+}
+/* all examples use makeCoffee(name, sugar) with the same console.log lines */
+const STD=['Add water','Add coffee','Heat and mix','Coffee is ready ☕'];
+const L4=STD.map(t=>`  console.log("${t}");`);
+const NAME='  console.log("Coffee for " + name);',SUG='  console.log("Sugar spoons: " + sugar);';
+/* kind: plain | ret (return name) | stop | if | for | scope | cmp */
+function coffeeEx(title,intro,o){
+  const p=o.p||[],calls=o.calls||1,kind=o.kind||'plain';
+  const inputs=[];
+  if(p.includes('name')||kind==='scope')inputs.push(word('name','name','Hamza'));
+  if(p.includes('sugar'))inputs.push(num('sugar','sugar',2,0,5));
+  const head=`function makeCoffee(${p.map(x=>o.def&&x==='sugar'?'sugar = 1':x).join(', ')}) {`;
+  let body=[...L4];
+  if(p.includes('name'))body.push(NAME);
+  if(kind==='for')body.push('  for (let i = 1; i <= sugar; i++) {','    console.log("Add sugar");','  }');
+  else if(kind==='if')body.push('  if (sugar > 0) {',SUG,'  } else {','    console.log("No sugar");','  }');
+  else if(p.includes('sugar'))body.push(SUG);
+  if(kind==='scope')body=['  const name = "'+'Omar'+'";',...L4,NAME];
+  if(kind==='ret'||kind==='cmp')body.push('  return "Coffee";');
+  if(kind==='stop')body.splice(2,0,'  return "Coffee";');
+  const argList=v=>p.map((x,i)=>x==='name'?q(v.name):String(v.sugar));
+  const lines=v=>{
+    const L=[];if(kind==='scope')L.push(`const name = ${q(v.name)};`);
+    L.push(head,...body,'}');
+    for(let c=0;c<calls;c++){
+      const call=`makeCoffee(${o.def&&c===0?argList(v).slice(0,-1).join(', '):argList(v).join(', ')})`;
+      if(kind==='ret'||kind==='stop'||kind==='cmp')L.push(`const result${c?c+1:''} = ${call};`,`console.log(result${c?c+1:''});`);else L.push(call+';');
     }
-    m.set('i',n+1);m.push(2,`i بقت ${n+1}. الشرط ${n+1} <= ${n} ❌ false، نخرج من اللفّة.`);
-    m.push(5,`return total: الدالة رجّعت ${t}.`);
-    ['i','total','n'].forEach(x=>m.del(x));m.set('*result',t);m.push(7,`القيمة ${t} اتخزّنت في result.`);
-    m.out.push(String(t));m.push(8,`اتطبع ${t}.`);
-    return m.S}},
-  {title:'الـ scope: متغيرات جوه الدالة وبراها',
-  intro:'🎯 الـ scope يعني «المتغير ده متشاف فين؟».\n🌍 `name` متعرّف برّه الدالة، ومتشاف في أي مكان.\n🔒 `otherName` متعرّف جوه `saySalam`، ومتشاف جواها بس.',
-  inputs:[word('g','قيمة name','Hamza'),word('l','قيمة otherName','Omar')],
-  lines:v=>[`const name = ${q(v.g)};`,'function saySalam() {',`  const otherName = ${q(v.l)};`,'  console.log(name);','  console.log(otherName);','}','saySalam();','console.log(name);','console.log(typeof otherName);'],
-  steps:v=>{const m=mk(),S=(ph,has)=>({ph,has,res:v.l});
-    m.set('*name',v.g);m.push(0,'name متغير global: برّه أي دالة.',S('idle',false));
-    m.set('*saySalam',FN);m.push(1,'بعد كده تعريف الدالة saySalam. لسه مش شغّالة.'+STORED,S('idle',false));
-    m.push(6,'بننده على saySalam().',S('in',false));
-    m.set('otherName',v.l);m.push(2,'otherName اتعمل local جوه الدالة.',S('run',false));
-    m.out.push(v.g);m.push(3,'جوه الدالة نقدر نشوف name لأنه global.',S('run',false));
-    m.out.push(v.l);m.push(4,'ونقدر نشوف otherName لأننا جوه الدالة.',S('run',true));
-    m.del('otherName');m.push(5,'الدالة خلصت، و otherName اتمسح.',S('out',true));
-    m.out.push(v.g);m.push(7,'name لسه موجود.',S('out',true));
-    m.out.push('undefined');m.push(8,'برّه الدالة otherName مش متشاف، فـ typeof بتقول undefined. ولو كتبنا console.log(otherName) هيطلع ReferenceError.',S('out',true));
+    if(kind==='scope')L.push('console.log(name);');
+    return L};
+  const steps=v=>{const m=mk(),L=lines(v),h0=L.indexOf(head),end=L.indexOf('}',h0);let st=0;
+    const sc=()=>({st}),say=(i,t,note)=>{m.out.push(t);const k=STD.indexOf(t);if(k>=0)st=k+1;m.push(i,note||`اتطبع: ${t}`,sc())};
+    if(kind==='scope'){m.set('*name',v.name);m.push(0,'name متغير global: برّه الدالة.',sc())}
+    m.set('*makeCoffee',FN);m.push(h0,'تعريف الدالة makeCoffee. لسه مش شغّالة.'+STORED,sc());
+    let at=end+1;
+    for(let c=0;c<calls;c++){
+      st=0;const sug=o.def&&c===0?1:v.sugar;
+      m.push(at,'بننده على makeCoffee.',sc());
+      if(p.includes('name'))m.set('name',v.name);
+      if(p.includes('sugar'))m.set('sugar',sug);
+      if(p.length)m.push(h0,`القيم وصلت: ${p.map(x=>x+' = '+(x==='name'?q(v.name):sug)).join('، ')}.`,sc());
+      let returned=false;
+      for(let i=h0+1;i<end&&!returned;i++){const l=L[i].trim();
+        if(l.startsWith('const name')){m.set('name','Omar');m.push(i,'name تاني local، جوه الدالة بس.',sc())}
+        else if(l.startsWith('return')){m.push(i,'return رجّعت "Coffee" والدالة وقفت.',sc());returned=true}
+        else if(l.startsWith('for')){for(let j=1;j<=sug;j++){m.set('i',j);m.push(i,`لفّة رقم ${j}.`,sc());say(i+1,'Add sugar')}m.push(i,'الشرط بقى false، نخرج من اللفّة.',sc());m.del('i');i+=2}
+        else if(l.startsWith('if')){m.push(i,`الشرط ${sug} > 0 طلع ${sug>0}.`,sc());if(sug>0)say(i+1,'Sugar spoons: '+sug);else say(i+3,'No sugar');i+=4}
+        else if(l===NAME.trim())say(i,'Coffee for '+(kind==='scope'?'Omar':v.name));
+        else if(l===SUG.trim())say(i,'Sugar spoons: '+sug);
+        else say(i,STD[L4.indexOf(L[i])]);
+      }
+      ['name','sugar'].forEach(x=>m.del(x));
+      if(!returned)m.push(end,'الدالة خلصت.',sc());
+      if(kind==='ret'||kind==='stop'||kind==='cmp'){m.set('*result'+(c?c+1:''),'Coffee');m.push(at,'القيمة "Coffee" اتخزّنت في result.',sc());say(at+1,'Coffee');at+=2}else at+=1;
+    }
+    if(kind==='scope')say(at,v.name,'برّه الدالة بنشوف name الـ global.');
+    return m.S};
+  return{title,intro,inputs,lines,steps,scene:coffeeScene,extra:o.extra};
+}
+const BOTH=['name','sugar'];
+/* animated coffee window: console.log = behind glass, return = in your hand */
+function windowScene(el,sc){
+  const n=sc?sc.st:0;
+  const e=(x,y,t,cls='',size=30,d=0)=>`<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" class="${cls}" style="animation-delay:${d}s">${t}</text>`;
+  const steam=x=>[0,1,2].map(i=>`<path class="w-st" style="animation-delay:${i*.45}s" d="M${x-12+i*12} 92q-7-8 0-16t0-16" fill="none" stroke="#98a2b3" stroke-width="3" stroke-linecap="round"/>`).join('');
+  let g='<rect x="12" y="20" width="136" height="130" rx="10" fill="none" stroke="#a48b5e" stroke-width="6"/><path d="M6 150h308" stroke="#a48b5e" stroke-width="8" stroke-linecap="round"/>';
+  g+=e(48,70,'👨‍🍳','w-bob',36);
+  /* the glass: shut until return opens it */
+  g+=`<g class="${n===3?'w-open':''}"${n>3?' style="display:none"':''}><rect x="18" y="26" width="124" height="120" rx="6" fill="#6f9fa8" opacity=".22"/><path d="M32 70l34-34M32 100l60-60" stroke="#fff" stroke-width="4" opacity=".6"/></g>`;
+  if(n===1)g+=e(102,140,'☕','w-drop',44)+steam(102)+e(130,60,'✨','w-pop',24,.7)+e(78,50,'✨','w-pop',18,1);
+  if(n===2)g+=e(102,140,'☕','',44)+steam(102)+e(215,128,'✋','w-bump',34)+e(160,80,'💥','w-pop',30,.55)+e(262,52,'❌','w-pop',26,1.1);
+  if(n===3)g+=`<g class="w-slide">${e(248,128,'☕','',44)}</g>`+e(248,156,'🤲','',30)+[0,1,2].map(i=>e(235+i*28,70,'💛','w-up',20,1.1+i*.25)).join('');
+  if(n===4)g+=e(248,140,'🤲','',34)+e(262,30,'🥛','w-tip',34)+[0,1,2,3].map(i=>e(244,50,'💧','w-fall',16,.4+i*.25)).join('')+'<ellipse class="w-puddle" cx="244" cy="166" rx="42" ry="7" fill="#e8e2d0" stroke="#a48b5e"/>';
+  if(n===5)g+=e(248,128,'☕','w-wiggle',44)+e(248,156,'🤲','',30)+e(272,30,'🥛','w-tip',34)+[0,1,2].map(i=>e(250,50,'💧','w-pour',14,.3+i*.25)).join('')+['🎉','⭐','🎊','⭐'].map((t,i)=>e(176+i*42,52+(i%2)*22,t,'w-pop',22,1.2+i*.15)).join('');
+  const kid=['🧒','😋','😢','🤩','🙈','🥳'][n];
+  g+=e(292,128,kid,n===2||n===4?'w-shake':'w-bob',40);
+  const box=h('div',{style:'width:100%;text-align:center;font-weight:700'});
+  box.innerHTML=`<svg viewBox="0 0 320 175" style="width:100%;max-width:460px;direction:ltr">${g}</svg>`;
+  box.append(h('div',{},['🚪 الشباك مستني الطلب','🪟 console.log: القهوة ظهرت ورا الإزاز','✋ الإزاز! مفيش return يبقى مفيش كوباية','🛷 return: الكوباية اتزحلقت لإيدك','💦 اللبن وقع! a = undefined','🎉 قهوة باللبن! b فيها الكوباية'][n]));
+  el.append(box);
+}
+const glass={title:'شباك القهوة: تتفرّج ولا تستلم؟',
+  intro:'☕ إنت واقف قدام شباك القهوة. `console.log` بتفرّجك من ورا الإزاز، و `return` بتسلّمك الكوباية. 🤔 خمّن: لو صبّيت لبن 🥛، مع مين هيقع على الأرض؟',
+  inputs:[],show:true,scene:windowScene,
+  lines:()=>['function showCoffee() {','  console.log("☕");','}','function serveCoffee() {','  return "☕";','}','const a = showCoffee();','const b = serveCoffee();','console.log(a + " + 🥛");','console.log(b + " + 🥛");'],
+  steps:()=>{const m=mk(),S=st=>({st}),p=(i,t,note,st)=>{m.out.push(t);m.push(i,note,S(st))};
+    m.set('*showCoffee',FN);m.push(0,'دالة showCoffee: بتفرّجك على القهوة.',S(0));
+    m.set('*serveCoffee',FN);m.push(3,'دالة serveCoffee: بتسلّمك القهوة.',S(0));
+    m.push(6,'بننده على showCoffee().',S(0));
+    p(1,'☕','القهوة ظهرت على الشاشة… من ورا الإزاز. 👀',1);
+    m.push(2,'الدالة خلصت ومفيهاش return. حاول تمسك الكوباية… طاخ! ✋',S(2));
+    m.set('*a',undefined);m.push(6,'a = undefined. إيدك فاضية!',S(2));
+    m.push(7,'بننده على serveCoffee().',S(0));
+    m.push(4,'return فتحت الشباك وسلّمتك الكوباية. خد بالك: مفيش حاجة اتطبعت!',S(3));
+    m.set('*b','☕');m.push(7,'b = "☕". الكوباية بقت معاك.',S(3));
+    p(8,'undefined + 🥛','بتصب اللبن على a؟ مفيش كوباية أصلاً! 💦',4);
+    p(9,'☕ + 🥛','b فيها القهوة، فاللبن نزل في الكوباية. ✅',5);
+    return m.S}};
+const retStory={title:'return: الطلب بيرجع لمكانك',
+  intro:'🛵 النداء زي طلب دليفري: الطلب بيروح للمطبخ، و `return` بترجّع الكوباية لنفس المكان اللي طلبت منه، وتقعد مكان النداء. 🤔 خمّن: السطر `const result = makeCoffee(...)` هيبقى شكله إيه بعد ما الدالة تخلص؟',
+  inputs:[word('name','name','Hamza'),num('sugar','sugar',2,0,5)],show:true,
+  lines:v=>['function makeCoffee(name, sugar) {',...L4,SUG,'  return "☕ " + name;','}',`const result = makeCoffee(${q(v.name)}, ${v.sugar});`,'console.log(result + " + 🥐");'],
+  steps:v=>{const m=mk(),cup='☕ '+v.name,S=ph=>({ph});
+    m.set('*makeCoffee',FN);m.push(0,'تعريف الدالة: المطبخ جاهز، بس لسه مفيش طلب.',S('idle'));
+    m.push(8,'📝 النداء = الطلب راح للمطبخ. السطر ده واقف مستني الرد.',S('order'));
+    m.set('name',v.name);m.set('sugar',v.sugar);m.push(0,`المطبخ استلم الطلب: name = ${q(v.name)} و sugar = ${v.sugar}.`,S('cook'));
+    [...STD,'Sugar spoons: '+v.sugar].forEach((t,i)=>{m.out.push(t);m.push(1+i,`👨‍🍳 المطبخ شغّال: ${t}`,S('cook'))});
+    m.push(6,`🛵 return: الكوباية "${cup}" خرجت من المطبخ وراجعة لصاحب الطلب.`,S('back'));
+    m.del('sugar');m.del('name');m.set('*result',cup);m.push(8,`✨ السحر هنا: النداء makeCoffee(...) كله اتشال وقعد مكانه "${cup}"، واتخزّن في result.`,S('swap'));
+    m.out.push(cup+' + 🥐');m.push(9,'والكوباية معانا، نقدر نعمل بيها أي حاجة، زي إننا نضيف كرواسون 🥐.',S('use'));
     return m.S},
-  scene:sceneFn('saySalam',()=>[],'print')},
-  {title:'تمرين إضافي: دالة بتنضّف لينك',
-  intro:'🎯 عايزين نحوّل `https://www.google.com` لـ `google.com`.\n`replace("A", "B")` بتبدّل A بـ B. لو B فاضية يبقى بنمسح A.',
-  inputs:[txt('link','اللينك','https://www.google.com',/^\S{3,40}$/,'اكتب لينك من 3 لـ 40 حرف من غير مسافات')],
-  lines:v=>['function cleanLink(link) {','  const noHttps = link.replace("https://", "");','  const cleanedLink = noHttps.replace("www.", "");','  console.log(cleanedLink);','}',`cleanLink(${q(v.link)});`],
-  steps:v=>{const m=mk(),a=v.link.replace('https://',''),b=a.replace('www.',''),Z={st:0,vals:{}};
-    m.set('*cleanLink',FN);m.push(0,'تعريف الدالة cleanLink.'+STORED,Z);
-    m.push(5,'بننده على cleanLink ونبعتلها اللينك.',Z);
-    m.set('link',v.link);m.push(0,'link استقبل اللينك.',Z);
-    m.set('noHttps',a);m.push(1,'شلنا https:// لو موجودة، والناتج في noHttps.',{st:1,vals:{noHttps:a}});
-    m.set('cleanedLink',b);m.push(2,'شلنا www. لو موجودة، والناتج في cleanedLink.',{st:2,vals:{noHttps:a,cleanedLink:b}});
-    m.out.push(b);m.push(3,`اتطبع: ${b}`,{st:3,vals:{noHttps:a,cleanedLink:b}});
-    ['cleanedLink','noHttps','link'].forEach(x=>m.del(x));m.push(4,'الدالة خلصت، والمتغيرات اللي جواها اتمسحت.',{st:3,vals:{noHttps:a,cleanedLink:b}});
-    return m.S},
-  scene:sceneUrl}
+  scene:(el,sc,v)=>{const ph=sc?sc.ph:'idle',done=['swap','saved','use'].includes(ph),kitchen=ph==='cook';
+    const place=(on,icon,t)=>h('div',{class:'rs-p'+(on?' on':'')},h('b',{},icon),t);
+    const move=ph==='order'?h('span',{class:'rs-m go'},'📝'):ph==='back'?h('span',{class:'rs-m back'},'🛵☕'):null;
+    el.append(h('div',{class:'rs'},
+      h('div',{class:'rs-top'},place(!kitchen&&ph!=='idle',done?'😋':'🧑‍💻','ترابيزتك (مكان النداء)'),place(kitchen,kitchen?'👨‍🍳':'🏪','المطبخ (الدالة)')),
+      h('div',{class:'rs-road'},move),
+      h('div',{class:'rs-line'},'const result = ',h('span',{class:'rs-slot'+(done?' val':'')},done?q('☕ '+v.name):`makeCoffee(${q(v.name)}, ${v.sugar})`),';')));
+  }};
+retStory.extra=()=>Tracer(retStory);
+const EX=[
+  {title:'ليه محتاجين دوال؟ (كود متكرر)',intro:'🎯 عشان نعمل قهوة مرتين من غير دالة لازم ننسخ نفس السطور. الدالة بتخلّينا نكتبها مرة واحدة.',inputs:[],
+   lines:()=>[...STD,...STD].map(t=>`console.log("${t}");`),
+   steps:()=>{const m=mk();[...STD,...STD].forEach((t,i)=>{m.out.push(t);m.push(i,i<4?'القهوة الأولى.':'نفس السطور تاني (نسخ ولصق).',{st:i%4+1})});return m.S},scene:coffeeScene},
+  coffeeEx('دالة القهوة (ننده عليها مرة)','🎯 التعريف بيحفظ الدالة، والنداء `makeCoffee();` هو اللي بيشغّلها.',{extra:coffee}),
+  coffeeEx('ننده على الدالة مرتين','🎯 نكتب الكود مرة، وننده عليه قد ما نحب.',{calls:2}),
+  coffeeEx('parameter واحد','🎯 `name` خانة بتستقبل القيمة اللي بنبعتها.',{p:['name']}),
+  coffeeEx('الـ parameters والـ arguments','🎯 `name` و `sugar` اسمهم parameters، والقيم وقت النداء اسمها arguments.',{p:BOTH}),
+  coffeeEx('ترتيب القيم مهم','🎯 القيمة الأولى بتروح لـ `name`، والتانية لـ `sugar`.',{p:BOTH,calls:2}),
+  coffeeEx('القيمة الافتراضية','🎯 لو مبعتناش `sugar` بتبقى 1.',{p:BOTH,def:true,calls:2}),
+  {...glass,extra:()=>Tracer(glass)},
+  retStory,
+  coffeeEx('الفرق بين return و console.log','🎯 `console.log` بتطبع بس، و `return` بترجّع قيمة نقدر نخزّنها.',{p:BOTH,kind:'cmp'}),
+  coffeeEx('return بتوقّف الدالة','🎯 أي سطر بعد `return` مبيتنفّذش.',{kind:'stop'}),
+  coffeeEx('دالة فيها if','🎯 لو `sugar` أكبر من 0 نطبع عدد المعالق، وغير كده `No sugar`.',{p:BOTH,kind:'if'}),
+  coffeeEx('دالة فيها for','🎯 لفّة بتضيف السكر معلقة معلقة.',{p:BOTH,kind:'for'}),
+  coffeeEx('الـ scope','🎯 `name` اللي جوه الدالة غير `name` اللي براها.',{kind:'scope'})
 ];
-const EX=EX0.map(withSE);
+
 
 /* ========= deck ========= */
 const slides=[];
@@ -684,16 +699,17 @@ EX.forEach((ex,i)=>{
     h('div',{class:'hd st'},h('div',{class:'crumb'},`مثال ${i+1} من ${EX.length}`),logo('lg')),
     h('h2',{class:'ttl st'},'👣 تتبّع الكود: الدوال',h('small',{style:'direction:rtl;text-align:right'},`${i+1}) ${ex.title}`)),
     h('div',{class:'intro st'},rich(ex.intro)),
-    Tracer({title:ex.title,inputs:ex.inputs,lines:ex.lines,steps:ex.steps,scene:ex.scene}))));
+    ex.extra?ex.extra():icons(),
+    ex.extra?'':Tracer({title:ex.title,inputs:ex.inputs,lines:ex.lines,steps:ex.steps,scene:ex.scene}))));
 });
 const SUM=[
  '`function` بنكتبها مرة، وننده عليها `name()` أكتر من مرة، بدل ما ننسخ الكود.',
  'التعريف لوحده مبيشغّلش الدالة. النداء هو اللي بيشغّلها.',
- 'الـ parameters (زي `name, age`) أماكن بتستقبل القيم، والـ arguments هي القيم اللي بنبعتها بنفس الترتيب.',
+ 'الـ parameters (زي `name` و `sugar`) أماكن بتستقبل القيم، والـ arguments هي القيم اللي بنبعتها بنفس الترتيب.',
  '`return` بترجّع قيمة نخزنها في متغير. و`console.log` بتطبع بس، والدالة من غير `return` بترجّع `undefined`.',
  'أول ما `return` تتنفّذ الدالة بتقف فورًا، وأي سطر بعدها مبيتنفّذش.',
  'جوه الدالة نقدر نستخدم `if` و `for` و `while` زي ما بنعمل برّاها.',
- 'عملنا دوال `sum` و`square` و`cube` و`checkAge` و`sumTo`.',
+ 'أغلب الأمثلة استخدمت نفس الدالة `makeCoffee`.',
  'الدالة بتتحفظ في الذاكرة وقت التعريف. المتغيرات اللي جواها local، واللي برّه global.'
 ];
 slides.push(h('section',{class:'slide'},h('div',{class:'wrap'},

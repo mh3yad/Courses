@@ -1,7 +1,16 @@
-function test() {
-
-    console.log("before return");
-    return 5;
-    console.log("after return");
+function makeCoffee() {
+    console.log("coffee");
 }
-test();
+
+const total = makeCoffee();
+console.log(total)
+
+
+
+
+function makeCoffee2() {
+    return "coffee";
+}
+
+const total2 =  makeCoffee2();
+console.log(total2);
